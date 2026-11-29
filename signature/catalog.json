@@ -358,6 +358,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-bisonte-de-la-primera--440d7040c1bb",
+          "title": "El bisonte de la primera escarcha",
+          "image": "photos/448d85de70bd6ba043bb4543.webp",
+          "thumb": "photos/448d85de70bd6ba043bb4543-thumb.webp",
+          "dhash": "070513fcd0532e4ea9b9caafbeceb1bfcfafbdce9da9b79299a38b90989ea8b57b80866b6c6e6d6e70888d936768686b6c6c6d6d6d6a6b6b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-flamenco-de-la-sal-qui-3f193335f28b",
+          "title": "El flamenco de la sal quieta",
+          "image": "photos/fad4c236e58b0ab0dd716b58.webp",
+          "thumb": "photos/fad4c236e58b0ab0dd716b58-thumb.webp",
+          "dhash": "1f0b1d19333119439ea8a9a3acada2acac9ea8a98b9897979c99969b988e9a99828c8b878b88868986858e8d707875757975747975737a76",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-tapir-de-la-ribera-mud-71fe2be3faaa",
+          "title": "El tapir de la ribera muda",
+          "image": "photos/ab28d2918a91471c11c0a96a.webp",
+          "thumb": "photos/ab28d2918a91471c11c0a96a-thumb.webp",
+          "dhash": "060759d090d1090498a39ea0aba59faaa498a49e757d756c716872786f7f8a814f50434d4d41575a4d646c6037382841423446473a494d40",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-nutria-de-la-corriente-8ea04a0426fa",
+          "title": "La nutria de la corriente lenta",
+          "image": "photos/512de58279f757542428aaf9.webp",
+          "thumb": "photos/512de58279f757542428aaf9-thumb.webp",
+          "dhash": "030f1733e3333303969fa79ea7b19da6b09099a0757d82787a7d7a7a7a6b73755f656a5253525b5956595d5d4b53574d555851575a505659",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
