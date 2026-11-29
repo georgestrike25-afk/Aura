@@ -168,6 +168,11 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb shell settings put secure anr_show_background 0
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || echo "AURA_TESTS_FAILED" > /tmp/aura_failed
+            adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+            adb shell settings put system font_scale 1.3
+            adb shell wm density 480
+            sleep 8
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true -Pandroid.testInstrumentationRunnerArguments.class=app.aura.AppScreensTest -Pandroid.testInstrumentationRunnerArguments.shotSuffix=_tresbotones || echo "AURA_TESTS_FAILED" > /tmp/aura_failed
             mkdir -p shots
             timeout 60 adb exec-out run-as app.aura tar c files/aura-shots > shots.tar || true
             tar xf shots.tar -C shots || true

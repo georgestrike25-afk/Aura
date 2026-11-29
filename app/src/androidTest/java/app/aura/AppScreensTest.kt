@@ -22,10 +22,32 @@ class AppScreensTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val out = File(instrumentation.targetContext.filesDir, "aura-shots").apply { mkdirs() }
 
+    /** Sufijo de las capturas (la CI repite estas pruebas con botones de navegación y letra grande). */
+    private val suffix = InstrumentationRegistry.getArguments().getString("shotSuffix").orEmpty()
+
     private fun shot(name: String) {
         device.waitForIdle()
         Thread.sleep(1200)
-        device.takeScreenshot(File(out, "app_$name.png"))
+        device.takeScreenshot(File(out, "app_$name$suffix.png"))
+    }
+
+    /** Alto de la barra de navegación del sistema (gestos o tres botones) en píxeles. */
+    private fun navigationBarHeight(scenario: ActivityScenario<MainActivity>): Int {
+        var h = 0
+        scenario.onActivity { a ->
+            h = androidx.core.view.ViewCompat.getRootWindowInsets(a.window.decorView)
+                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        }
+        return h
+    }
+
+    /** El botón tiene que verse entero, por encima de la barra de navegación, para poder tocarlo. */
+    private fun assertReachable(text: String, navBar: Int) {
+        val node = device.wait(Until.findObject(By.text(text)), 15_000)
+        assertNotNull("No se encontró «$text»", node)
+        val b = node.visibleBounds
+        org.junit.Assert.assertTrue("«$text» queda debajo de la barra de navegación: $b (pantalla ${device.displayHeight}, barra $navBar)",
+            b.bottom <= device.displayHeight - navBar && b.height() > 0 && b.left >= 0 && b.right <= device.displayWidth)
     }
 
     /** En emuladores recién arrancados puede aparecer «X no responde»: se descarta con «Esperar». */
@@ -98,12 +120,19 @@ class AppScreensTest {
         val titles = repo.cached().flatMap { it.items }.map { it.work.title }
         org.junit.Assert.assertEquals(titles.size, titles.distinct().size)
 
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             dismissSystemDialogs()
+            val navBar = navigationBarHeight(scenario)
             tap("Signature")
             device.wait(Until.findObject(By.desc(titles.first())), 15_000)?.click()
             device.wait(Until.findObject(By.text("Usar en Studio")), 15_000)
             shot("signature_viewer")
+            // Los botones del visor se ven enteros y responden (en algunos teléfonos quedaban bajo la barra).
+            assertReachable("Usar en Studio", navBar)
+            assertReachable("Cerrar", 0)
+            tap("☆ Favorito")
+            assertNotNull("Favorito no respondió", device.wait(Until.findObject(By.text("★ Favorito")), 5_000))
+            tap("★ Favorito")
             device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
             assertNotNull("El visor no pasó a la siguiente", device.wait(Until.findObject(By.textContains("2 de")), 10_000))
             shot("signature_viewer_next")

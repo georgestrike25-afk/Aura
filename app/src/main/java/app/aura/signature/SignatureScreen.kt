@@ -63,6 +63,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalView
@@ -389,6 +391,11 @@ private fun PhotoViewer(
     val density = LocalDensity.current
     val screenTop = WindowInsets.statusBars.getTop(density)
     val screenBottom = WindowInsets.navigationBars.getBottom(density)
+    val direction = LocalLayoutDirection.current
+    // Pantalla girada con los botones al costado o con recorte de cámara: margen a los lados.
+    val sides = with(density) {
+        WindowInsets.safeDrawing.getLeft(density, direction).toDp() to WindowInsets.safeDrawing.getRight(density, direction).toDp()
+    }
     Dialog(onDismissRequest = { if (opening == null) onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         FullScreenDialogWindow()
         val top = with(density) { maxOf(screenTop, WindowInsets.statusBars.getTop(density)).toDp() }
@@ -405,7 +412,7 @@ private fun PhotoViewer(
                 }
             }
             val current = works.getOrNull(pager.currentPage)
-            TextButton(onClick = onClose, enabled = opening == null, modifier = Modifier.align(Alignment.TopEnd).padding(top = top).padding(8.dp)) {
+            TextButton(onClick = onClose, enabled = opening == null, modifier = Modifier.align(Alignment.TopEnd).padding(top = top, end = sides.second).padding(8.dp)) {
                 Text("Cerrar", color = Color.White)
             }
             if (current != null) {
@@ -414,7 +421,7 @@ private fun PhotoViewer(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .background(Color.Black.copy(alpha = 0.6f))
                         // El visor se dibuja debajo de la barra de navegación: se deja su alto (y un mínimo).
-                        .padding(bottom = maxOf(bottom, 24.dp))
+                        .padding(bottom = maxOf(bottom, 24.dp), start = sides.first, end = sides.second)
                         .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
                 ) {
                     Text(w.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2)
