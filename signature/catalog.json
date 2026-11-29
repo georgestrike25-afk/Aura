@@ -443,6 +443,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-puente-del-ultimo-tren-1e5f473f871a",
+          "title": "El puente del último tren",
+          "image": "photos/9cd93c7dc92a24f2e2d3e396.webp",
+          "thumb": "photos/9cd93c7dc92a24f2e2d3e396-thumb.webp",
+          "dhash": "6d1f9fffbf1d4d07b098a9ac96a9a490a59f8da2bd9ea8b398a7a891a29f8b9db7949bb5949daa8c99a08492694f5674575f785a6372535b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-quiosco-de-los-domingo-d344d1eee2a9",
+          "title": "El quiosco de los domingos",
+          "image": "photos/702b188381daf330505e2760.webp",
+          "thumb": "photos/702b188381daf330505e2760-thumb.webp",
+          "dhash": "a412028204a408326d61458e7b589391739099834c42316e5e488b8a7490998459422e765f4993917c909a856a5543856f5b8e8d7a909a86",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-escalera-del-anden-vac-b8cedefb8e5b",
+          "title": "La escalera del andén vacío",
+          "image": "photos/2473eed73162e28c5eaefcd9.webp",
+          "thumb": "photos/2473eed73162e28c5eaefcd9-thumb.webp",
+          "dhash": "071bfabfbe9e7f7fd4ba9ed5bba0d3bba1ceb79edcc0a3d7bda1ceb69cc6af96a58566a2836691765d836b55ac8c6f9e80658b71587a624d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-hamaca-del-patio-vacio-fbf352aaebed",
+          "title": "La hamaca del patio vacío",
+          "image": "photos/0f945da0e806652f8e4b2170.webp",
+          "thumb": "photos/0f945da0e806652f8e4b2170-thumb.webp",
+          "dhash": "ff7b7b7f7b4f7d3f586c784c616f455a683e525f6073805368764c616f465a685368755065724b606d465a684b5c684b5c6741525e3a4c57",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
