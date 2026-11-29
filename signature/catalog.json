@@ -579,6 +579,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        },
+        {
+          "id": "el-bufalo-del-polvo-dorad-a54084e1e5bd",
+          "title": "El búfalo del polvo dorado",
+          "image": "photos/f3492b134460b638fdcafeb2.webp",
+          "thumb": "photos/f3492b134460b638fdcafeb2-thumb.webp",
+          "dhash": "9d0d0fb9e8f0e969d39f73d3a075d09d73cd9a72cb9667c29064b88961c29066a772446644264d3520996c46966234633f205a3c2098663a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-caracal-de-la-piedra-f-acc9db470c35",
+          "title": "El caracal de la piedra fría",
+          "image": "photos/538aafc846541dfa1ad21135.webp",
+          "thumb": "photos/538aafc846541dfa1ad21135-thumb.webp",
+          "dhash": "030727276743c36653504b58544f5f5a5459565157544e5e554c716356615c56534e485c4f437b675560595155493e5145396956455d5145",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pinguino-de-la-orilla--614668309484",
+          "title": "El pingüino de la orilla violeta",
+          "image": "photos/975dc0beaf878c64f814f086.webp",
+          "thumb": "photos/975dc0beaf878c64f814f086-thumb.webp",
+          "dhash": "00000810326d30209f86aea187afa387aea487adb592b2b490aeba92aec195b0a4849e907283a47f8eb38aa1856b7a7b616a8e6d77a68090",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-iguana-de-la-roca-sala-c686bba154c7",
+          "title": "La iguana de la roca salada",
+          "image": "photos/7339ccde122270b442eae00f.webp",
+          "thumb": "photos/7339ccde122270b442eae00f-thumb.webp",
+          "dhash": "fbb35e7e3d270d1e3356512e4d4827413e2338353a5e593c554f34403c2e37332c4e4a344f4a323c3722262428433f3e4a43393c352b2e2a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
