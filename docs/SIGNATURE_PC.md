@@ -29,7 +29,8 @@ teléfono, para todos los usuarios.
 - Las **repetidas** no se publican (aunque tengan otro nombre o tamaño).
 - En la ventana: **Renombrar**, **Mover a…** otra colección, **Borrar** (Ctrl + clic para elegir varias),
   y en las colecciones **Nueva**, **Editar** (nombre y descripción), **↑ ↓** (orden en la app) y **Borrar**.
-  Borrar en el gestor quita el fondo de Signature; **las imágenes de tu carpeta no se tocan**.
+  **Quitar de Signature** saca el fondo de la galería y mueve su imagen de tu carpeta a
+  `Coleccion Aura - Descartadas` (misma subcarpeta), para revisarla. Si la devolvés a la carpeta, se vuelve a publicar.
 
 ## Galería
 

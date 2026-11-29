@@ -931,9 +931,26 @@ class ManagerApp:
             messagebox.showinfo(APP, "Elegí uno o más fondos (Ctrl + clic para varios).")
             return
         ids = list(self.selected_works)
-        if messagebox.askyesno(APP, f"¿Borrar {len(ids)} fondos de Signature? Las imágenes de tu carpeta no se tocan."):
+        if messagebox.askyesno(APP, f"¿Quitar {len(ids)} fondos de Signature?\n\n"
+                               f"Sus imágenes pasan de tu carpeta a «{self._discards_name()}» para que las revises."):
             self.selected_works.clear()
-            self.run(lambda: (self.gallery.delete_works(ids), self.events.put(("catalog", None))), f"Borrando {len(ids)} fondos…")
+            self.run(lambda: self._remove_works(ids), f"Quitando {len(ids)} fondos…")
+
+    def _discards_name(self) -> str:
+        return self.folder.discards().name if self.folder else "Descartadas"
+
+    def _remove_works(self, ids):
+        """Quita las obras de Signature y mueve sus archivos a la carpeta de descartadas."""
+        works = [(found[0]["title"], found[1]) for found in (self.gallery.find(i) for i in ids) if found]
+        files = self.folder.find_files(works) if self.folder else {}
+        self.gallery.delete_works(ids)
+        moved = self.folder.discard(list(files.values())) if self.folder else []
+        missing = len(ids) - len(moved)
+        note = f"{len(moved)} imágenes movidas a «{self._discards_name()}»"
+        if missing:
+            note += f"; {missing} no estaban en tu carpeta"
+        self.events.put(("log", note + "."))
+        self.events.put(("catalog", None))
 
     # ---------- estadísticas
 
@@ -1278,10 +1295,10 @@ class Viewer:
         item = self.current()
         if item is None:
             return
-        if not messagebox.askyesno(APP, f"¿Borrar «{item['title']}» de Signature?\nLa imagen de tu carpeta no se toca.", parent=self.win):
-            return
         app = self.app
-        app.run(lambda: (app.gallery.delete_works([item["id"]]), app.events.put(("catalog", None))), f"Borrando «{item['title']}»…")
+        if not messagebox.askyesno(APP, f"¿Quitar «{item['title']}» de Signature?\nSu imagen pasa a «{app._discards_name()}».", parent=self.win):
+            return
+        app.run(lambda: app._remove_works([item["id"]]), f"Quitando «{item['title']}»…")
         self.items.pop(self.index)
         self.images.pop(item["id"], None)
         if not self.items:

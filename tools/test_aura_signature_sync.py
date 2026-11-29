@@ -171,6 +171,36 @@ class FolderSyncTest(unittest.TestCase):
         self.assertEqual([(p, "Retratos")], fs.pending())
 
 
+class DiscardTest(unittest.TestCase):
+    def test_removed_works_go_to_discards_by_name_or_image(self):
+        import aura_signature_publish as publisher
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Coleccion Aura"
+            (root / "Mar").mkdir(parents=True)
+            a = root / "Mar" / "La ola quieta.png"
+            b = root / "Mar" / "foto_sin_nombre.png"
+            keep = root / "Mar" / "El faro.png"
+            Image.new("RGB", (90, 195), "#336699").save(a)
+            img_b = Image.new("RGB", (90, 195), "#ddaa22")
+            ImageDraw.Draw(img_b).ellipse((20, 60, 70, 140), fill="#112233")
+            img_b.save(b)
+            Image.new("RGB", (90, 195), "#ffffff").save(keep)
+            fs = sync.FolderSync(root, Path(tmp) / "state.json")
+            fs.mark([a, b, keep])
+            from PIL import ImageOps
+            fp_b = publisher.dhash(ImageOps.fit(img_b, (360, 780), Image.Resampling.LANCZOS))
+            works = [("Mar", {"id": "1", "title": "La ola quieta"}),
+                     ("Mar", {"id": "2", "title": "Renombrada en la galería", "dhash": fp_b})]
+            found = fs.find_files(works)
+            self.assertEqual({"1": a, "2": b}, found)
+            moved = fs.discard(list(found.values()))
+            discards = Path(tmp) / "Coleccion Aura - Descartadas"
+            self.assertEqual({discards / "Mar" / a.name, discards / "Mar" / b.name}, set(moved))
+            self.assertTrue(keep.exists())
+            self.assertFalse(a.exists())
+            self.assertNotIn("Mar/La ola quieta.png", fs.state["done"], "si la devolvés a la carpeta se vuelve a publicar")
+
+
 class CleanEnvTest(unittest.TestCase):
     def test_la_copia_nueva_no_hereda_la_carpeta_temporal(self):
         import aura_signature_update as upd

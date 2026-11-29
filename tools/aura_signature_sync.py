@@ -429,6 +429,95 @@ class FolderSync:
         self._seen = seen_now
         return ready
 
+    # ---------- obras quitadas de Signature: su archivo va a «<carpeta> - Descartadas»
+
+    def discards(self) -> Path:
+        return self.root.parent / f"{self.root.name} - Descartadas"
+
+    def _local_images(self) -> list[Path]:
+        if not self.root.exists():
+            return []
+        return [p for p in sorted(self.root.rglob("*")) if p.is_file() and p.suffix.lower() in IMAGES
+                and len(p.relative_to(self.root).parts) <= 2]
+
+    @staticmethod
+    def _norm(text: str) -> str:
+        text = unicodedata.normalize("NFKD", text.replace("_", " ").replace("-", " "))
+        return " ".join("".join(c for c in text if not unicodedata.combining(c)).casefold().split())
+
+    @staticmethod
+    def _fingerprint(path: Path) -> str | None:
+        try:
+            from PIL import Image, ImageOps
+            with Image.open(path) as src:
+                img = ImageOps.fit(ImageOps.exif_transpose(src).convert("RGB"), (360, 780), Image.Resampling.LANCZOS)
+            return publisher.dhash(img)
+        except Exception:
+            return None
+
+    def find_files(self, works: list[tuple[str, dict]]) -> dict[str, Path]:
+        """Archivo de la carpeta para cada obra (colección, obra): por nombre y, si no, por la imagen."""
+        files = self._local_images()
+        by_name: dict[str, list[Path]] = {}
+        for f in files:
+            by_name.setdefault(self._norm(f.stem), []).append(f)
+        found: dict[str, Path] = {}
+        used: set[Path] = set()
+        pending = []
+        for col_title, item in works:
+            cands = [f for f in by_name.get(self._norm(item.get("title", "")), []) if f not in used]
+            if len(cands) > 1:
+                cands = [f for f in cands if self._norm(f.parent.name) == self._norm(col_title)] or cands[:1]
+            if cands:
+                found[item["id"]] = cands[0]
+                used.add(cands[0])
+            elif item.get("dhash"):
+                pending.append(item)
+        if pending:
+            prints = {}
+            for f in files:
+                if f in used:
+                    continue
+                fp = self._fingerprint(f)
+                if fp:
+                    prints[f] = fp
+            for item in pending:
+                match = next((f for f, fp in prints.items() if f not in used and publisher.same(item["dhash"], fp)), None)
+                if match:
+                    found[item["id"]] = match
+                    used.add(match)
+        return found
+
+    def discard(self, paths: list[Path]) -> list[Path]:
+        """Mueve los archivos a la carpeta de descartadas (misma subcarpeta) y olvida que se publicaron,
+        así, si se devuelven a la carpeta, se vuelven a publicar."""
+        moved = []
+        for path in paths:
+            try:
+                rel = path.relative_to(self.root)
+            except ValueError:
+                continue
+            target = self.discards() / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            n = 2
+            while target.exists():
+                target = target.with_name(f"{path.stem} ({n}){path.suffix}")
+                n += 1
+            try:
+                os.replace(path, target)
+            except OSError:
+                import shutil
+                try:
+                    shutil.move(str(path), str(target))
+                except OSError:
+                    continue
+            self.state["done"].pop(rel.as_posix(), None)
+            self._seen.pop(rel.as_posix(), None)
+            moved.append(target)
+        if moved:
+            self.save()
+        return moved
+
     def mark(self, paths: list[Path]) -> None:
         for path in paths:
             try:
