@@ -229,6 +229,7 @@ class ManagerApp:
 
     def _maximize(self):
         """Siempre maximizada (ocupa toda la pantalla, con la barra de tareas de Windows visible)."""
+        self.root.deiconify()
         try:
             self.root.state("zoomed")
         except tk.TclError:  # Linux (pruebas): no existe «zoomed»
@@ -518,6 +519,12 @@ class ManagerApp:
         repo = sync.GitHubRepo(token, self.cfg.values["repo"], self.cfg.values["branch"])
         self.gallery = sync.Gallery(repo)
         self.status.configure(text=f"{self.cfg.values['repo']} · {self.cfg.values['branch']}")
+        # Arranque rápido: la última galería conocida se muestra al instante y se actualiza en segundo plano.
+        try:
+            self.gallery.catalog = json.loads((data_dir() / "catalog-cache.json").read_text(encoding="utf-8"))
+            self.root.after(0, self._render_collections)
+        except (OSError, ValueError):
+            pass
         self.run(self._refresh, "Leyendo la galería…")
 
     # ---------- trabajo en segundo plano
@@ -589,6 +596,12 @@ class ManagerApp:
     def _refresh(self):
         self.gallery.refresh()
         self._last_refresh = time.time()
+        try:
+            cache = data_dir() / "catalog-cache.json"
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(self.gallery.catalog, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
         self.folder.ensure_folders([c["title"] for c in self.gallery.collections()])
         self.events.put(("catalog", None))
         self._fetch_thumbs()
@@ -1513,10 +1526,13 @@ def main():
         except Exception:
             pass
     root = TkinterDnD.Tk() if TkinterDnD is not None else tk.Tk()
+    # Se arma oculta y con la barra de título en grafito antes de mostrarse (antes se veía blanca un momento).
+    root.withdraw()
+    root.configure(bg=PALETTE["bg"])
+    dark_title_bar(root)
     # Todas las ventanas (la principal, el visor, Configuración y los diálogos) con la barra en grafito.
     root.bind_class("Toplevel", "<Map>", lambda e: dark_title_bar(e.widget) if e.widget.winfo_class() == "Toplevel" else None, add="+")
     ManagerApp(root, start_minimized="--minimized" in sys.argv)
-    dark_title_bar(root)
     root.mainloop()
 
 
