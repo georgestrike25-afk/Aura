@@ -65,6 +65,16 @@ class AppScreensTest {
         assertNotNull("La pestaña «$label» no abrió su pantalla", device.wait(Until.findObject(By.textContains(shows)), 10_000))
     }
 
+    /** Baja por la pantalla hasta ver la obra (la fila «Nuevas» de arriba puede empujarla hacia abajo). */
+    private fun findDesc(desc: String): androidx.test.uiautomator.UiObject2? {
+        repeat(8) {
+            device.findObject(By.desc(desc))?.let { return it }
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 3, 25)
+            device.waitForIdle()
+        }
+        return device.wait(Until.findObject(By.desc(desc)), 5_000)
+    }
+
     private fun tap(text: String) {
         dismissSystemDialogs()
         val node = device.wait(Until.findObject(By.text(text)), 15_000)
@@ -140,7 +150,7 @@ class AppScreensTest {
             dismissSystemDialogs()
             val navBar = navigationBarHeight(scenario)
             tab("Signature", "Subir mis imágenes")
-            device.wait(Until.findObject(By.desc(titles.first())), 15_000)?.click()
+            findDesc(titles.first())?.click()
             device.wait(Until.findObject(By.text("Usar en Studio")), 15_000)
             shot("signature_viewer")
             // Los botones del visor se ven enteros y responden (en algunos teléfonos quedaban bajo la barra).
@@ -154,15 +164,21 @@ class AppScreensTest {
             tap("Pantalla de bloqueo")
             assertNotNull("No avisó que puso el fondo", device.wait(Until.findObject(By.textContains("fondo de bloqueo")), 20_000))
             shot("signature_wallpaper")
+            val counter = java.util.regex.Pattern.compile("\\d+ de \\d+.*")
+            val before = device.findObject(By.text(counter))?.text
             device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
-            assertNotNull("El visor no pasó a la siguiente", device.wait(Until.findObject(By.textContains("2 de")), 10_000))
+            val moved = (0 until 20).any {
+                Thread.sleep(500)
+                device.findObject(By.text(counter))?.text.let { it != null && it != before }
+            }
+            org.junit.Assert.assertTrue("El visor no pasó a la siguiente", moved)
             shot("signature_viewer_next")
             device.pressBack()
             shot("signature_mine")
             // Selección múltiple: mantener apretada elige; «Borrar» pide confirmación y quita las dos.
             val mine = repo.cached().flatMap { it.items }.filter { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.map { it.work.title }
             org.junit.Assert.assertEquals(2, mine.size)
-            device.wait(Until.findObject(By.desc(mine[0])), 10_000)!!.longClick()
+            findDesc(mine[0])!!.longClick()
             assertNotNull("No entró en selección", device.wait(Until.findObject(By.text("1 elegida")), 5_000))
             device.findObject(By.desc(mine[1]))?.click()
             assertNotNull("No sumó la segunda", device.wait(Until.findObject(By.text("2 elegidas")), 5_000))
