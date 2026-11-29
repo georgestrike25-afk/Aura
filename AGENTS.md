@@ -113,6 +113,28 @@ Las imágenes deben sentirse como sueños capturados por una cámara.
 La estética debe aplicarse a retratos, animales, objetos, naturaleza, arquitectura, paisajes y escenas fantásticas,
 sin limitar la libertad creativa.
 
+### 2 bis. Referencias visuales del usuario (el «look» buscado)
+El usuario eligió como referencia un tipo de imagen con estos rasgos. Tomarlos como dirección de estilo, nunca
+copiar obras ni imitar a un artista concreto, y sin firmas ni marcas:
+- **Fotografía de bellas artes, mate y suave**: aspecto analógico/cinematográfico con grano fino, contraste bajo,
+  negros levantados y luces que nunca queman. Nada de brillo digital ni nitidez dura.
+- **Paleta apagada y fría de base** (verde agua, salvia, gris azulado, petróleo, niebla) con **un solo acento
+  cálido** (ocre, dorado, naranja de caléndula, cobre o luz de sol) que lleva la mirada.
+- **Luz difusa de niebla o de cielo nublado**; a veces rayos de luz suaves desde arriba o un sol bajo detrás.
+- **Surrealismo sereno sobre la figura**: el pelo se vuelve humo o mar, flores que brotan del rostro, peces
+  transparentes y algas que visten el cuerpo, ojos cerrados o mirada perdida, gesto quieto.
+- **Escala y vacío**: un protagonista pequeño frente a algo inmenso (una persona sentada ante una ola gigante)
+  o un animal solo en un espacio vacío (un caballo encabritado en una llanura con niebla y su reflejo en el agua).
+- **Fondos limpios y atmosféricos** (cielo liso, niebla, agua) con mucho espacio negativo.
+
+Cómo conciliarlo con las secciones 4 y 5 (el reloj va detrás del protagonista):
+- El humo, el pelo, las flores o la niebla pueden envolver el cuerpo, pero **el borde superior y los costados de la
+  silueta quedan definidos** y con contraste contra el fondo; la niebla va **detrás**, no delante del sujeto.
+- La zona de la cabeza o del extremo superior queda entre el 35 % y el 40 % de la altura; nada de efectos (humo,
+  rayos, mechones) invadiendo el tercio superior por encima del sujeto.
+- En los planos de escala (figura pequeña ante algo enorme) el «gigante» queda en el fondo y la figura centrada
+  sigue siendo el separador entre hora y minutos.
+
 ### 3. Teoría del color y armonía cromática
 Aplicar profesionalmente la teoría del color, explorando diferentes esquemas cromáticos:
 - Colores complementarios.
