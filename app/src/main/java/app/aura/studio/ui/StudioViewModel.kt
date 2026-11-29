@@ -36,6 +36,7 @@ import app.aura.core.studio.MagneticGuides
 import android.graphics.BitmapFactory
 import app.aura.studio.share.Incoming
 import app.aura.signature.SignatureRepository
+import app.aura.core.signature.Signature
 import app.aura.core.signature.SignatureWork
 import app.aura.core.studio.SignatureSource
 import app.aura.core.studio.SharedDesign
@@ -181,7 +182,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         if (p.source != null) return p
         val match = runCatching { signatureRepo.cached() }.getOrDefault(emptyList())
             .flatMap { it.items }
-            .firstOrNull { it.base != app.aura.core.signature.Signature.LOCAL_BASE && it.work.title.equals(p.name.removeSuffix(" (copia)").trim(), ignoreCase = true) }
+            .firstOrNull { it.base != Signature.LOCAL_BASE && it.work.title.equals(p.name.removeSuffix(" (copia)").trim(), ignoreCase = true) }
             ?: return p
         val w = match.work
         val updated = p.copy(source = SignatureSource(match.base, w.id, w.title, w.image, w.thumb, w.mask))
