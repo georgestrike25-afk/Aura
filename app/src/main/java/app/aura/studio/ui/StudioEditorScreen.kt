@@ -204,7 +204,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
-                Text(project?.name ?: "Editor", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
+                Spacer(Modifier.weight(1f))
                 IconButton(onClick = viewModel::openFullPreview, enabled = busy == null) {
                     Icon(painterResource(R.drawable.ic_ui_preview), contentDescription = "Vista previa en pantalla completa")
                 }
@@ -215,6 +215,12 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 IconButton(onClick = viewModel::redo, enabled = history?.canRedo == true) { Icon(painterResource(R.drawable.ic_ui_redo), contentDescription = "Rehacer") }
                 IconButton(onClick = { viewModel.save() }) { Icon(painterResource(R.drawable.ic_ui_check), contentDescription = "Guardar", tint = Aura.tokens.accent) }
             }
+            // El nombre completo en su propia línea (en la barra de arriba no entraba con los botones).
+            Text(
+                project?.name ?: "Editor", style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            )
 
             // Vista previa con la proporción real de la pantalla.
             Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
