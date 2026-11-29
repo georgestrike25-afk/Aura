@@ -120,6 +120,9 @@ fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack:
             }) { Text("aviationweather.gov") }
         }
 
+        SectionTitle("Acerca de Aura")
+        AuraCard(padding = 16) { app.aura.update.UpdateSettingsRow() }
+
         SectionTitle("Privacidad")
         AuraCard(padding = 16) {
             Text(

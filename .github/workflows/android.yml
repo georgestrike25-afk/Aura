@@ -109,6 +109,9 @@ jobs:
             gh release edit "$tag" --notes "$notes"
           fi
           gh release upload "$tag" dist/Aura.apk --clobber
+          # Después del APK (nunca antes): el número de compilación que lee el actualizador de Aura.
+          echo "${GITHUB_SHA::12}" > aura-version.txt
+          gh release upload "$tag" aura-version.txt --clobber
           echo "Descarga: https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Aura.apk" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4

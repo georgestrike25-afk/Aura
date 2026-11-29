@@ -3,6 +3,9 @@ package app.aura.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -119,47 +122,51 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = Routes.FORECAST, modifier = Modifier.padding(padding).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-            composable(Routes.FORECAST) { ForecastScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
-            composable(Routes.WIDGETS) {
-                WidgetsScreen(viewModel, onCustomize = { type, id -> nav.navigate(Routes.customize(type, id)) })
+        Box(Modifier.fillMaxSize()) {
+            NavHost(nav, startDestination = Routes.FORECAST, modifier = Modifier.padding(padding).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+                composable(Routes.FORECAST) { ForecastScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
+                composable(Routes.WIDGETS) {
+                    WidgetsScreen(viewModel, onCustomize = { type, id -> nav.navigate(Routes.customize(type, id)) })
+                }
+                composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
+                composable(Routes.SIGNATURE) {
+                    app.aura.signature.SignatureScreen(onUse = { uri, work, mask, base ->
+                        // Las obras publicadas guardan de dónde salieron: así el diseño se puede compartir con un código.
+                        val source = base.takeIf { it != app.aura.core.signature.Signature.LOCAL_BASE }?.let {
+                            app.aura.core.studio.SignatureSource(it, work.id, work.title, work.image, work.thumb, work.mask)
+                        }
+                        studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask, source) { id ->
+                            nav.navigate(Routes.studioEditor(id, work.recommendedDesign == null))
+                        }
+                    })
+                }
+                composable(Routes.STUDIO) { StudioHomeScreen(studio, onOpen = { id -> nav.navigate(Routes.studioEditor(id)) }, onAutoDesign = { id -> nav.navigate(Routes.studioEditor(id, true)) }) }
+                composable(Routes.STUDIO_EDITOR, arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("autoDesign") { type = NavType.BoolType; defaultValue = false })) { entry ->
+                    val id = entry.arguments?.getString("id").orEmpty()
+                    StudioEditorScreen(
+                        studio, id, autoDesign = entry.arguments?.getBoolean("autoDesign") == true,
+                        onBack = { studio.close(); nav.popBackStack() },
+                        onEditMask = { nav.navigate(Routes.studioMask(id)) },
+                    )
+                }
+                composable(Routes.STUDIO_MASK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                    MaskEditorScreen(studio, onDone = { nav.popBackStack() })
+                }
+                composable(Routes.LOCATION) { LocationScreen(viewModel, onBack = { nav.popBackStack() }) }
+                composable(
+                    Routes.CUSTOMIZE,
+                    arguments = listOf(
+                        navArgument("type") { type = NavType.StringType },
+                        navArgument("widgetId") { type = NavType.IntType; defaultValue = -1 },
+                    ),
+                ) { entry ->
+                    val type = runCatching { WidgetType.valueOf(entry.arguments?.getString("type").orEmpty()) }.getOrDefault(WidgetType.WEATHER)
+                    val widgetId = entry.arguments?.getInt("widgetId")?.takeIf { it >= 0 }
+                    CustomizeRoute(viewModel, type, widgetId, onDone = { nav.popBackStack() })
+                }
             }
-            composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
-            composable(Routes.SIGNATURE) {
-                app.aura.signature.SignatureScreen(onUse = { uri, work, mask, base ->
-                    // Las obras publicadas guardan de dónde salieron: así el diseño se puede compartir con un código.
-                    val source = base.takeIf { it != app.aura.core.signature.Signature.LOCAL_BASE }?.let {
-                        app.aura.core.studio.SignatureSource(it, work.id, work.title, work.image, work.thumb, work.mask)
-                    }
-                    studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask, source) { id ->
-                        nav.navigate(Routes.studioEditor(id, work.recommendedDesign == null))
-                    }
-                })
-            }
-            composable(Routes.STUDIO) { StudioHomeScreen(studio, onOpen = { id -> nav.navigate(Routes.studioEditor(id)) }, onAutoDesign = { id -> nav.navigate(Routes.studioEditor(id, true)) }) }
-            composable(Routes.STUDIO_EDITOR, arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("autoDesign") { type = NavType.BoolType; defaultValue = false })) { entry ->
-                val id = entry.arguments?.getString("id").orEmpty()
-                StudioEditorScreen(
-                    studio, id, autoDesign = entry.arguments?.getBoolean("autoDesign") == true,
-                    onBack = { studio.close(); nav.popBackStack() },
-                    onEditMask = { nav.navigate(Routes.studioMask(id)) },
-                )
-            }
-            composable(Routes.STUDIO_MASK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                MaskEditorScreen(studio, onDone = { nav.popBackStack() })
-            }
-            composable(Routes.LOCATION) { LocationScreen(viewModel, onBack = { nav.popBackStack() }) }
-            composable(
-                Routes.CUSTOMIZE,
-                arguments = listOf(
-                    navArgument("type") { type = NavType.StringType },
-                    navArgument("widgetId") { type = NavType.IntType; defaultValue = -1 },
-                ),
-            ) { entry ->
-                val type = runCatching { WidgetType.valueOf(entry.arguments?.getString("type").orEmpty()) }.getOrDefault(WidgetType.WEATHER)
-                val widgetId = entry.arguments?.getInt("widgetId")?.takeIf { it >= 0 }
-                CustomizeRoute(viewModel, type, widgetId, onDone = { nav.popBackStack() })
-            }
+            // «Hay una versión nueva de Aura» (actualizador sin tienda), sobre la barra de pestañas.
+            app.aura.update.UpdateBanner(Modifier.align(Alignment.BottomCenter).padding(padding))
         }
     }
 }

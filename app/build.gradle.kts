@@ -15,8 +15,16 @@ android {
         applicationId = "app.aura"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Cada compilación de la CI sube el número (el actualizador de Aura instala encima sin problemas).
+        val run = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 0
+        versionCode = 100 + run
+        versionName = "1.0.$run"
+        // Identificador de la compilación (commit): el actualizador lo compara con el publicado en «aura-latest».
+        val build = providers.environmentVariable("GITHUB_SHA").orNull?.take(12) ?: "dev"
+        buildConfigField("String", "AURA_BUILD", "\"$build\"")
+        // Solo las compilaciones de main se actualizan desde «aura-latest» (las de prueba no).
+        val stable = providers.environmentVariable("GITHUB_REF_NAME").orNull == "main"
+        buildConfigField("boolean", "AURA_UPDATES", stable.toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Aura está en español: no se empaquetan las traducciones a otros idiomas que traen las librerías.
         @Suppress("DEPRECATION")

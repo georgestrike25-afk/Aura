@@ -10,6 +10,8 @@
 
     <!-- Aura Studio: aplicar el fondo creado (permiso normal, sin diálogo). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Actualizador de Aura (instalada a mano, sin tienda): abre el instalador con el APK nuevo. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Solo Android 8–9: guardar el diseño exportado en la Galería. Desde Android 10 no hace falta. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
