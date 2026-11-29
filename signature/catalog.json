@@ -89,6 +89,52 @@
       ]
     },
     {
+      "id": "la-ciudad-en-pausa",
+      "title": "La ciudad en pausa",
+      "items": [
+        {
+          "id": "el-balcon-de-la-sabana-qu-953296d19fb1",
+          "title": "El balcón de la sábana quieta",
+          "image": "photos/76d07faf32c9938dc099d3cf.webp",
+          "thumb": "photos/76d07faf32c9938dc099d3cf-thumb.webp",
+          "dhash": "00000000a2a6a630706e507c7b5d8b896b9a977b7a785a8986699a977ba5a288686247756f539b9276948d716760436c65468c836490896a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-buzon-de-la-calle-vaci-6c1759a4117e",
+          "title": "El buzón de la calle vacía",
+          "image": "photos/8877c1e08785e362a161c7cf.webp",
+          "thumb": "photos/8877c1e08785e362a161c7cf-thumb.webp",
+          "dhash": "0f0f070f33333333c29d78cea985cfaa86c8a481b08864d8b189d9b28bc9a37d906947a37750a477509d78576d4b2f714d2e825a39805c3f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-farola-del-primer-sile-3c90b5c9277c",
+          "title": "La farola del primer silencio",
+          "image": "photos/3a49a9b13344a97f4d585e8d.webp",
+          "thumb": "photos/3a49a9b13344a97f4d585e8d-thumb.webp",
+          "dhash": "1b1f170f17170f0f546573596b79586978556775566571647079636f79566773414a50595b5d595d60434e553034354c453e45413d2f3538",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-fuente-antes-de-los-pa-5a67d8274c14",
+          "title": "La fuente antes de los pasos",
+          "image": "photos/9f78a7a4f1ad5b9886bd6472.webp",
+          "thumb": "photos/9f78a7a4f1ad5b9886bd6472-thumb.webp",
+          "dhash": "7f7fff373333333f71706e6a6d6e61686b5760649d8276937f77847775756b6e79625b68564f584e4e5a50545c49415c44373d322f393235",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        }
+      ]
+    },
+    {
       "id": "arboles-de-la-vida",
       "title": "Árboles de la vida",
       "items": [
@@ -191,52 +237,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
-        }
-      ]
-    },
-    {
-      "id": "la-ciudad-en-pausa",
-      "title": "La ciudad en pausa",
-      "items": [
-        {
-          "id": "el-balcon-de-la-sabana-qu-953296d19fb1",
-          "title": "El balcón de la sábana quieta",
-          "image": "photos/76d07faf32c9938dc099d3cf.webp",
-          "thumb": "photos/76d07faf32c9938dc099d3cf-thumb.webp",
-          "dhash": "00000000a2a6a630706e507c7b5d8b896b9a977b7a785a8986699a977ba5a288686247756f539b9276948d716760436c65468c836490896a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-buzon-de-la-calle-vaci-6c1759a4117e",
-          "title": "El buzón de la calle vacía",
-          "image": "photos/8877c1e08785e362a161c7cf.webp",
-          "thumb": "photos/8877c1e08785e362a161c7cf-thumb.webp",
-          "dhash": "0f0f070f33333333c29d78cea985cfaa86c8a481b08864d8b189d9b28bc9a37d906947a37750a477509d78576d4b2f714d2e825a39805c3f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-farola-del-primer-sile-3c90b5c9277c",
-          "title": "La farola del primer silencio",
-          "image": "photos/3a49a9b13344a97f4d585e8d.webp",
-          "thumb": "photos/3a49a9b13344a97f4d585e8d-thumb.webp",
-          "dhash": "1b1f170f17170f0f546573596b79586978556775566571647079636f79566773414a50595b5d595d60434e553034354c453e45413d2f3538",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-fuente-antes-de-los-pa-5a67d8274c14",
-          "title": "La fuente antes de los pasos",
-          "image": "photos/9f78a7a4f1ad5b9886bd6472.webp",
-          "thumb": "photos/9f78a7a4f1ad5b9886bd6472-thumb.webp",
-          "dhash": "7f7fff373333333f71706e6a6d6e61686b5760649d8276937f77847775756b6e79625b68564f584e4e5a50545c49415c44373d322f393235",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
         }
       ]
     },
