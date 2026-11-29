@@ -1317,6 +1317,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-custodio-de-las-cartas-2f505549bf06",
+          "title": "El custodio de las cartas dormidas",
+          "image": "photos/327dd225deb62d8aa07b062a.webp",
+          "thumb": "photos/327dd225deb62d8aa07b062a-thumb.webp",
+          "dhash": "7000cc69ecd4f2e861302f6431306734336936367b47376637306c3a35733d3a6d4a3d492b23502b2464352f674d414e372c473028593a31",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-que-vela-la-sombra-b1450b45e5aa",
+          "title": "El que vela la sombra",
+          "image": "photos/420ac8bb1820908f556918c4.webp",
+          "thumb": "photos/420ac8bb1820908f556918c4-thumb.webp",
+          "dhash": "00001432f34c461fab8062b08364b58767b88a69b3835faf815eba8a65cf9c726240255637206642278057396d452873492b774c2d744b2d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-guardiana-de-la-primer-5767b0f1763c",
+          "title": "La guardiana de la primera huella",
+          "image": "photos/abee9dfb343ebd1db8f932c3.webp",
+          "thumb": "photos/abee9dfb343ebd1db8f932c3-thumb.webp",
+          "dhash": "51491763e1a8a80f6c7b8d6d7c8e6d7c8e6b7a8c7d8a9a727983797f897e8c9c606065473f3c5549457b7a815e5e61696a6e6c6d70777579",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-guardiana-del-mar-anti-381286130de9",
+          "title": "La guardiana del mar antiguo",
+          "image": "photos/e5759f0374184b141e9ef067.webp",
+          "thumb": "photos/e5759f0374184b141e9ef067-thumb.webp",
+          "dhash": "00000160c4d1d363324e62345064365267375266565c6e505564656572746f7a41434e42373e5c545a686268312e2f31292b4742434a4c50",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
