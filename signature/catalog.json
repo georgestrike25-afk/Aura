@@ -2470,6 +2470,46 @@
           "dhash": "41734f4d498b130d071b2c041c2c091c2e0e1a2e0418270f22320f20310517260f1c3016253814293c1022371e2a3f27324529334828293f",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-cormoran-de-la-bajamar-818517542820",
+          "title": "El cormorán de la bajamar",
+          "image": "photos/d05d31bbba4538ee24c657c9.webp",
+          "thumb": "photos/d05d31bbba4538ee24c657c9-thumb.webp",
+          "dhash": "ffffdbf3e7672727b7bcc3a8b1bb9aa7b291a0acb6bdc5939ba288949d97a5b19fa9b16c737387949b8e9ea7626c6b4e554f627074617176",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-boya-que-guarda-el-ole-66bb3a99f7ae",
+          "title": "La boya que guarda el oleaje",
+          "image": "photos/1a3bf14ee5442765dd54d484.webp",
+          "thumb": "photos/1a3bf14ee5442765dd54d484-thumb.webp",
+          "dhash": "7d7bfff3fbdbd35b939ca58e99a48593a0808f9db6b5b3a7a6a4989b9d969ea4aba297a489728674668c8c8b6d6761735e4b5e514762605f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-casa-que-trajo-la-mare-ef3e8df15bb4",
+          "title": "La casa que trajo la marea",
+          "image": "photos/70e1214777a25510af3eed24.webp",
+          "thumb": "photos/70e1214777a25510af3eed24-thumb.webp",
+          "dhash": "00000008a0330f0183a6b588aab890b0bd98b6c0aababab2c0bdbcc7c2c4cbc66e7a6f6e7b6886887b838982504f426161516f6b5c686559",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-remendadora-de-la-ulti-197b6e716d4b",
+          "title": "La remendadora de la última ola",
+          "image": "photos/0677fd9028d34b57ef08ab51.webp",
+          "thumb": "photos/0677fd9028d34b57ef08ab51-thumb.webp",
+          "dhash": "ffffdff3f3f0b4f090a1b28b9eb1869aaf8196acb3b9bd9da1a598a1a99aa8b5a196876f594276695b888d8e604f3d493927463e34615c55",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     }
