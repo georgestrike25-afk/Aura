@@ -181,7 +181,14 @@ class AppScreensTest {
             org.junit.Assert.assertEquals(2, mine.size)
             findDesc(mine[0])!!.longClick()
             assertNotNull("No entró en selección", device.wait(Until.findObject(By.text("1 elegida")), 5_000))
-            (findDesc(mine[1]) ?: error("No aparece la segunda")).click()
+            // La barra de selección aparece abajo y puede tapar la obra: se sube a la mitad de la pantalla antes de tocarla.
+            var second = findDesc(mine[1]) ?: error("No aparece la segunda")
+            if (second.visibleBounds.centerY() > device.displayHeight / 2) {
+                device.swipe(device.displayWidth / 2, second.visibleBounds.centerY(), device.displayWidth / 2, device.displayHeight / 3, 40)
+                device.waitForIdle()
+                second = findDesc(mine[1]) ?: error("No aparece la segunda")
+            }
+            second.click()
             assertNotNull("No sumó la segunda", device.wait(Until.findObject(By.text("2 elegidas")), 5_000))
             shot("signature_select")
             tap("Borrar")
