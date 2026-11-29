@@ -154,6 +154,19 @@ class AppScreensTest {
             shot("signature_viewer_next")
             device.pressBack()
             shot("signature_mine")
+            // Selección múltiple: mantener apretada elige; «Borrar» pide confirmación y quita las dos.
+            val mine = repo.cached().flatMap { it.items }.filter { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.map { it.work.title }
+            org.junit.Assert.assertEquals(2, mine.size)
+            device.wait(Until.findObject(By.desc(mine[0])), 10_000)!!.longClick()
+            assertNotNull("No entró en selección", device.wait(Until.findObject(By.text("1 elegida")), 5_000))
+            device.findObject(By.desc(mine[1]))?.click()
+            assertNotNull("No sumó la segunda", device.wait(Until.findObject(By.text("2 elegidas")), 5_000))
+            shot("signature_select")
+            tap("Borrar")
+            assertNotNull("Falta la confirmación", device.wait(Until.findObject(By.text("¿Borrar 2 obras?")), 5_000))
+            device.findObjects(By.text("Borrar")).last().click()
+            device.waitForIdle()
+            org.junit.Assert.assertTrue("Quedaron fotos propias", repo.cached().flatMap { it.items }.none { it.base == app.aura.core.signature.Signature.LOCAL_BASE })
         }
         Unit
     }

@@ -5,7 +5,13 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -141,6 +147,12 @@ class SignatureViewModel(app: Application) : AndroidViewModel(app) {
         _catalog.value = repo.cached()
     }
 
+    /** Borra varias de una vez (las propias del teléfono; las publicadas se quitan de este teléfono). */
+    fun deleteMany(works: List<GalleryWork>) {
+        works.forEach { gw -> if (gw.base == Signature.LOCAL_BASE) repo.deleteMine(gw.work.id) else repo.hide(gw.work.id) }
+        _catalog.value = repo.cached()
+    }
+
     fun exportMine() = viewModelScope.launch {
         if (_importing.value) return@launch
         _importing.value = true
@@ -236,6 +248,7 @@ class SignatureViewModel(app: Application) : AndroidViewModel(app) {
  * solas mientras la pantalla está abierta) con las que la persona sube desde el teléfono. Tocar una obra
  * la abre como proyecto nuevo en Studio.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: SignatureViewModel = viewModel()) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -257,6 +270,12 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     var previewKey by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDeleteAll by rememberSaveable { mutableStateOf(false) }
+    // Selección múltiple: mantener apretada una obra para empezar; después cada toque suma o quita.
+    var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var confirmDeleteSelected by rememberSaveable { mutableStateOf(false) }
+    val selecting = selected.isNotEmpty()
+    fun toggle(key: String) { selected = if (key in selected) selected - key else selected + key }
+    BackHandler(enabled = selecting) { selected = emptyList() }
     val hasMine = catalog.any { col -> col.items.any { it.base == Signature.LOCAL_BASE } }
     if (confirmDeleteAll) {
         AlertDialog(
@@ -265,6 +284,30 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
             text = { Text("Se borran del teléfono todas las fotos que subiste a Signature. Los proyectos de Studio no se tocan.") },
             confirmButton = { TextButton(onClick = { confirmDeleteAll = false; vm.deleteAllMine() }) { Text("Borrar todas") } },
             dismissButton = { TextButton(onClick = { confirmDeleteAll = false }) { Text("Cancelar") } },
+        )
+    }
+    if (confirmDeleteSelected) {
+        val chosen = catalog.flatMap { it.items }.filter { it.base + it.work.id in selected }
+        val mine = chosen.count { it.base == Signature.LOCAL_BASE }
+        val published = chosen.size - mine
+        AlertDialog(
+            onDismissRequest = { confirmDeleteSelected = false },
+            title = { Text(if (chosen.size == 1) "¿Borrar 1 obra?" else "¿Borrar ${chosen.size} obras?") },
+            text = {
+                Text(
+                    listOfNotNull(
+                        if (mine > 0) "Tus fotos se borran del teléfono." else null,
+                        if (published > 0) "Las de la galería dejan de verse en este teléfono (para todos se quitan desde el gestor de la PC)." else null,
+                        "Los proyectos de Studio no se tocan.",
+                    ).joinToString(" "),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { confirmDeleteSelected = false; vm.deleteMany(chosen); selected = emptyList() }) {
+                    Text("Borrar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteSelected = false }) { Text("Cancelar") } },
         )
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris ->
@@ -287,7 +330,8 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
         )
     }
 
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (selecting) 96.dp else 24.dp)) {
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                 Text("Signature", style = MaterialTheme.typography.headlineMedium)
@@ -342,7 +386,16 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
             if (works.isEmpty()) return@forEach
             item(key = "col-" + col.id) {
                 Column(Modifier.padding(top = 8.dp, bottom = 12.dp)) {
-                    Text(col.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp))
+                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(col.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        if (selecting) {
+                            val keys = works.map { it.base + it.work.id }
+                            val all = keys.all { it in selected }
+                            TextButton(onClick = { selected = if (all) selected - keys.toSet() else (selected + keys).distinct() }) {
+                                Text(if (all) "Quitar todas" else "Elegir todas")
+                            }
+                        }
+                    }
                     if (col.description.isNotBlank()) {
                         Text(col.description, style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(horizontal = 20.dp))
                     }
@@ -350,15 +403,32 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
                         items(works, key = { it.base + it.work.id }) { gw ->
                             val w = gw.work
                             LaunchedEffect(gw.base, w.thumb) { vm.loadThumb(gw.base, w) }
-                            Column(Modifier.width(150.dp).clickable(enabled = opening == null) { previewKey = gw.base + w.id }) {
+                            val key = gw.base + w.id
+                            val isSelected = key in selected
+                            Column(
+                                Modifier.width(150.dp).combinedClickable(
+                                    enabled = opening == null,
+                                    onClick = { if (selecting) toggle(key) else previewKey = key },
+                                    onLongClick = { toggle(key) },
+                                ),
+                            ) {
                                 Box(
                                     Modifier.fillMaxWidth().aspectRatio(w.width / w.height.toFloat()).clip(RoundedCornerShape(18.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .then(if (isSelected) Modifier.border(3.dp, Aura.tokens.accent, RoundedCornerShape(18.dp)) else Modifier),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     vm.thumbs[gw.base + w.thumb]?.let { Image(it, contentDescription = w.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                                         ?: CircularProgressIndicator(Modifier.padding(24.dp), color = Aura.tokens.accent, strokeWidth = 2.dp)
                                     if (opening == w.id) CircularProgressIndicator(color = Aura.tokens.accent)
+                                    if (selecting) {
+                                        Box(
+                                            Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).clip(CircleShape)
+                                                .background(if (isSelected) Aura.tokens.accent else Color.Black.copy(alpha = 0.35f))
+                                                .border(2.dp, Color.White, CircleShape),
+                                            contentAlignment = Alignment.Center,
+                                        ) { if (isSelected) Text("✓", color = Color.White, style = MaterialTheme.typography.labelLarge) }
+                                    }
                                 }
                                 Text(
                                     (if (w.id in favorites) "★ " else "") + w.title,
@@ -376,7 +446,26 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
                 style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
             error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 20.dp)) }
+            if (!selecting) {
+                Text(
+                    "Mantené apretada una obra para elegir varias y borrarlas juntas.",
+                    style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                )
+            }
         }
+    }
+    if (selecting) {
+        Surface(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+            shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 6.dp,
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (selected.size == 1) "1 elegida" else "${selected.size} elegidas", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = { selected = emptyList() }) { Text("Cancelar") }
+                Button(onClick = { confirmDeleteSelected = true }) { Text("Borrar") }
+            }
+        }
+    }
     }
 }
 
