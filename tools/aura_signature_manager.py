@@ -651,8 +651,7 @@ class ManagerApp:
         self._render_collections()
 
     def codex_request(self, title: str) -> str:
-        return (f"git pull origin main. Leé AGENTS.md (identidad artística de Aura Signature) y docs/COLECCIONES.md.\n"
-                f"Amplía la colección: {title}")
+        return f"Amplía la colección: {title}"
 
     def copy_for_codex(self, name_only: bool = False):
         col = self._current()
