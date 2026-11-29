@@ -1940,6 +1940,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        },
+        {
+          "id": "el-cesto-del-primer-embar-267f73cd3e13",
+          "title": "El cesto del primer embarque",
+          "image": "photos/787e11fa4cf97af0badd8f5e.webp",
+          "thumb": "photos/787e11fa4cf97af0badd8f5e-thumb.webp",
+          "dhash": "130f33d3533333339e986c9f996d9d976c9b956aaea170a694629e8e60a3976ba48a539e7b4381693d897c528f6f408a64336b5331746442",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pulidor-del-espejo-neg-44b6fcef4a9b",
+          "title": "El pulidor del espejo negro",
+          "image": "photos/cc51e64734ecef29c2372758.webp",
+          "thumb": "photos/cc51e64734ecef29c2372758-thumb.webp",
+          "dhash": "1f2d13332311232e38494a404e4f3f4a4c3d4246494e4f4e4f504a4a4c474b4f483f394f3f3750423a4b4544463a324e3e364d3d36483a35",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-vidrio-de-las-cenizas-72dd285baf93",
+          "title": "El vidrio de las cenizas",
+          "image": "photos/41f6ccca4efcf8476bf5dbe6.webp",
+          "thumb": "photos/41f6ccca4efcf8476bf5dbe6-thumb.webp",
+          "dhash": "7ffffff77f339c8faa7950a1724c9669458b603ecc9765b88354a26f458f623ea06d40a5673292582882542f502f17583317573115533015",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-tesela-del-agua-quieta-5d515c16943b",
+          "title": "La tesela del agua quieta",
+          "image": "photos/03814dd55c30cf9466d184e2.webp",
+          "thumb": "photos/03814dd55c30cf9466d184e2-thumb.webp",
+          "dhash": "ffcfbbf3677a6b339aaac197a7bf93a4bd8fa1baadb2bd9699a29095a0949fb182786f6d645c6660596663606860595b5752525554525b63",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
