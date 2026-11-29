@@ -81,8 +81,13 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
 
     LaunchedEffect(destination) {
         if (destination == Routes.FORECAST) nav.switchTab(Routes.FORECAST)
+        if (destination == Routes.STUDIO) nav.switchTab(Routes.STUDIO)
         if (destination != null) onDestinationConsumed()
     }
+
+    // Diseños compartidos que llegaron (enlace, mensaje, QR o archivo .aura): vista previa y «Abrir en Studio».
+    app.aura.studio.ui.ShareInboxEffect(studio)
+    app.aura.studio.ui.ReceivedDesignDialog(studio) { id -> nav.navigate(Routes.studioEditor(id)) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -121,8 +126,12 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
             }
             composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
             composable(Routes.SIGNATURE) {
-                app.aura.signature.SignatureScreen(onUse = { uri, work, mask ->
-                    studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask) { id ->
+                app.aura.signature.SignatureScreen(onUse = { uri, work, mask, base ->
+                    // Las obras publicadas guardan de dónde salieron: así el diseño se puede compartir con un código.
+                    val source = base.takeIf { it != app.aura.core.signature.Signature.LOCAL_BASE }?.let {
+                        app.aura.core.studio.SignatureSource(it, work.id, work.title, work.image, work.thumb, work.mask)
+                    }
+                    studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask, source) { id ->
                         nav.navigate(Routes.studioEditor(id, work.recommendedDesign == null))
                     }
                 })

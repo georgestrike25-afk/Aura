@@ -311,7 +311,7 @@ class SignatureViewModel(app: Application) : AndroidViewModel(app) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: SignatureViewModel = viewModel()) {
+fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, vm: SignatureViewModel = viewModel()) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, vm) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -381,7 +381,7 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?) -> Unit, vm: Sign
         PhotoViewer(
             works = visible, start = startIndex, vm = vm, favorites = favorites, opening = opening, error = error,
             onClose = { previewKey = null },
-            onUse = { gw -> vm.open(gw.base, gw.work) { uri, mask -> previewKey = null; onUse(uri, gw.work, mask) } },
+            onUse = { gw -> vm.open(gw.base, gw.work) { uri, mask -> previewKey = null; onUse(uri, gw.work, mask, gw.base) } },
             onDelete = { gw ->
                 val i = visible.indexOf(gw)
                 val next = visible.getOrNull(i + 1) ?: visible.getOrNull(i - 1)

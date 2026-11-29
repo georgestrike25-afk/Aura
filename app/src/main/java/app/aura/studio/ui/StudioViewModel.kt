@@ -33,6 +33,13 @@ import app.aura.core.studio.Harmony
 import app.aura.core.studio.ImageTraits
 import app.aura.core.studio.DigitSlot
 import app.aura.core.studio.MagneticGuides
+import android.graphics.BitmapFactory
+import app.aura.studio.share.Incoming
+import app.aura.signature.SignatureRepository
+import app.aura.core.signature.SignatureWork
+import app.aura.core.studio.SignatureSource
+import app.aura.core.studio.SharedDesign
+import app.aura.core.studio.DesignShare
 import app.aura.core.style.Alignment as TextAlignment
 import app.aura.core.studio.History
 import app.aura.core.studio.MaskRegion
@@ -48,6 +55,7 @@ import app.aura.studio.render.StudioCompositor
 import app.aura.studio.render.StudioFonts
 import app.aura.studio.wallpaper.WallpaperApplier
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -149,18 +157,141 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // ---------------------------------------------------------------- compartir diseños
+
+    /** Un diseño que llegó de otra persona, esperando «Abrir en Studio». */
+    data class Received(val name: String, val preview: ImageBitmap?, val shared: SharedDesign?, val file: java.io.File?)
+
+    private val _received = MutableStateFlow<Received?>(null)
+    val received: StateFlow<Received?> = _received.asStateFlow()
+    private val signatureRepo by lazy { SignatureRepository(getApplication()) }
+
+    /** Código para compartir el diseño abierto (solo si salió de una obra de Signature). */
+    fun shareCode(): Pair<SharedDesign, String>? {
+        val p = current ?: return null
+        val shared = DesignShare.of(p) ?: return null
+        return shared to DesignShare.encode(shared)
+    }
+
+    /** Arma el archivo .aura del diseño abierto y devuelve su Uri para compartirlo. */
+    fun exportShareFile(onReady: (Uri) -> Unit) {
+        val p = current ?: return
+        viewModelScope.launch {
+            _busy.value = "Preparando el archivo…"
+            try {
+                val ctx = getApplication<android.app.Application>()
+                val safe = p.name.replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifBlank { "Diseño" }.take(60)
+                val dir = java.io.File(ctx.cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+                val file = repo.exportArchive(p, java.io.File(dir, "$safe.aura"))
+                onReady(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo preparar el archivo."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
+    /** Llegó algo (código, enlace, QR o archivo): se lee y se muestra la vista previa. */
+    fun receive(item: Incoming) {
+        viewModelScope.launch {
+            try {
+                when (item) {
+                    is Incoming.Code -> {
+                        val shared = DesignShare.decode(item.text)
+                        if (shared?.source == null) {
+                            _message.value = "Ese texto no tiene un diseño de Aura."
+                            return@launch
+                        }
+                        val src = shared.source!!
+                        val thumb = signatureRepo.thumb(src.base, SignatureWork(src.workId, src.title, src.image, src.thumb, src.mask))
+                        _received.value = Received(shared.name, thumb?.asImageBitmap(), shared, null)
+                    }
+                    is Incoming.File -> {
+                        val ctx = getApplication<android.app.Application>()
+                        val copy = withContext(Dispatchers.IO) {
+                            val f = java.io.File(ctx.cacheDir, "received.aura")
+                            ctx.contentResolver.openInputStream(item.uri)?.use { input -> f.outputStream().use { input.copyTo(it) } } ?: error("sin datos")
+                            f
+                        }
+                        val (name, thumb) = withContext(Dispatchers.IO) { peekArchive(copy) }
+                        _received.value = Received(name ?: "Diseño compartido", thumb?.asImageBitmap(), null, copy)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo leer el diseño recibido."
+            }
+        }
+    }
+
+    private fun peekArchive(file: java.io.File): Pair<String?, Bitmap?> {
+        var name: String? = null
+        var thumb: Bitmap? = null
+        java.util.zip.ZipInputStream(file.inputStream().buffered()).use { zip ->
+            while (true) {
+                val e = zip.nextEntry ?: break
+                when (e.name) {
+                    "project.json" -> name = runCatching {
+                        kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<StudioProject>(zip.readBytes().decodeToString()).name
+                    }.getOrNull()
+                    "thumb.jpg" -> { val b = zip.readBytes(); thumb = BitmapFactory.decodeByteArray(b, 0, b.size) }
+                }
+            }
+        }
+        return name to thumb
+    }
+
+    fun dismissReceived() { _received.value = null }
+
+    /** Aviso corto en pantalla. */
+    fun notify(text: String) { _message.value = text }
+
+    /** «Abrir en Studio»: crea el diseño en Tus diseños (marcado «Compartido») y lo abre. */
+    fun acceptReceived(onCreated: (String) -> Unit) {
+        val r = _received.value ?: return
+        _received.value = null
+        viewModelScope.launch {
+            _busy.value = "Abriendo el diseño…"
+            try {
+                val project = if (r.file != null) {
+                    repo.importArchive(r.file.inputStream())
+                } else {
+                    val shared = r.shared ?: return@launch
+                    val src = shared.source ?: return@launch
+                    val work = SignatureWork(src.workId, src.title, src.image, src.thumb, src.mask)
+                    val image = signatureRepo.full(src.base, work) ?: error("sin imagen")
+                    val mask = signatureRepo.mask(src.base, work)
+                    val created = repo.create(Uri.fromFile(image), shared.name, shared.design, mask, src)
+                    created.copy(frame = shared.frame, atmosphere = shared.atmosphere, shared = true).also { repo.save(it) }
+                }
+                onCreated(project.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo abrir el diseño. Revisá la conexión e intentá de nuevo."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- proyectos
 
     fun createFromPhoto(uri: Uri, onCreated: (String) -> Unit) = createFromPhoto(uri, null, onCreated = onCreated)
 
     fun createFromPhoto(
-        uri: Uri, title: String?, design: ClockDesign? = null, mask: java.io.File? = null, onCreated: (String) -> Unit,
+        uri: Uri, title: String?, design: ClockDesign? = null, mask: java.io.File? = null,
+        source: SignatureSource? = null, onCreated: (String) -> Unit,
     ) {
         viewModelScope.launch {
             _busy.value = "Importando foto…"
             try {
                 val name = title ?: ("Diseño " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("d/M HH:mm")))
-                val project = repo.create(uri, name, design, mask)
+                val project = repo.create(uri, name, design, mask, source)
                 unsavedNew += project.id
                 onCreated(project.id)
             } catch (e: CancellationException) {

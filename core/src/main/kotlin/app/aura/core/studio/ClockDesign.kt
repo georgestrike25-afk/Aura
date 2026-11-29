@@ -237,6 +237,10 @@ data class StudioProject(
     val hasMask: Boolean = false,
     /** Aura Atmosphere: lluvia, nieve, viento, polvo luminoso, niebla o cenizas, y luz según la hora. */
     val atmosphere: Atmosphere = Atmosphere(),
+    /** Obra de Signature de la que salió (para compartirlo con un código). */
+    val source: SignatureSource? = null,
+    /** Llegó de otra persona (QR, código o archivo .aura). */
+    val shared: Boolean = false,
 )
 
 object ClockText {

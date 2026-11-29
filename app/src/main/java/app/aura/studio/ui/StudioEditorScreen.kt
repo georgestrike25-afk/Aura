@@ -210,6 +210,9 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
                 Text(project?.name ?: "Editor", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
+                var sharing by remember { mutableStateOf(false) }
+                if (sharing) ShareDesignDialog(viewModel) { sharing = false }
+                IconButton(onClick = { sharing = true }) { Icon(painterResource(R.drawable.ic_ui_share), contentDescription = "Compartir diseño", tint = Aura.tokens.accent) }
                 IconButton(onClick = viewModel::undo, enabled = history?.canUndo == true) { Icon(painterResource(R.drawable.ic_ui_undo), contentDescription = "Deshacer") }
                 IconButton(onClick = viewModel::redo, enabled = history?.canRedo == true) { Icon(painterResource(R.drawable.ic_ui_redo), contentDescription = "Rehacer") }
                 IconButton(onClick = { viewModel.save() }) { Icon(painterResource(R.drawable.ic_ui_check), contentDescription = "Guardar", tint = Aura.tokens.accent) }

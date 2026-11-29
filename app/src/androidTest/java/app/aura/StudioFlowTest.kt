@@ -408,6 +408,24 @@ class StudioFlowTest {
     }
 
     @Test
+    fun aDesignTravelsInAnAuraFile() = runBlocking {
+        val repo = context.aura.studio
+        val created = repo.create(syntheticPhoto(), "Para compartir")
+        val project = created.copy(design = created.design.copy(size = 0.3f, centerY = 0.42f))
+        repo.save(project)
+        val file = File(context.cacheDir, "prueba.aura")
+        repo.exportArchive(project, file)
+        val imported = repo.importArchive(file.inputStream())
+        assertTrue(imported.shared)
+        assertNotEquals(project.id, imported.id)
+        assertEquals(project.design, imported.design)
+        assertEquals("Para compartir", imported.name)
+        assertNotNull(repo.photo(imported.id))
+        repo.delete(imported.id)
+        repo.delete(project.id)
+    }
+
+    @Test
     fun openingDateAndWeatherSuggestsASetAndAllowsManualChoice() = runBlocking {
         val repo = context.aura.studio
         val created = repo.create(syntheticPhoto(), "Fecha y clima de prueba")

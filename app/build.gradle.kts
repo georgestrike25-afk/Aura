@@ -93,6 +93,9 @@ dependencies {
     implementation(libs.mlkit.subject.segmentation)
     implementation(libs.mlkit.image.labeling)
     implementation(libs.mlkit.face.detection)
+    // Compartir diseños: escáner de QR de Play Services (sin permiso de cámara) y generador de QR.
+    implementation(libs.code.scanner)
+    implementation(libs.zxing.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

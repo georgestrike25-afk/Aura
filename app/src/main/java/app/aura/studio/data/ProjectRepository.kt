@@ -12,6 +12,7 @@ import android.os.Build
 import android.util.AtomicFile
 import app.aura.core.studio.ClockDesign
 import app.aura.core.studio.StudioProject
+import app.aura.core.studio.SignatureSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,12 +53,14 @@ class ProjectRepository(context: Context) {
     fun thumbFile(id: String) = File(dir(id), THUMB)
 
     /** Importa la foto elegida con el selector del sistema: la copia reducida es la de trabajo. */
-    suspend fun create(uri: Uri, name: String, design: ClockDesign? = null, mask: File? = null): StudioProject = withContext(Dispatchers.IO) {
+    suspend fun create(
+        uri: Uri, name: String, design: ClockDesign? = null, mask: File? = null, source: SignatureSource? = null,
+    ): StudioProject = withContext(Dispatchers.IO) {
         val bitmap = decodeScaled(uri, MAX_PHOTO_SIDE) ?: error("No se pudo leer la imagen")
         val now = System.currentTimeMillis()
         val project = StudioProject(
             id = UUID.randomUUID().toString(), name = name, createdAt = now, updatedAt = now,
-            design = design?.normalized() ?: ClockDesign(), hasMask = mask != null, autoMask = mask != null,
+            design = design?.normalized() ?: ClockDesign(), hasMask = mask != null, autoMask = mask != null, source = source,
         )
         val folder = dir(project.id).apply { mkdirs() }
         try {
@@ -178,6 +181,66 @@ class ProjectRepository(context: Context) {
     }
 
     @Synchronized
+    // ---------------------------------------------------------------- compartir (.aura)
+
+    /** Archivo .aura: un zip con el proyecto (diseño, encuadre, retoques), la foto y la máscara. */
+    suspend fun exportArchive(project: StudioProject, out: File) = withContext(Dispatchers.IO) {
+        val folder = dir(project.id)
+        out.parentFile?.mkdirs()
+        java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zip ->
+            zip.putNextEntry(java.util.zip.ZipEntry(PROJECT))
+            zip.write(json.encodeToString(project.copy(shared = false)).toByteArray())
+            zip.closeEntry()
+            for (name in listOf(PHOTO, MASK, THUMB)) {
+                val f = File(folder, name)
+                if (!f.exists()) continue
+                zip.putNextEntry(java.util.zip.ZipEntry(name))
+                f.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+        out
+    }
+
+    /** Importa un .aura recibido como proyecto nuevo (marcado «Compartido»). */
+    suspend fun importArchive(input: java.io.InputStream): StudioProject = withContext(Dispatchers.IO) {
+        val id = UUID.randomUUID().toString()
+        val folder = dir(id).apply { mkdirs() }
+        try {
+            var total = 0L
+            java.util.zip.ZipInputStream(input.buffered()).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    // Solo los cuatro archivos conocidos, sin carpetas (nada de rutas raras dentro del zip).
+                    if (entry.isDirectory || entry.name !in setOf(PROJECT, PHOTO, MASK, THUMB)) continue
+                    File(folder, entry.name).outputStream().use { o ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = zip.read(buf)
+                            if (n < 0) break
+                            total += n
+                            check(total < 60L * 1024 * 1024) { "Archivo demasiado grande" }
+                            o.write(buf, 0, n)
+                        }
+                    }
+                }
+            }
+            check(File(folder, PHOTO).exists()) { "El archivo no tiene foto" }
+            val original = json.decodeFromString<StudioProject>(File(folder, PROJECT).readText())
+            val now = System.currentTimeMillis()
+            val project = original.copy(
+                id = id, createdAt = now, updatedAt = now, shared = true,
+                design = original.design.normalized(), hasMask = File(folder, MASK).exists(),
+            )
+            writeProject(folder, project)
+            refresh()
+            project
+        } catch (e: Exception) {
+            folder.deleteRecursively()
+            throw e
+        }
+    }
+
     private fun writeProject(folder: File, project: StudioProject) {
         val file = AtomicFile(File(folder, PROJECT))
         val output = file.startWrite()

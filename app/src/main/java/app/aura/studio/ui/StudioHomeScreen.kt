@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aura.R
 import app.aura.aura
 import app.aura.core.studio.StudioProject
+import androidx.compose.material3.OutlinedButton
 import app.aura.ui.components.ScreenHeader
 import app.aura.ui.components.SectionTitle
 import app.aura.ui.theme.Aura
@@ -105,6 +106,16 @@ fun StudioHomeScreen(viewModel: StudioViewModel, onOpen: (String) -> Unit, onAut
                     Spacer(Modifier.width(8.dp))
                     Text(busy ?: "Diseñar desde una foto")
                 }
+                var receiving by remember { mutableStateOf(false) }
+                if (receiving) ReceiveDesignDialog(viewModel) { receiving = false }
+                OutlinedButton(
+                    onClick = { receiving = true }, enabled = busy == null,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_ui_qr), null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Recibir diseño")
+                }
                 if (projects.size >= 2) RotationCard(viewModel)
                 if (projects.isNotEmpty()) SectionTitle("Tus diseños")
             }
@@ -147,6 +158,11 @@ private fun ProjectTile(p: StudioProject, active: Boolean, ratio: Float, viewMod
             .clickable(onClick = onOpen),
     ) {
         thumb?.let { Image(it, contentDescription = p.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        if (p.shared) {
+            Surface(color = Color(0x99000000), shape = RoundedCornerShape(10.dp), modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                Text("Compartido", color = Aura.tokens.accent, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+            }
+        }
         Row(
             Modifier
                 .align(Alignment.BottomStart)
