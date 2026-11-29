@@ -1674,6 +1674,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-acantilado-que-descans-b844694a17c5",
+          "title": "El acantilado que descansa en una nube",
+          "image": "photos/1231ff9460f7abe90470d929.webp",
+          "thumb": "photos/1231ff9460f7abe90470d929-thumb.webp",
+          "dhash": "fffff7f3f2f3f1f39b9b9e909399888d94838b92a9a5a387888a767c82818990b4aca67674735b62687c848b948e8b5757573f474e616b73",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-alerce-que-se-anudo-c233ed944aa5",
+          "title": "El alerce que se anudó",
+          "image": "photos/d985651547999ea1b04e3ac0.webp",
+          "thumb": "photos/d985651547999ea1b04e3ac0-thumb.webp",
+          "dhash": "04020c3030109184a48e9ea58f9fa690a0a58fa095818f947f8a95808a9a86956a5a596c5b5677646187747b48372a4d3c3254443e5c4b45",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-lago-de-canto-db03c940c108",
+          "title": "El lago de canto",
+          "image": "photos/d2b9f978b95527a9ba5c14b1.webp",
+          "thumb": "photos/d2b9f978b95527a9ba5c14b1-thumb.webp",
+          "dhash": "ff7fb7373773176fa39f959f9c949896908e8e89b19f8aa89b889d9484908d817d766575705e6b6a5962675d43483c4347384245363c4137",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-piedra-que-cedio-32d9bc656d26",
+          "title": "La piedra que cedió",
+          "image": "photos/981d643a51821a4533da9de4.webp",
+          "thumb": "photos/981d643a51821a4533da9de4-thumb.webp",
+          "dhash": "00032763e1b00f13887e7f9386869f8e8ca18f8c8f7772846e6c907875917b787563615e4e4b675450816d6a6b5d5772625b71615b6f5f5a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
@@ -2445,6 +2485,46 @@
           "dhash": "0f0f070b0f0e171347593a64765160734f485a3a3d4e31495a3a495b3a4152344756365d6c475e6c4755623e65734d7a885d7b885d737e53",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "la-camisa-que-pesa-b39f39e4ecac",
+          "title": "La camisa que pesa",
+          "image": "photos/dd19c35498cb2d4c76e746c7.webp",
+          "thumb": "photos/dd19c35498cb2d4c76e746c7-thumb.webp",
+          "dhash": "170f1f3fd9bdec78412d1d422d1d402c1c3a28195a402b5b402b533a264c35237b593f714d2d51361f5039268463476a4a2c442e1b443224",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-cuchara-de-la-pared-9058339231ac",
+          "title": "La cuchara de la pared",
+          "image": "photos/664c0ddea7130bbd88b6f42d.webp",
+          "thumb": "photos/664c0ddea7130bbd88b6f42d-thumb.webp",
+          "dhash": "7ffff7f1db191b04616d705765694b595e445256828a8a6d7474555d5e505d617e86847a7e7a5b62615e6a6c465256515b5d515b5c586365",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-plomada-de-costado-8945b87dfd1d",
+          "title": "La plomada de costado",
+          "image": "photos/27d99bcf77eae34936c802b7.webp",
+          "thumb": "photos/27d99bcf77eae34936c802b7-thumb.webp",
+          "dhash": "00000001030703051d343821393e263f432e46492f42473b4e514d5d5d626e6a473c4157494a5e53545b525436242d3d2931402c353d2a33",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-valija-del-aire-denso-b5ad5e6742ae",
+          "title": "La valija del aire denso",
+          "image": "photos/efa07997a93461e4c7e0f069.webp",
+          "thumb": "photos/efa07997a93461e4c7e0f069-thumb.webp",
+          "dhash": "9ffffffff9797f1f5b463056412c4a38253e2f1e876b4f6c533b56422e4b3b29a5846375553b573f2a63503b7c624771573c5d462f54412c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
