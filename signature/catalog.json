@@ -1773,6 +1773,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-aire-del-bandoneon-bbb324c02667",
+          "title": "El aire del bandoneón",
+          "image": "photos/a0d9b37c5abf2558e1572adb.webp",
+          "thumb": "photos/a0d9b37c5abf2558e1572adb-thumb.webp",
+          "dhash": "06078862e748c4d47470508f8668978f70868a718b826780765f958c71988f7456513f423b2d5c523f675c46443a252f27192c251c504536",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-espejo-de-la-otra-hora-6682038ed55f",
+          "title": "El espejo de la otra hora",
+          "image": "photos/39bb9e9d6e1c0db67a8971ac.webp",
+          "thumb": "photos/39bb9e9d6e1c0db67a8971ac-thumb.webp",
+          "dhash": "01071fc5cfce294b5b74a16179a6637ba86278a5615d6a646a817682a47181a95c4a415b4a406b666b4c586f45362e5b45395f53544b4f5e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-naranjo-que-llego-prim-a07e18a040c8",
+          "title": "El naranjo que llegó primero",
+          "image": "photos/6f29ffeaecbd31b2529c09a5.webp",
+          "thumb": "photos/6f29ffeaecbd31b2529c09a5-thumb.webp",
+          "dhash": "cc2017ab68d82445a2a18faaad9fadafa1afb0a29f8766ab9e89ab9e889e947c9a7e5e866b4c8365469b846a8d6c4a8f7151a28567a78d74",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-zapatero-de-los-brotes-5eb2d61601e9",
+          "title": "El zapatero de los brotes",
+          "image": "photos/b9562fa10426c020d976ba0a.webp",
+          "thumb": "photos/b9562fa10426c020d976ba0a-thumb.webp",
+          "dhash": "652768ec646318cc6081765e7f725d7e715b7b6f65857a54645556665669877c66675b614e406e5d4c737868524034523b30563e33645143",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
