@@ -103,7 +103,7 @@ class AppScreensTest {
             device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 30); shot("forecast_scrolled")
             tab("Widgets", "Aura Weather"); shot("widgets")
             tab("Studio", "Aura Studio"); shot("studio")
-            tab("Signature", "Subir mis imágenes"); shot("signature")
+            tab("Signature", "Buscar por nombre"); shot("signature")
             tab("Ajustes", "Solo con Wi-Fi"); shot("settings")
             tab("Widgets", "Aura Weather")
             // Con letra grande el botón queda más abajo: se baja hasta encontrarlo.
@@ -147,10 +147,11 @@ class AppScreensTest {
         val titles = repo.cached().flatMap { it.items }.map { it.work.title }
         org.junit.Assert.assertEquals(titles.size, titles.distinct().size)
 
+        val mine0Title = repo.cached().flatMap { it.items }.first { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.work.title
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             dismissSystemDialogs()
             val navBar = navigationBarHeight(scenario)
-            tab("Signature", "Subir mis imágenes")
+            tab("Signature", "Buscar por nombre")
             findDesc(titles.first())?.click()
             device.wait(Until.findObject(By.text("Usar en Studio")), 15_000)
             shot("signature_viewer")
@@ -176,6 +177,13 @@ class AppScreensTest {
             shot("signature_viewer_next")
             device.pressBack()
             shot("signature_mine")
+            // Buscador: con el nombre de una obra propia quedan solo las que coinciden.
+            device.findObject(By.text("Buscar por nombre"))?.click()
+            device.findObject(By.clazz("android.widget.EditText"))?.text = mine0Title
+            assertNotNull("El buscador no encontró la obra", device.wait(Until.findObject(By.desc(mine0Title)), 10_000))
+            shot("signature_search")
+            device.findObject(By.text("✕"))?.click()
+            device.waitForIdle()
             // Selección múltiple: mantener apretada elige; «Borrar» pide confirmación y quita las dos.
             val mine = repo.cached().flatMap { it.items }.filter { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.map { it.work.title }
             org.junit.Assert.assertEquals(2, mine.size)

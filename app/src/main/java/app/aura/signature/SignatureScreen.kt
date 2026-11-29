@@ -69,6 +69,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -328,8 +330,18 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
     }
     val published by vm.catalog.collectAsStateWithLifecycle()
     // Lo nuevo primero: una fila «Nuevas» arriba con lo publicado en las últimas dos semanas.
-    val catalog = remember(published) {
-        listOfNotNull(app.aura.core.signature.Signature.newest(published, java.time.LocalDate.now())) + published
+    // Buscador: filtra por el nombre de la obra o de la colección (sin importar mayúsculas ni tildes).
+    var query by rememberSaveable { mutableStateOf("") }
+    val catalog = remember(published, query) {
+        val all = listOfNotNull(app.aura.core.signature.Signature.newest(published, java.time.LocalDate.now())) + published
+        fun plain(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().trim()
+        val q = plain(query)
+        if (q.isBlank()) all
+        else all.mapNotNull { col ->
+            val inCol = plain(col.title).contains(q)
+            val items = if (inCol) col.items else col.items.filter { plain(it.work.title).contains(q) }
+            items.takeIf { it.isNotEmpty() }?.let { col.copy(items = it) }
+        }
     }
     val loading by vm.loading.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
@@ -403,37 +415,56 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
     Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (selecting) 96.dp else 24.dp)) {
         item {
-            Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text("Signature", style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    "Fondos pensados para que el reloj viva dentro de la imagen. Tocá uno para abrirlo en Studio. " +
-                        "Las obras nuevas que se publiquen aparecen solas.",
-                    style = MaterialTheme.typography.bodyMedium, color = Aura.tokens.mutedText,
-                )
-                Spacer(Modifier.height(10.dp))
-                Button(enabled = !importing, onClick = {
-                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }) { Text(if (importing) "Subiendo…" else "Subir mis imágenes") }
-                message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(top = 6.dp)) }
-                Row {
-                    TextButton(enabled = !loading, onClick = { vm.refresh() }) {
-                        Text(if (loading) "Actualizando…" else "Actualizar galería")
-                    }
-                    TextButton(onClick = { favoritesOnly = !favoritesOnly }) {
-                        Text(if (favoritesOnly) "Ver todas" else "Ver favoritos")
-                    }
-                }
-                if (hasMine) {
-                    Row {
-                        TextButton(enabled = !importing, onClick = { vm.exportMine() }) { Text("Exportar mis fotos") }
-                        TextButton(onClick = { confirmDeleteAll = true }) {
-                            Text("Borrar todas mis fotos", color = MaterialTheme.colorScheme.error)
+            // Encabezado compacto: título, «Subir» y el menú ⋮ en una fila; abajo, el buscador.
+            var menu by remember { mutableStateOf(false) }
+            Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Signature", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    Button(
+                        enabled = !importing,
+                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.semantics { contentDescription = "Subir mis imágenes" },
+                    ) { Text(if (importing) "Subiendo…" else "+ Subir") }
+                    Box {
+                        TextButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(if (loading) "Actualizando…" else "Actualizar galería") },
+                                enabled = !loading, onClick = { menu = false; vm.refresh() },
+                            )
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(if (favoritesOnly) "Ver todas" else "Ver favoritos") },
+                                onClick = { menu = false; favoritesOnly = !favoritesOnly },
+                            )
+                            if (hasMine) {
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text("Exportar mis fotos") }, enabled = !importing,
+                                    onClick = { menu = false; vm.exportMine() },
+                                )
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text("Borrar todas mis fotos", color = MaterialTheme.colorScheme.error) },
+                                    onClick = { menu = false; confirmDeleteAll = true },
+                                )
+                            }
                         }
                     }
                 }
+                androidx.compose.material3.OutlinedTextField(
+                    value = query, onValueChange = { query = it }, singleLine = true,
+                    placeholder = { Text("Buscar por nombre") },
+                    trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { query = "" }) { Text("✕") } },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, end = 8.dp),
+                )
+                if (favoritesOnly) Text("Mostrando solo favoritos", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.accent, modifier = Modifier.padding(top = 6.dp))
+                message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(top = 6.dp)) }
+                if (query.isNotBlank() && catalog.isEmpty()) {
+                    Text("No hay obras con «$query».", style = MaterialTheme.typography.bodyMedium, color = Aura.tokens.mutedText, modifier = Modifier.padding(top = 16.dp))
+                }
             }
         }
-        if (catalog.isEmpty()) {
+        if (catalog.isEmpty() && query.isBlank()) {
             item {
                 Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (loading) CircularProgressIndicator(color = Aura.tokens.accent)
