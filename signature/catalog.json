@@ -323,6 +323,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-cruce-antes-del-alba-da580bbc67e6",
+          "title": "El cruce antes del alba",
+          "image": "photos/2a4779832a4f05bb5cb46274.webp",
+          "thumb": "photos/2a4779832a4f05bb5cb46274-thumb.webp",
+          "dhash": "01010040000f4321b5bad7babddabfbfdcc2c0dcd0c1d4dac8dbe1cbdde6ccdca5878cd9b5bee0bac1dcb6bb796468877885927c89937882",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-refugio-de-la-lluvia-c0265357f17f",
+          "title": "El refugio de la lluvia",
+          "image": "photos/64ff8b34dfba39d309a279c2.webp",
+          "thumb": "photos/64ff8b34dfba39d309a279c2-thumb.webp",
+          "dhash": "040d1333373333336d67549c9c96a5a7a7a0a3a3817b6e81817b8183818385837d7569716d636969646768656354405047384746404b4a45",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-entrada-del-pasaje-a1f14c8efa94",
+          "title": "La entrada del pasaje",
+          "image": "photos/20c15d56a4129eb39a476cea.webp",
+          "thumb": "photos/20c15d56a4129eb39a476cea-thumb.webp",
+          "dhash": "08600e71e466c606f4e7daf5e7daf5e7daf4e7daebdacddcc7badfcbbeecdbceab797093655ca2786da678727f5452825857946c6a724d51",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-persiana-del-sabado-884b9f512577",
+          "title": "La persiana del sábado",
+          "image": "photos/90b02d8dd3065f9978c573da.webp",
+          "thumb": "photos/90b02d8dd3065f9978c573da-thumb.webp",
+          "dhash": "3c363332323234f864707b555e64363a393d3c386875805d666b545a5954575665737c5d63665f5a52615c545a656e4f51504a4237544e49",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
