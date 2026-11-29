@@ -211,6 +211,8 @@ class ManagerApp:
                 root.withdraw()  # arranca solo en la bandeja
             else:
                 root.iconify()
+        else:
+            self._maximize()
 
     # ---------- bandeja del sistema
 
@@ -225,9 +227,19 @@ class ManagerApp:
             self.cfg.values["tray_hint_shown"] = True
             self.cfg.save()
 
+    def _maximize(self):
+        """Siempre maximizada (ocupa toda la pantalla, con la barra de tareas de Windows visible)."""
+        try:
+            self.root.state("zoomed")
+        except tk.TclError:  # Linux (pruebas): no existe «zoomed»
+            try:
+                self.root.attributes("-zoomed", True)
+            except tk.TclError:
+                pass
+
     def show_window(self):
         self.root.deiconify()
-        self.root.state("normal")
+        self._maximize()
         self.root.lift()
         self.root.focus_force()
 
