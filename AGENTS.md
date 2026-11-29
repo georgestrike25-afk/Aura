@@ -118,8 +118,14 @@ El usuario eligió como referencia un tipo de imagen con estos rasgos. Tomarlos 
 copiar obras ni imitar a un artista concreto, y sin firmas ni marcas:
 - **Fotografía de bellas artes, mate y suave**: aspecto analógico/cinematográfico con grano fino, contraste bajo,
   negros levantados y luces que nunca queman. Nada de brillo digital ni nitidez dura.
-- **Paleta apagada y fría de base** (verde agua, salvia, gris azulado, petróleo, niebla) con **un solo acento
-  cálido** (ocre, dorado, naranja de caléndula, cobre o luz de sol) que lleva la mirada.
+- **El color lo decide la teoría del color (sección 3), no las referencias.** Las referencias muestran sobre todo
+  contrastes de temperatura con complementarios desaturados (base fría verde agua, salvia o gris azulado con un
+  acento cálido ocre, dorado o naranja), pero son un ejemplo de armonía, no una paleta fija. Cada obra elige su
+  esquema (complementario, complementario dividido, análogo, monocromático, triádico o neutro) según la emoción,
+  la luz y la temática, con color dominante, secundario y de acento en proporciones equilibradas (orientativo
+  60 / 30 / 10) y las cuatro obras de una tanda con armonías distintas.
+- **Lo que sí se toma de las referencias**: saturación contenida, transiciones tonales suaves, el color integrado
+  con la luz y la atmósfera (la niebla y el aire tiñen los colores lejanos) y un único punto de mayor intensidad.
 - **Luz difusa de niebla o de cielo nublado**; a veces rayos de luz suaves desde arriba o un sol bajo detrás.
 - **Surrealismo sereno sobre la figura**: el pelo se vuelve humo o mar, flores que brotan del rostro, peces
   transparentes y algas que visten el cuerpo, ojos cerrados o mirada perdida, gesto quieto.
@@ -279,6 +285,8 @@ Si el recorte perjudica la composición, corregir el encuadre o regenerar la ima
 No entregar imágenes que incumplan estos requisitos.
 
 ### 10. Ejecución y control de calidad
+Antes de generar, decidir y anotar para cada obra su esquema cromático (por ejemplo «complementario dividido:
+petróleo dominante, salvia secundario, cobre de acento») y comprobar después que la imagen lo cumple.
 Antes de incorporar las imágenes a Aura, verificar:
 - Calidad artística.
 - Originalidad.
