@@ -1682,15 +1682,6 @@
       "title": "Civilizaciones antiguas",
       "items": [
         {
-          "id": "el-lino-del-nilo-1fdffbcf75fe",
-          "title": "El lino del Nilo",
-          "image": "photos/893e4d3bbbf6056eb6b6322f.webp",
-          "thumb": "photos/893e4d3bbbf6056eb6b6322f-thumb.webp",
-          "dhash": "8c122a692b0f4f47051b19041c1b041d1c051c1a0b201c10241d11241d0c211c37351e56431c4b3f1d2930204f411b5b481d59461c463c1b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-alfarera-del-barro-cel-84edff221cb8",
           "title": "La alfarera del barro celeste",
           "image": "photos/0446f25767e154fb840b902b.webp",
@@ -2085,25 +2076,6 @@
           "height": 3120
         },
         {
-          "id": "la-vertiente-del-umbral-7be33914ba76",
-          "title": "La vertiente del umbral",
-          "image": "photos/936de7eee3712ef1348f4d61.webp",
-          "thumb": "photos/936de7eee3712ef1348f4d61-thumb.webp",
-          "dhash": "8e8e8e8e8e260f03411f2a4c25304d263145222d4823305631365530354925315633355e443c5d443c5434376156435e5f495f634c635c49",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-escoba-de-las-lucierna-4a1150274175",
-          "title": "La escoba de las luciérnagas",
-          "image": "photos/88c751f913e11a582a6e8a8a.webp",
-          "thumb": "photos/88c751f913e11a582a6e8a8a-thumb.webp",
-          "dhash": "3a62623365c84e6f2e363119211f131916262016424d4a273331292d26362e22373e3a2b2e28282820272a233d3e38362f222e24161b1d17",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
           "id": "la-escalera-de-la-marea-73d6f6b63f96",
           "title": "La escalera de la marea",
           "image": "photos/efc3f3d00e8b78c5283999f8.webp",
@@ -2114,16 +2086,6 @@
           "added": "2026-11-27"
         },
         {
-          "id": "el-zapatero-de-los-brotes-5eb2d61601e9",
-          "title": "El zapatero de los brotes",
-          "image": "photos/b9562fa10426c020d976ba0a.webp",
-          "thumb": "photos/b9562fa10426c020d976ba0a-thumb.webp",
-          "dhash": "652768ec646318cc6081765e7f725d7e715b7b6f65857a54645556665669877c66675b614e406e5d4c737868524034523b30563e33645143",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-vendedora-de-sombra-ae4c1545a363",
           "title": "La vendedora de sombra",
           "image": "photos/fa042112994bf97a445b96be.webp",
@@ -2131,26 +2093,6 @@
           "dhash": "70c8c8c9c494d4754b422a2f24153d2d1c7e65485b4d3740312556402f856c5465492f694b30755437705439815e3e815f3f8e6845946d4a",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-equipaje-de-la-manana-e077a71ec950",
-          "title": "El equipaje de la mañana",
-          "image": "photos/a7de0476a6fdaf70bbdd1ebe.webp",
-          "thumb": "photos/a7de0476a6fdaf70bbdd1ebe-thumb.webp",
-          "dhash": "21022d61632124044e5147636b6f7e92a694afcb5a6065786f689987788a90984f4a3f5e534b8b73619f8374463c26584d415a53525f6068",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-panadero-de-las-sombra-6246c75401b3",
-          "title": "El panadero de las sombras",
-          "image": "photos/d845d3d95dfb199af136c77b.webp",
-          "thumb": "photos/d845d3d95dfb199af136c77b-thumb.webp",
-          "dhash": "ab77373733732a069c6a529e6b589766586b4b3e7b55478660547a5a4d5940318d694c946d4b99714d9d7551875c308b5e32895f32845b2d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -2205,16 +2147,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
-        },
-        {
-          "id": "la-caja-de-la-primera-can-45ad64e9778d",
-          "title": "La caja de la primera canción",
-          "image": "photos/30ab3b73fb0689f3abfd02c0.webp",
-          "thumb": "photos/30ab3b73fb0689f3abfd02c0-thumb.webp",
-          "dhash": "8f9c99a0686d2083c6a487cbaa90c9ab94c7a994c9a484bb9278b38c76c2a38dc59d7fae876ba17a60ae8b72895f4b8d6950aa856aba9577",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
         },
         {
           "id": "el-guante-del-verano-perd-5f3916f270c0",
@@ -2393,26 +2325,6 @@
           "height": 3120
         },
         {
-          "id": "la-guardiana-de-las-semil-a9d0c6482500",
-          "title": "La guardiana de las semillas",
-          "image": "photos/92323626a4e1c8d082057187.webp",
-          "thumb": "photos/92323626a4e1c8d082057187-thumb.webp",
-          "dhash": "01010c307069f0177f99c1829bc3849dc4849dc49bacca949aaea0a5b9aeb6cd797c876c52457c64598a90a1674c31634029654c34665e52",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-tejedor-de-mareas-c40502d68a26",
-          "title": "El tejedor de mareas",
-          "image": "photos/9e5e6d57c156995903d28308.webp",
-          "thumb": "photos/9e5e6d57c156995903d28308-thumb.webp",
-          "dhash": "112752b23333b3519cafc49cafc59cb0c59cafc4a4b2c2999eaa9b9ea9a5b3c37e817e6d5b5576615585847c5d532f5d4b3162553f635d4b",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
           "id": "la-nieve-que-escucha-230b171136c3",
           "title": "La nieve que escucha",
           "image": "photos/ef799408c4d51f073f53fcfc.webp",
@@ -2541,15 +2453,6 @@
       "title": "Animales mitológicos",
       "items": [
         {
-          "id": "el-dragon-de-la-niebla-3ba9b08722eb",
-          "title": "El dragón de la niebla",
-          "image": "photos/28500bec37550bba29752f20.webp",
-          "thumb": "photos/28500bec37550bba29752f20-thumb.webp",
-          "dhash": "3905c68c076767022230302433332333332333332330302b38372e3d3c2432333b4744434e484a58543b4a483c444047504b5864604f5d59",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "cielo-4-5dd262c5595a",
           "title": "El ciervo de los cerezos",
           "image": "photos/92c379f6dd308fb049bbf682.webp",
@@ -2603,15 +2506,6 @@
           "image": "photos/c6bceaa37f1b697287fff522.webp",
           "thumb": "photos/c6bceaa37f1b697287fff522-thumb.webp",
           "dhash": "060e0b27376c191f745f42ad997eb9ab96988f79857962a99985a99a868579656d614879695273634d6559424135205d4c3a493b2c433827",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "retrato-y-bajo-el-agua-988f74135ac3",
-          "title": "Retrato y bajo el agua",
-          "image": "photos/48097fc575322b7ba19d096d.webp",
-          "thumb": "photos/48097fc575322b7ba19d096d-thumb.webp",
-          "dhash": "03832f6363d363630f2a341539492d5567274c5e22475522414f3753612e53622b484d293f43495f643558622736361a2f324055582b4a53",
           "width": 1440,
           "height": 3120
         }
@@ -3127,16 +3021,6 @@
           "image": "photos/70e1214777a25510af3eed24.webp",
           "thumb": "photos/70e1214777a25510af3eed24-thumb.webp",
           "dhash": "00000008a0330f0183a6b588aab890b0bd98b6c0aababab2c0bdbcc7c2c4cbc66e7a6f6e7b6886887b838982504f426161516f6b5c686559",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-remendadora-de-la-ulti-197b6e716d4b",
-          "title": "La remendadora de la última ola",
-          "image": "photos/0677fd9028d34b57ef08ab51.webp",
-          "thumb": "photos/0677fd9028d34b57ef08ab51-thumb.webp",
-          "dhash": "ffffdff3f3f0b4f090a1b28b9eb1869aaf8196acb3b9bd9da1a598a1a99aa8b5a196876f594276695b888d8e604f3d493927463e34615c55",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
