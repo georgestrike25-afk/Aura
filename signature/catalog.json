@@ -1514,6 +1514,36 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-reves-del-azafran-0f067cdd5164",
+          "title": "El revés del azafrán",
+          "image": "photos/395862f635b2b526b2844cb7.webp",
+          "thumb": "photos/395862f635b2b526b2844cb7-thumb.webp",
+          "dhash": "0000606465e76727a46214a66413b16c15c27a1aad681492540cc07616d3881fa36113804609b46b12be751897570f8d4f0bb2680fac6512",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-costilla-de-yeso-a714dd08f923",
+          "title": "La costilla de yeso",
+          "image": "photos/4197347af41f6af01090c9fe.webp",
+          "thumb": "photos/4197347af41f6af01090c9fe-thumb.webp",
+          "dhash": "7fffdbb0300c3c37c17f7cbd7b77b67471b16f6bc78682bd7d77ab6965b2716dc58480c2817ca46460ad6c68c3827cc4837eaf6e6aaf6e6a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-hendidura-indigo-d279803b2616",
+          "title": "La hendidura índigo",
+          "image": "photos/a4a27c6919289ece720c42a7.webp",
+          "thumb": "photos/a4a27c6919289ece720c42a7-thumb.webp",
+          "dhash": "79fffbf979793f3b3a4c7c3245762a3d6c283b693e5185293d841f31692b3f6d44568c283b851f30662d406d4151843a4c81334476304070",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
