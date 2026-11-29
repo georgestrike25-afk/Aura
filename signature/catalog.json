@@ -1125,6 +1125,46 @@
           "dhash": "010101870f0f01040c16130f1a17111d1a111d1b131d1a26241a2b2a1f1a2723171d1849311c50371f2026202921183f2b1a533721473626",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-claustro-del-horizonte-a3edbf5ad91c",
+          "title": "El claustro del horizonte",
+          "image": "photos/484336214a9a42eaf9a0dd7e.webp",
+          "thumb": "photos/484336214a9a42eaf9a0dd7e-thumb.webp",
+          "dhash": "0101010709491f0f917891977c949a7f96997e96a5869baf8da0b490a2b18da09b7888a67c88a77d88a37d8b6c4f5f785563714f5c644553",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-techo-que-escucha-b192baa70701",
+          "title": "El techo que escucha",
+          "image": "photos/cbeadf8c0f3572a5767598e1.webp",
+          "thumb": "photos/cbeadf8c0f3572a5767598e1-thumb.webp",
+          "dhash": "7ffff7f0ce3f39b9e6d7c6e4d4c3dfcfbfdacabbe6d4c2dcc5afd7c0aad8c4b1c09d7abd956eb189649d7d5eab9077b19378a0856c9c826a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-boveda-del-sosiego-edcd5acc5c65",
+          "title": "La bóveda del sosiego",
+          "image": "photos/355a910655dff3df594c2eea.webp",
+          "thumb": "photos/355a910655dff3df594c2eea-thumb.webp",
+          "dhash": "73f7eefbbf0f170f92978190947d92886f74533d959a838d8b746c533a472c188b8f7787866d79674b5f442c65664d716f55786f545c4d33",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-columna-que-respira-14c48af31ecd",
+          "title": "La columna que respira",
+          "image": "photos/268cb7d60e10c004f6764be6.webp",
+          "thumb": "photos/268cb7d60e10c004f6764be6-thumb.webp",
+          "dhash": "ffff7f1f1b131b1f858d945f6d774656603948537c868f7c868e5b6a754859655566726876815c6b774e5f6b4959665f6c7658666f485762",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
