@@ -2133,6 +2133,46 @@
           "dhash": "70c8c8c9c494d4754b422a2f24153d2d1c7e65485b4d3740312556402f856c5465492f694b30755437705439815e3e815f3f8e6845946d4a",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-alfarero-de-los-charco-0369466fae44",
+          "title": "El alfarero de los charcos",
+          "image": "photos/4278b93ae1776129daf23db3.webp",
+          "thumb": "photos/4278b93ae1776129daf23db3-thumb.webp",
+          "dhash": "201922e094a8a8d88668628869638a6c668c6f6a82645e72544c86635a92726c503b364a342d5139316c534c513e34503f364c3c335f4c42",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pan-que-perfuma-de-pri-d72bd5351320",
+          "title": "El pan que perfuma de primavera",
+          "image": "photos/953bc032a9416ecef0decc5b.webp",
+          "thumb": "photos/953bc032a9416ecef0decc5b-thumb.webp",
+          "dhash": "07d7cfcb6cddf6f48f797d8b79818b798384737cb4958f988179917b7b87737dac89769f75558b664f836964876f6770564f63493f634a42",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-bicicleta-de-las-dos-e-ca2c0c1abc20",
+          "title": "La bicicleta de las dos estaciones",
+          "image": "photos/86cd161230a152c2fffca122.webp",
+          "thumb": "photos/86cd161230a152c2fffca122-thumb.webp",
+          "dhash": "1f1f7f3b69650f0fb6b4bbb5b5bdaeb1bb9fa4b1cdbbb2cdbab1b2a59f938986867b77736761675e58646061534b495d514c584d48474547",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-costurera-del-rio-0181859353ff",
+          "title": "La costurera del río",
+          "image": "photos/0f50bbac514b6375862d704d.webp",
+          "thumb": "photos/0f50bbac514b6375862d704d-thumb.webp",
+          "dhash": "010835733323233370766a8d9693919a98929b99757a6b7a7e778a8c84959b9453564d53544c69675b70706036342e3b37304f4c435d5a4f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
