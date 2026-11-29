@@ -1544,6 +1544,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-pliegue-de-la-cera-fri-ae132ca4f62c",
+          "title": "El pliegue de la cera fría",
+          "image": "photos/f9e4b5df6296425a899b2d13.webp",
+          "thumb": "photos/f9e4b5df6296425a899b2d13-thumb.webp",
+          "dhash": "ffffefdf939b1e8f8f9670828a63747c5669714c9399718b91677981566d754f8b92688b916271794b6c744d7d845c7c835970774d697149",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
