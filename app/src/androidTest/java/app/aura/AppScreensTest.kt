@@ -55,6 +55,16 @@ class AppScreensTest {
         device.findObject(By.text(java.util.regex.Pattern.compile("(?i)wait|esperar")))?.click()
     }
 
+    /** Pestaña de abajo: toca y espera a que aparezca su pantalla; si no cambió, toca el ícono. */
+    private fun tab(label: String, shows: String) {
+        tap(label)
+        if (device.wait(Until.hasObject(By.textContains(shows)), 5_000)) return
+        val node = device.findObject(By.text(label)) ?: return
+        val b = node.visibleBounds
+        device.click(b.centerX(), b.top - b.height())  // el ícono, arriba del texto
+        assertNotNull("La pestaña «$label» no abrió su pantalla", device.wait(Until.findObject(By.textContains(shows)), 10_000))
+    }
+
     private fun tap(text: String) {
         dismissSystemDialogs()
         val node = device.wait(Until.findObject(By.text(text)), 15_000)
@@ -80,11 +90,11 @@ class AppScreensTest {
             assertNotNull("Aura debe abrir en Clima", device.wait(Until.findObject(By.desc("Actualizar")), 30_000))
             shot("forecast")
             device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 30); shot("forecast_scrolled")
-            tap("Widgets"); shot("widgets")
-            tap("Studio"); shot("studio")
-            tap("Signature"); shot("signature")
-            tap("Ajustes"); shot("settings")
-            tap("Widgets")
+            tab("Widgets", "Aura Weather"); shot("widgets")
+            tab("Studio", "Aura Studio"); shot("studio")
+            tab("Signature", "Subir mis imágenes"); shot("signature")
+            tab("Ajustes", "Solo con Wi-Fi"); shot("settings")
+            tab("Widgets", "Aura Weather")
             // Con letra grande el botón queda más abajo: se baja hasta encontrarlo.
             repeat(6) {
                 if (device.hasObject(By.text("Personalizar"))) return@repeat
@@ -129,7 +139,7 @@ class AppScreensTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             dismissSystemDialogs()
             val navBar = navigationBarHeight(scenario)
-            tap("Signature")
+            tab("Signature", "Subir mis imágenes")
             device.wait(Until.findObject(By.desc(titles.first())), 15_000)?.click()
             device.wait(Until.findObject(By.text("Usar en Studio")), 15_000)
             shot("signature_viewer")

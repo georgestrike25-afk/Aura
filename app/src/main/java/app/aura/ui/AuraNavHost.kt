@@ -3,7 +3,6 @@ package app.aura.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -99,7 +98,7 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
                             label = {
                                 // Una sola línea aunque el teléfono tenga la letra grande (antes «Signatu/re»).
                                 val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-                                Text(tab.label, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+                                Text(tab.label, maxLines = 1,
                                     style = MaterialTheme.typography.labelMedium.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize / scale))
                             },
                             colors = NavigationBarItemDefaults.colors(
