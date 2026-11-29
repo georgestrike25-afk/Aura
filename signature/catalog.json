@@ -85,6 +85,36 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-incienso-del-segundo-i-f09ce66da98f",
+          "title": "El incienso del segundo inmóvil",
+          "image": "photos/bd6b862d5d5cee1fd4e0b17f.webp",
+          "thumb": "photos/bd6b862d5d5cee1fd4e0b17f-thumb.webp",
+          "dhash": "ffbfffefff7f7f8f541a194d17164514143f1212752c2664231f571c1a4e1717903e3182342a6d2822591f1c763e29733a2766332255281b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-clepsidra-del-agua-inm-065b42b1699d",
+          "title": "La clepsidra del agua inmóvil",
+          "image": "photos/77075e4ba13355537dc7885c.webp",
+          "thumb": "photos/77075e4ba13355537dc7885c-thumb.webp",
+          "dhash": "00010369496d490d5166725e737f6d818c758992586b755e6a7168747a697c865160674f55565157584d5d64414a4b4b4e4b595956555e60",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-cuerda-del-tic-ausente-f5580cec0545",
+          "title": "La cuerda del tic ausente",
+          "image": "photos/cf2a27b8f9f4ca28606a5317.webp",
+          "thumb": "photos/cf2a27b8f9f4ca28606a5317-thumb.webp",
+          "dhash": "ffff7f0f1b131f1f50655d334947283838272b2e4457514a524a42403d3b313636403e4947414a3e3c47353a4338305f483d553d36442e2d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
