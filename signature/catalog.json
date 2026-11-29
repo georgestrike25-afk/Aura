@@ -45,6 +45,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-meridiano-sin-sombra-2ff8db9e08ed",
+          "title": "El meridiano sin sombra",
+          "image": "photos/a344cfab052a0794243473a7.webp",
+          "thumb": "photos/a344cfab052a0794243473a7-thumb.webp",
+          "dhash": "ffffdffd7fdefd1f67717e626e7c5d697756637190878983818676777d656a718b736b7868636a5d585956566557515f5451504c4b474648",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-metronomo-que-guarda-e-c79a00c37136",
+          "title": "El metrónomo que guarda el pulso",
+          "image": "photos/6f4b786701ef58a8f9280568.webp",
+          "thumb": "photos/6f4b786701ef58a8f9280568-thumb.webp",
+          "dhash": "0f1b8ffb73333b0f192b2f182d31152b3011282c424a442c3d3e2237391b333757544a4d4642383938293a3b44433d4e463e46403a3a3b37",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-cera-del-ultimo-minuto-a9d4fcab1591",
+          "title": "La cera del último minuto",
+          "image": "photos/66e19abe709780a5110035c4.webp",
+          "thumb": "photos/66e19abe709780a5110035c4-thumb.webp",
+          "dhash": "01000020303524808555438d5946935e4995604b955e499f644bad6f52bd7b5b7a4e3b8750379b5d3fab6a4950281956291863311c65331f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-pelicula-sin-manana-f8047031614f",
+          "title": "La película sin mañana",
+          "image": "photos/11b472cb58a830a55d7eebfb.webp",
+          "thumb": "photos/11b472cb58a830a55d7eebfb-thumb.webp",
+          "dhash": "9f1feff737350380603d24603d245c3a2256361f875d3c704b2e6643285b3b22875e3c7a53337752336e4a2e593b236543297551337a5435",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
