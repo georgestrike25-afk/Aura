@@ -211,33 +211,32 @@ private fun RotationCard(viewModel: StudioViewModel) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         liveActive = viewModel.liveWallpaperActive()
     }
-    Spacer(Modifier.height(16.dp))
+    // Una sola fila compacta: «Modo aleatorio · Apagado ▾»; las opciones se abren al tocarla.
+    var open by remember { mutableStateOf(false) }
+    Spacer(Modifier.height(10.dp))
     Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
-            .padding(16.dp),
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            .clickable { open = true }.padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Text("Modo aleatorio", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "El fondo va cambiando solo entre tus diseños. «Según la hora» usa los de fotos luminosas de día y los oscuros de noche.",
-            style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
-        )
-        Spacer(Modifier.height(10.dp))
-        androidx.compose.foundation.layout.Row(
-            Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            app.aura.core.studio.WallpaperRotation.Mode.entries.forEach { m ->
-                androidx.compose.material3.FilterChip(
-                    selected = mode == m, onClick = { viewModel.setRotation(m) }, label = { Text(m.label) },
-                )
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Modo aleatorio", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Box {
+                Text("${mode.label}  ▾", style = MaterialTheme.typography.labelLarge, color = Aura.tokens.accent)
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    app.aura.core.studio.WallpaperRotation.Mode.entries.forEach { m ->
+                        DropdownMenuItem(
+                            text = { Text((if (m == mode) "✓ " else "") + m.label) },
+                            onClick = { open = false; viewModel.setRotation(m) },
+                        )
+                    }
+                }
             }
         }
         if (mode != app.aura.core.studio.WallpaperRotation.Mode.OFF && !liveActive) {
-            Spacer(Modifier.height(6.dp))
-            Text("Funciona con el fondo animado de Aura.", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
-            androidx.compose.material3.TextButton(onClick = { runCatching { launcher.launch(viewModel.liveWallpaperIntent()) } }) {
-                Text("Poner el fondo animado")
-            }
+            androidx.compose.material3.TextButton(
+                onClick = { runCatching { launcher.launch(viewModel.liveWallpaperIntent()) } },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            ) { Text("Funciona con el fondo animado · Ponerlo") }
         }
     }
 }
