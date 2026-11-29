@@ -524,6 +524,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-glaciar-del-alba-quiet-75b054fbad1d",
+          "title": "El glaciar del alba quieta",
+          "image": "photos/497629f2b57ebdd0b95f47b5.webp",
+          "thumb": "photos/497629f2b57ebdd0b95f47b5-thumb.webp",
+          "dhash": "02010af120765362e9dbcfeadcd1ecddd1ecdccfe9dbcee7daceebddd0f0dfd0bfb9ada6b3b1a5b2afadb1abb1aa9d949e998f9a97949892",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-manglar-de-las-raices--dfb6c93e6303",
+          "title": "El manglar de las raíces quietas",
+          "image": "photos/428d9b979deb932d60e73534.webp",
+          "thumb": "photos/428d9b979deb932d60e73534-thumb.webp",
+          "dhash": "1f3f1f3f3f7f3f3fa1ac8da1ac8a7f8254585327a2ad8ea0aa887e8153554f269ba589939879716745503f258c94768586676d5c3d533f25",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-cascada-de-la-piedra-n-420106a1a495",
+          "title": "La cascada de la piedra negra",
+          "image": "photos/dcb30b7498f0d3c60b011eb3.webp",
+          "thumb": "photos/dcb30b7498f0d3c60b011eb3-thumb.webp",
+          "dhash": "ff8fed0f8fcf0f0f92949785888b777a7e63666a696b6e686b6e53575a33373b3c404355595c51545830343733373a4f53564f535733373b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "las-dunas-de-la-ultima-ll-b904d5a8e37e",
+          "title": "Las dunas de la última llovizna",
+          "image": "photos/f471b5ad493a797be5512929.webp",
+          "thumb": "photos/f471b5ad493a797be5512929-thumb.webp",
+          "dhash": "3fffffffffffff5f9177948873917a6987726381a5849c9b7f9890799485728ebc909da9859695798d866f867c5d6a725766644f60594859",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
