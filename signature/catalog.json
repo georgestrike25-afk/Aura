@@ -1940,6 +1940,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        },
+        {
+          "id": "el-asombro-de-la-primera--e59e7b40a280",
+          "title": "El asombro de la primera nevada",
+          "image": "photos/d1f1e84a7c80aaa89595664c.webp",
+          "thumb": "photos/d1f1e84a7c80aaa89595664c-thumb.webp",
+          "dhash": "170f173371ccb2cc6777886c7c8d6c7c8d6777887282946b7a896572816a7a8c5e6e8043505f3c48564959694655663c49593a47573c4b5b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-duelo-de-la-marea-baja-b5a8892cd502",
+          "title": "El duelo de la marea baja",
+          "image": "photos/4fcdd9f516ffd01106ff448c.webp",
+          "thumb": "photos/4fcdd9f516ffd01106ff448c-thumb.webp",
+          "dhash": "270d0b4327d781008a778b8e7b8f8c7a8e89778b927c8d957e90978090947d8d9a7b84a1818aac8b95a687926c4f5075585b85676c8b6d73",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-peso-de-la-duda-1963f5b8073f",
+          "title": "El peso de la duda",
+          "image": "photos/ac4e3d724bb37e6e433ad0dc.webp",
+          "thumb": "photos/ac4e3d724bb37e6e433ad0dc-thumb.webp",
+          "dhash": "8018001040c000605a3f2b76604772745c747a606c472f7b654a71755c757c62643b246248326b6a5271775d53311e563824615842696e55",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-determinacion-antes-de-e56792742049",
+          "title": "La determinación antes del salto",
+          "image": "photos/646020eac145f17fa38f09e9.webp",
+          "thumb": "photos/646020eac145f17fa38f09e9-thumb.webp",
+          "dhash": "000d3061319202c6b6a189baa68fbdab94beac96baa48c9c846da99079ccbba59d7f64947358a88568b7997f5d3d26765c47967b65926a4e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
