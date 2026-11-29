@@ -2874,6 +2874,46 @@
           "dhash": "05d084e6e463600c14242a17242b19262c1b2b304629244c171375271d633530774636652f1b97492aa4624a68392a6e3e29824d33996c51",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-huesped-de-la-hoja-tra-3bc516d0513d",
+          "title": "El huésped de la hoja transparente",
+          "image": "photos/0230e6660ddf279fbef8e01c.webp",
+          "thumb": "photos/0230e6660ddf279fbef8e01c-thumb.webp",
+          "dhash": "01010f33324440929cafa3a1b4a8a4b6aaa4b6aa9bada09dab9da1ad9f9dad9f636f5c565e4c5d645065715e4a4f3d484b3a4d4e3d5a604f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-manto-de-las-estrellas-b8a131803e94",
+          "title": "El manto de las estrellas hundidas",
+          "image": "photos/2f5da8b476e529bfff10a559.webp",
+          "thumb": "photos/2f5da8b476e529bfff10a559-thumb.webp",
+          "dhash": "01110d25e0c0100322264c22274c22274c22264c3d3b5e3f38514a3e54433f60382c3d34252f442d365039482619232c1c25382228472b2f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-oido-de-la-marea-4227366aacbe",
+          "title": "El oído de la marea",
+          "image": "photos/1e862b38600830dd2d373c83.webp",
+          "thumb": "photos/1e862b38600830dd2d373c83-thumb.webp",
+          "dhash": "190360c1c1c60e444c676f506a72546d75566e765a6e72575f5e767572858e904556594d49436f62576b6f6e203236343a393b41402c3a3d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-memoria-del-limo-9c2e0960cc85",
+          "title": "La memoria del limo",
+          "image": "photos/e0e88efeb890dbf936bea284.webp",
+          "thumb": "photos/e0e88efeb890dbf936bea284-thumb.webp",
+          "dhash": "9f0fb3b371504c38b8957cba9880b7967fae8e79c6a286a4816aa78771b295808360466e4b34724f3a8d6c567e583e7b54396e483175533d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
