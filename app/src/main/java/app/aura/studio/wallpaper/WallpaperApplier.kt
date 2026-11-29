@@ -65,7 +65,19 @@ object WallpaperApplier {
             .setDataAndType(uri, "image/jpeg")
             .putExtra("mimeType", "image/jpeg")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        Intent.createChooser(attach, "Usar como fondo de pantalla").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Directo a la app de fondos del teléfono (en Samsung, «Fondo de pantalla y estilo»), sin pasar por la lista
+        // donde también aparecen WhatsApp, Contactos, etc.
+        val wallpaperApp = context.packageManager.queryIntentActivities(attach, 0).firstOrNull { info ->
+            val pkg = info.activityInfo.packageName.lowercase()
+            val label = info.loadLabel(context.packageManager).toString().lowercase()
+            "wallpaper" in pkg || "dressroom" in pkg || "fondo de pantalla" in label || "wallpaper" in label
+        }
+        if (wallpaperApp != null) {
+            attach.setClassName(wallpaperApp.activityInfo.packageName, wallpaperApp.activityInfo.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        } else {
+            Intent.createChooser(attach, "Usar como fondo de pantalla").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
     /** Abre el selector del sistema con el fondo animado de Aura preseleccionado. */

@@ -18,6 +18,14 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
+    <!-- Para abrir directo la app de fondos del teléfono («Usar como fondo de pantalla»). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.ATTACH_DATA" />
+            <data android:mimeType="image/*" />
+        </intent>
+    </queries>
+
     <application
         android:name=".AuraApp"
         android:allowBackup="true"
