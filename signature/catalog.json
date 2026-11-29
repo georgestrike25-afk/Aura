@@ -907,6 +907,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-abanico-de-la-ultima-l-897e7e63648a",
+          "title": "El abanico de la última luz",
+          "image": "photos/9c3f8a7cd40d420bc7711981.webp",
+          "thumb": "photos/9c3f8a7cd40d420bc7711981-thumb.webp",
+          "dhash": "ff7f7f5f7c72777d1b4546153e400c32330422241d46471d3d3c1728250e181618393a1d2c2924241b2a22132d373128312c272a221c1f17",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-bambu-de-la-veta-dorad-cf487fc54b21",
+          "title": "El bambú de la veta dorada",
+          "image": "photos/592794b308f243f71f63dd73.webp",
+          "thumb": "photos/592794b308f243f71f63dd73-thumb.webp",
+          "dhash": "1f3f7f7737373717615d57615d5655524c413f3a736f676d69605f5b544e4b466d686164605858554e4c4a45504d46514d4748453f3b3934",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-barca-de-la-tinta-lent-0192749cb1ea",
+          "title": "La barca de la tinta lenta",
+          "image": "photos/5dede4497e38a14de9318958.webp",
+          "thumb": "photos/5dede4497e38a14de9318958-thumb.webp",
+          "dhash": "030303030d2327077468717d707980737c7d707a7b6f7982758085778183757f5e545c685c63746366695c62282328362d2f543f34382e30",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-mascara-del-oro-gastad-9da9434d5a1e",
+          "title": "La máscara del oro gastado",
+          "image": "photos/7b7de00c4358b9b837bf785a.webp",
+          "thumb": "photos/7b7de00c4358b9b837bf785a-thumb.webp",
+          "dhash": "ffff7f3b70643b3fb59e859d887283715f695a4bbca58cb49d869c87728977647d6855625040533f2d5d4c3c5542314d39283a29192d2117",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
