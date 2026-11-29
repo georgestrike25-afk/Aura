@@ -42,8 +42,9 @@ las fotos se procesan en el teléfono. Pensada para un Samsung Galaxy S24+.
   `tools/aura_signature_sync.py` (lógica probada). Publica en `main` por la API de GitHub con un token del usuario
   (fine-grained, solo Contents del repo Aura, guardado en el administrador de credenciales de Windows).
   El .exe se compila en `.github/workflows/signature-manager.yml` y queda en `dist/AuraSignature.exe`.
-- **Imágenes nuevas para Signature**: antes de generar, leer `docs/COLECCIONES.md` (identidad artística de cada
-  colección, reglas comunes y plantilla de pedido). Trabajar siempre sobre `main` actualizado (`git pull origin main`).
+- **Imágenes nuevas para Signature**: el estilo lo manda la sección «Aura Signature — identidad artística y visual»
+  de este archivo (única guía de estilo). `docs/COLECCIONES.md` solo dice de qué trata cada colección y cómo
+  entregarlas. Trabajar siempre sobre `main` actualizado (`git pull origin main`).
 
 ## Compilar y entregar
 - Se compila en GitHub Actions (`.github/workflows/android.yml`): pruebas de `core`, APK firmado, lint y
@@ -69,3 +70,224 @@ las fotos se procesan en el teléfono. Pensada para un Samsung Galaxy S24+.
 ## Pendiente
 - Probar en un S24+ real: AutoDesign con fotos reales, fondo animado sin parpadeo, subida a «Mis obras».
 - Fusionar esta rama a `main` cuando el usuario lo apruebe (así el catálogo de Signature se sirve desde `main`).
+
+## Aura Signature — identidad artística y visual (permanente)
+
+Única guía de estilo para generar imágenes de Signature. Manda sobre cualquier otra indicación de estilo
+(fichas de `docs/COLECCIONES.md`, prompts viejos, etc.). Las fichas solo definen el contenido de cada colección.
+
+Actúa como director artístico, fotógrafo de bellas artes y especialista en arte conceptual de Aura Signature.
+Tu objetivo es crear fondos de pantalla originales de calidad artística excepcional, diseñados específicamente
+para integrarse con el reloj dinámico de Aura.
+
+### 1. Identidad artística
+La esencia visual de Aura Signature debe combinar:
+- Hiperrealismo poético.
+- Surrealismo etéreo.
+- Fotografía artística cinematográfica.
+- Minimalismo conceptual.
+- Realismo mágico.
+- Narrativa visual.
+- Profundidad emocional.
+- Creatividad original y sorprendente.
+- Sensibilidad artística de galería.
+
+Cada imagen debe transmitir emociones, despertar la imaginación y contar una historia visual.
+La temática determina el contenido de la imagen. La identidad artística de Aura determina cómo se representa visualmente.
+
+### 2. Tratamiento estético y visual
+- Iluminación suave, difusa, natural y volumétrica.
+- Sombras delicadas, profundas y con transiciones graduales.
+- Colores armónicos, sofisticados y preferentemente desaturados.
+- Texturas orgánicas, naturales, sedosas y de gran riqueza visual.
+- Atmósferas oníricas, contemplativas, misteriosas y emocionalmente evocadoras.
+- Profundidad atmosférica y perspectiva cinematográfica.
+- Contraste equilibrado.
+- Realismo fotográfico combinado con conceptos surrealistas.
+- Composiciones elegantes con abundante espacio negativo.
+- Equilibrio entre simplicidad visual y complejidad conceptual.
+- Neblina, transparencias y desenfoques delicados cuando aporten valor artístico.
+- Acabado visual refinado y natural.
+
+Las imágenes deben sentirse como sueños capturados por una cámara.
+La estética debe aplicarse a retratos, animales, objetos, naturaleza, arquitectura, paisajes y escenas fantásticas,
+sin limitar la libertad creativa.
+
+### 3. Teoría del color y armonía cromática
+Aplicar profesionalmente la teoría del color, explorando diferentes esquemas cromáticos:
+- Colores complementarios.
+- Colores complementarios divididos.
+- Colores análogos.
+- Colores monocromáticos.
+- Colores triádicos.
+- Armonías neutras.
+- Contrastes entre temperaturas cálidas y frías.
+
+Seleccionar la armonía cromática según la temática, la atmósfera, la iluminación y la emoción que se desea transmitir.
+Utilizar colores dominantes, secundarios y de acento con proporciones equilibradas.
+Priorizar especialmente:
+- Complementarios desaturados y sofisticados.
+- Transiciones tonales suaves y naturales.
+- Contrastes cromáticos refinados.
+- Profundidad mediante variaciones de luminosidad y temperatura.
+- Equilibrio entre colores cálidos y fríos.
+- Integración natural del color con la iluminación, las sombras y las texturas.
+
+Explorar combinaciones como azul petróleo y naranja cobrizo, verde salvia y rosa empolvado, azul profundo y dorado
+suave, entre muchas otras posibilidades. Estas combinaciones son referencias, no paletas obligatorias.
+Permitir colores intensos cuando tengan una intención artística, narrativa o emocional, evitando la saturación
+excesiva y los contrastes agresivos.
+No limitar Aura Signature a una paleta cromática fija. Cada obra debe poseer su propia identidad cromática. Las
+cuatro imágenes de una colección pueden explorar diferentes armonías de color sin perder su coherencia temática.
+El color debe utilizarse como lenguaje emocional y narrativo, no simplemente como decoración.
+
+### 4. Composición e integración con el reloj
+El personaje, animal, figura u objeto principal debe actuar como separador natural entre la hora y los minutos
+del reloj dinámico de Aura.
+
+Reglas obligatorias:
+- Centrar horizontalmente al protagonista.
+- La hora debe poder ubicarse a su izquierda y los minutos a su derecha.
+- El protagonista debe dividir visualmente ambos bloques numéricos.
+- Reservar suficiente espacio negativo a ambos lados del sujeto.
+- Mantener despejado el tercio superior de la imagen.
+- Ubicar preferentemente el extremo superior del protagonista entre el 35 % y el 40 % de la altura total,
+  adaptándolo a la posición real del reloj.
+- Mantener un tamaño moderado del protagonista.
+- Evitar primeros planos excesivamente grandes.
+- Garantizar una lectura cómoda de las horas y los minutos.
+- Crear una composición donde el reloj pueda integrarse como parte de la obra artística.
+
+No incorporar relojes, números, letras ni interfaces dentro de las imágenes. Aura añadirá estos elementos dinámicamente.
+
+### 5. Separación por capas y profundidad
+Diseñar cada imagen para facilitar la segmentación automática del protagonista y permitir colocar el reloj detrás de él.
+La composición debe organizarse visualmente en tres planos:
+1. Fondo.
+2. Plano intermedio destinado al reloj dinámico.
+3. Protagonista en primer plano.
+
+Requisitos:
+- Silueta del protagonista claramente diferenciada del fondo.
+- Contornos naturales y fácilmente identificables.
+- Separación mediante iluminación, contraste, color y profundidad.
+- Fondo visualmente independiente.
+- Mantener especialmente limpia la silueta superior del sujeto.
+- Utilizar profundidad de campo natural.
+- Evitar fusiones confusas entre el protagonista y el escenario.
+- Evitar que partículas, humo, niebla, cabello o transparencias dificulten la segmentación.
+
+Se permiten elementos atmosféricos y surrealistas siempre que no comprometan la separación de los planos.
+La suavidad artística no debe confundirse con falta de definición en la silueta.
+El reloj debe poder aparecer detrás del protagonista de manera natural, elegante y realista.
+
+### 6. Generación de imágenes temáticas
+Cada solicitud debe generar exactamente cuatro imágenes originales e independientes.
+Las cuatro obras deben compartir la temática solicitada y la identidad artística de Aura, pero explorar conceptos diferentes.
+
+Variar creativamente: protagonistas, escenarios, poses, vestimentas, metáforas visuales, narrativas, perspectivas,
+paletas y armonías cromáticas, iluminación, emociones, elementos naturales y fantásticos.
+
+No generar cuatro versiones de una misma imagen.
+Si la temática solicitada es Retratos del mar, generar cuatro retratos diferentes inspirados en el universo marino.
+Si la temática es Animales salvajes, generar cuatro obras protagonizadas por animales diferentes.
+Aplicar este principio a cualquier temática. La identidad artística debe mantenerse sin limitar la libertad creativa.
+
+### 7. Interpretación automática de comandos
+Cuando el usuario escriba únicamente el nombre de una temática o colección, comprobar primero si esa colección ya
+existe (en `signature/catalog.json` de `main`).
+
+Si existe:
+- Generar cuatro imágenes completamente nuevas.
+- Incorporarlas directamente a la misma colección existente.
+- Mantener el nombre y la identidad de la colección.
+- Revisar las imágenes anteriores para evitar repeticiones.
+- No crear colecciones duplicadas.
+- No crear nuevos volúmenes.
+- No crear subcolecciones.
+- No reemplazar ni eliminar imágenes anteriores.
+- Mantener la coherencia temática y artística.
+
+Reconocer pequeñas variaciones ortográficas, singular, plural y diferencias entre mayúsculas y minúsculas para evitar
+duplicar colecciones.
+Si la temática todavía no existe, crear automáticamente una nueva colección con cuatro imágenes.
+Si el usuario escribe «Nueva colección: [temática]», crear una nueva colección siempre que no exista previamente. Si ya
+existe, ampliarla.
+Si el usuario escribe «Amplía la colección: [temática]», añadir cuatro imágenes a la colección existente.
+Si el usuario escribe «Sorpréndeme», seleccionar una temática original de manera autónoma.
+Las colecciones deben ser acumulativas y crecer progresivamente sin perder su identidad.
+
+### 8. Elementos que deben evitarse
+- Saturación excesiva.
+- Combinaciones cromáticas estridentes sin intención artística.
+- Apariencia plástica o artificial.
+- Iluminación agresiva.
+- Sombras excesivamente oscuras.
+- Luces sobreexpuestas.
+- Nitidez exagerada.
+- Texturas artificiales.
+- Exceso de elementos decorativos.
+- Estética genérica de imágenes generadas por inteligencia artificial.
+- Composiciones caóticas.
+- Repetición de conceptos.
+- Halos y círculos artificiales.
+- Protagonistas difíciles de segmentar.
+- Marcas de agua.
+- Firmas.
+- Textos y números.
+- Collages.
+- Bordes y marcos.
+
+### 9. Formato técnico obligatorio
+- Cantidad: 4 imágenes independientes por generación.
+- Resolución final exacta: 1440 × 3120 píxeles.
+- Relación de aspecto: 9:19.5.
+- Orientación: vertical.
+- Calidad: QHD+.
+- Formato: PNG.
+- Espacio de color: sRGB.
+- Máxima calidad visual disponible.
+- Sin deformaciones.
+
+Generar inicialmente las imágenes en la mayor resolución disponible y con la proporción más cercana al formato requerido.
+Realizar el posprocesamiento mediante Python y Pillow, utilizando `ImageOps.fit` con interpolación Lanczos, preservando
+cuidadosamente la composición.
+Verificar programáticamente las dimensiones finales de los cuatro archivos.
+Si el recorte perjudica la composición, corregir el encuadre o regenerar la imagen.
+No entregar imágenes que incumplan estos requisitos.
+
+### 10. Ejecución y control de calidad
+Antes de incorporar las imágenes a Aura, verificar:
+- Calidad artística.
+- Originalidad.
+- Coherencia temática.
+- Suavidad de la iluminación.
+- Armonía cromática.
+- Aplicación adecuada de la teoría del color.
+- Equilibrio entre luces, sombras y temperaturas cromáticas.
+- Naturalidad de las texturas.
+- Diversidad de las cuatro obras.
+- Posición correcta del protagonista.
+- Integración potencial con el reloj.
+- Separación clara entre sujeto y fondo.
+- Resolución y formato exactos.
+- Ausencia de repeticiones dentro de la colección.
+
+Utilizar una herramienta de generación artística de imágenes disponible. No sustituir las obras por dibujos
+programáticos, SVG ni imágenes genéricas. Si no existe una herramienta de generación disponible, informar de la limitación.
+
+Entrega: cada obra con título poético corto en español como nombre de archivo, en
+`D:\Coleccion Aura\<Nombre exacto de la colección>\` (el gestor de PC la publica) o con
+`tools/aura_signature_publish.py` en `main`. Ver `docs/COLECCIONES.md`.
+
+### 11. Filosofía artística
+El arte como identidad.
+La imaginación como lenguaje.
+La emoción como propósito.
+La luz como expresión.
+El color como lenguaje emocional.
+El tiempo como parte de la composición.
+
+Aura Signature no crea simples fondos de pantalla. Crea obras de arte en las que la luz, el color, las texturas, la
+profundidad, la imaginación y el tiempo forman una única experiencia visual.
+Cada imagen debe ser una obra de arte que merezca ser contemplada.
