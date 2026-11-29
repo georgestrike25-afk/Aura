@@ -126,6 +126,11 @@ copiar obras ni imitar a un artista concreto, y sin firmas ni marcas:
   60 / 30 / 10) y las cuatro obras de una tanda con armonías distintas.
 - **Lo que sí se toma de las referencias**: saturación contenida, transiciones tonales suaves, el color integrado
   con la luz y la atmósfera (la niebla y el aire tiñen los colores lejanos) y un único punto de mayor intensidad.
+- **Atmósfera volumétrica (rasgo central del estilo)**: aire cargado de bruma o niebla fina en el que la luz se
+  vuelve visible: haces y rayos de luz que atraviesan la niebla o las nubes (rayos crepusculares, «god rays»),
+  luz que se difunde y envuelve, perspectiva atmosférica (lo lejano se aclara y pierde contraste) y figuras que
+  emergen de la bruma o se adivinan detrás de una superficie esmerilada, con partes nítidas y partes que se
+  disuelven. Los haces nacen detrás o al costado del protagonista y nunca tapan su silueta superior.
 - **Luz difusa de niebla o de cielo nublado**; a veces rayos de luz suaves desde arriba o un sol bajo detrás.
 - **Surrealismo sereno sobre la figura**: el pelo se vuelve humo o mar, flores que brotan del rostro, peces
   transparentes y algas que visten el cuerpo, ojos cerrados o mirada perdida, gesto quieto.
