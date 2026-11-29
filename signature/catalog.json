@@ -1381,6 +1381,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-custodio-de-la-ultima--ee7354b80246",
+          "title": "El custodio de la última brasa",
+          "image": "photos/7147f2bc60901bc525034c32.webp",
+          "thumb": "photos/7147f2bc60901bc525034c32-thumb.webp",
+          "dhash": "0000203020625220213035293b413448503c5059292c2b3b4346384d554156603d2e2638332f3a464b3c4f582e2a26352b2547403c475054",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pastor-de-las-escarcha-b74f8ebc39d1",
+          "title": "El pastor de las escarchas",
+          "image": "photos/ad9f3633f68d81568b90a671.webp",
+          "thumb": "photos/ad9f3633f68d81568b90a671-thumb.webp",
+          "dhash": "3f75f970c9f7f7ec8a9bb1899ab08798af8597ae9caabb9aa8ba98a7b998a7b9bebec0b8b9bcb4b6bab1b3b9b19d8fa493899a8d85968984",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-guardiana-de-la-semill-8725608d63ed",
+          "title": "La guardiana de la semilla intacta",
+          "image": "photos/3acf1454856f191fdd8a23c6.webp",
+          "thumb": "photos/3acf1454856f191fdd8a23c6-thumb.webp",
+          "dhash": "ffff57f17939298cbdb2a6aba399949189807f79b1a89d9b8f7f8d8477939188837e656a5a405d53407f7d6c3f3b1b51472b534d33616041",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-tejedora-de-los-invier-f87a89be9a28",
+          "title": "La tejedora de los inviernos",
+          "image": "photos/25b7857d2f41c49f67565988.webp",
+          "thumb": "photos/25b7857d2f41c49f67565988-thumb.webp",
+          "dhash": "401573e0c8048c1eeaddcfe8dacbecdecdf0e3d2d7c8bb9e887ab59a89e6d5c6765f5f6e524e795c569879745f47478d736690756786695e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
