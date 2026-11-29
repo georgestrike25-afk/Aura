@@ -7,16 +7,6 @@
       "title": "Horas detenidas",
       "items": [
         {
-          "id": "el-mar-entre-dos-instante-eaadb96006ab",
-          "title": "El mar entre dos instantes",
-          "image": "photos/9bd36412e6774814d3c1a9f2.webp",
-          "thumb": "photos/9bd36412e6774814d3c1a9f2-thumb.webp",
-          "dhash": "fffffff3f37bd38d5e7486566e824c667b435e757e8f9c6e818f6177875b7588a49f978a8c897a82837984894b453e443f3a3c3b393b3c3a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-gota-del-ultimo-vaiven-8a13a9061eb9",
           "title": "La gota del último vaivén",
           "image": "photos/67f1bfededa1f14383427d65.webp",
@@ -42,16 +32,6 @@
           "image": "photos/b3255719d3a48d55772c5199.webp",
           "thumb": "photos/b3255719d3a48d55772c5199-thumb.webp",
           "dhash": "718071dcdc763f1d5c696f5a686e5b696e5e6b71737a7b717470646b6b5f6c71aba192a294807c776c60696b86857f83847f737876687071",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-meridiano-sin-sombra-2ff8db9e08ed",
-          "title": "El meridiano sin sombra",
-          "image": "photos/a344cfab052a0794243473a7.webp",
-          "thumb": "photos/a344cfab052a0794243473a7-thumb.webp",
-          "dhash": "ffffdffd7fdefd1f67717e626e7c5d697756637190878983818676777d656a718b736b7868636a5d585956566557515f5451504c4b474648",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
@@ -97,26 +77,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "la-clepsidra-del-agua-inm-065b42b1699d",
-          "title": "La clepsidra del agua inmóvil",
-          "image": "photos/77075e4ba13355537dc7885c.webp",
-          "thumb": "photos/77075e4ba13355537dc7885c-thumb.webp",
-          "dhash": "00010369496d490d5166725e737f6d818c758992586b755e6a7168747a697c865160674f55565157584d5d64414a4b4b4e4b595956555e60",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-cuerda-del-tic-ausente-f5580cec0545",
-          "title": "La cuerda del tic ausente",
-          "image": "photos/cf2a27b8f9f4ca28606a5317.webp",
-          "thumb": "photos/cf2a27b8f9f4ca28606a5317-thumb.webp",
-          "dhash": "ffff7f0f1b131f1f50655d334947283838272b2e4457514a524a42403d3b313636403e4947414a3e3c47353a4338305f483d553d36442e2d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-gota-que-envejecio-en--dc9fe7bb2ba9",
           "title": "La gota que envejeció en ámbar",
           "image": "photos/c21a71a0128616b6b8aed7fa.webp",
@@ -132,36 +92,6 @@
       "id": "la-ciudad-en-pausa",
       "title": "La ciudad en pausa",
       "items": [
-        {
-          "id": "el-tranvia-de-la-ultima-g-a6453d2bdbeb",
-          "title": "El tranvía de la última gota",
-          "image": "photos/d0bf37ccd8810df8a7642b79.webp",
-          "thumb": "photos/d0bf37ccd8810df8a7642b79-thumb.webp",
-          "dhash": "9003636b2303030c44383469717f8d919f9496a349423e50484270635c71737a3e39364b3e3570594b665f60312c294741415f5452504f54",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
-        },
-        {
-          "id": "el-banco-de-la-paloma-71d7a1c285e9",
-          "title": "El banco de la paloma",
-          "image": "photos/aecd524c87df28614e59d281.webp",
-          "thumb": "photos/aecd524c87df28614e59d281-thumb.webp",
-          "dhash": "100373c1496c4943484a4f7075829493a19d9ba84a4f544f535a70747d747984505156454446514f515d5a5f3e4147403e405a5557635e62",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
-        },
-        {
-          "id": "el-barrendero-del-alba-b667c5d9419d",
-          "title": "El barrendero del alba",
-          "image": "photos/e2578eb747f6b79c24fe5cdd.webp",
-          "thumb": "photos/e2578eb747f6b79c24fe5cdd-thumb.webp",
-          "dhash": "437776676b636767695e555f60605f6d77454e546365655b5252606b734d5458786c62544b47656464585654645b564d4846565c61424240",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
-        },
         {
           "id": "el-balcon-de-la-sabana-qu-953296d19fb1",
           "title": "El balcón de la sábana quieta",
@@ -229,41 +159,11 @@
           "added": "2026-11-27"
         },
         {
-          "id": "el-cielo-en-las-ramas-366653dbe9ab",
-          "title": "El cielo en las ramas",
-          "image": "photos/dbf9b26373ce146be1b28c48.webp",
-          "thumb": "photos/dbf9b26373ce146be1b28c48-thumb.webp",
-          "dhash": "808070c0b034e08c9bacf59aacf6a1b0f8afb7f8a4a7e69d92cfad9dd3c0b8e9b39db8a98fa0b497a7d2b4b87e646a7f6468896c6c997776",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-arbol-que-vuelve-a-bro-ee961454c349",
-          "title": "El árbol que vuelve a brotar",
-          "image": "photos/003ebd1a9e4b9c3f2828ac05.webp",
-          "thumb": "photos/003ebd1a9e4b9c3f2828ac05-thumb.webp",
-          "dhash": "05810301e063490f1e252e1f2833242c37292d372e303a383437443c3e4b3f434a3632462d1f683e247c4c352d20183f2714492a143f271b",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
           "id": "el-abrazo-de-la-piedra-be94da4ee29e",
           "title": "El abrazo de la piedra",
           "image": "photos/4fbdf4d6cd1544735826ba45.webp",
           "thumb": "photos/4fbdf4d6cd1544735826ba45-thumb.webp",
           "dhash": "010123f030e106779d8ba9a38fadab94b0ae95b1a793ac9b848fae8f95caa4b287737a79635e8f7064a9827a4939264c3b2956432e513d2d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
-        },
-        {
-          "id": "el-cauce-de-las-raices-7379fe9ed611",
-          "title": "El cauce de las raíces",
-          "image": "photos/721a381ea6af97263c9dd704.webp",
-          "thumb": "photos/721a381ea6af97263c9dd704-thumb.webp",
-          "dhash": "dbffb7f1f7f00933b69fbbb19dbbad9abba998bbd5b3b9c1a2a6b99eabbba2babe97849e7e70977d7c9a848c5b4735664f43675450665657",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
@@ -287,16 +187,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
-        },
-        {
-          "id": "el-baobab-de-la-sed-567f94c3e7fa",
-          "title": "El baobab de la sed",
-          "image": "photos/589d745377baf45d3eb495e2.webp",
-          "thumb": "photos/589d745377baf45d3eb495e2-thumb.webp",
-          "dhash": "ff9f73f0f0f1586997aac193a8c08fa4be89a0bcafb7c19d9ea2979ca4a2afbfc6b09fa0826a887569aca5a28d6c5382634b7d5f4a8c6c54",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
         },
         {
           "id": "el-serbal-de-los-que-vuel-1648d2160664",
@@ -349,16 +239,6 @@
           "added": "2026-11-27"
         },
         {
-          "id": "la-grieta-viva-19f4b709e95e",
-          "title": "La grieta viva",
-          "image": "photos/b1cf2e27d4de8d4ccbc71513.webp",
-          "thumb": "photos/b1cf2e27d4de8d4ccbc71513-thumb.webp",
-          "dhash": "311860603437100ce6b296e8bca4e1beaee6bfadeaba9dd5ac8dddb699f1c7adc59d87bc9179c3987fcaa28f8c684a976e51987050a17a59",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
           "id": "el-arbol-de-las-dos-estac-c4ca8ed55fd9",
           "title": "El árbol de las dos estaciones",
           "image": "photos/8e198335f4c481616b1f9103.webp",
@@ -400,16 +280,6 @@
           "image": "photos/688dc34c833faeaa887fea8c.webp",
           "thumb": "photos/688dc34c833faeaa887fea8c-thumb.webp",
           "dhash": "0f0f5f2f293707d307161211271e16231a17120f0e120f1916161814150d0e0d1016101617131718130f120d10130c12170e1c1a1316110e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "el-relicario-de-obsidiana-32c60102ee32",
-          "title": "El relicario de obsidiana",
-          "image": "photos/830ae386c28a8b5cec03718e.webp",
-          "thumb": "photos/830ae386c28a8b5cec03718e-thumb.webp",
-          "dhash": "13130f172f8f4c0f0b14190c1a210c18210b121a0a1217131a1f11171b070f1510151a1e1d1c231d180d121811161a1d1e1f1b19180f1114",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
@@ -483,46 +353,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
-        },
-        {
-          "id": "el-delta-de-la-luna-4999fcae376e",
-          "title": "El delta de la luna",
-          "image": "photos/acca27dff81bc0acd7029f77.webp",
-          "thumb": "photos/acca27dff81bc0acd7029f77-thumb.webp",
-          "dhash": "09170c0f23060b4f0b141b111b220f1a220d161d0d171e1b262c1f292f0f19200c1d2618262e202b3214242d151e261d22291d2229141c23",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "la-gruta-de-nacar-f2748d1c032b",
-          "title": "La gruta de nácar",
-          "image": "photos/4918b5733ed044d157a23a17.webp",
-          "thumb": "photos/4918b5733ed044d157a23a17-thumb.webp",
-          "dhash": "33168c4f036239030f16151f2421202725161b1a09131318201d1a23200b15162a302e1c2d2a31383432353635343228302f222d2b2e3432",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "el-delta-de-la-luna-2-41249e1c2d2f",
-          "title": "El delta de la luna (2)",
-          "image": "photos/c91021f121c0e1a7c8f471eb.webp",
-          "thumb": "photos/c91021f121c0e1a7c8f471eb-thumb.webp",
-          "dhash": "130f0f0f470f1f0f1526381a2c3f1a2c3f15273a25384a3e4d5b41505e293d4e202e39444d554c545a2d3842222c36424c53323d471a2530",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-relicario-de-obsidiana-e78ed875d398",
-          "title": "El relicario de obsidiana (2)",
-          "image": "photos/cd8d3b722936ed84531db941.webp",
-          "thumb": "photos/cd8d3b722936ed84531db941-thumb.webp",
-          "dhash": "57499763e27332b6846a8f836a8f81698f80688fa68aad8a718d987d9f9e83ab7c647e44354070597483698c3b2a2e2e21232c2129352733",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -610,25 +440,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "la-nutria-de-la-corriente-8ea04a0426fa",
-          "title": "La nutria de la corriente lenta",
-          "image": "photos/512de58279f757542428aaf9.webp",
-          "thumb": "photos/512de58279f757542428aaf9-thumb.webp",
-          "dhash": "030f1733e3333303969fa79ea7b19da6b09099a0757d82787a7d7a7a7a6b73755f656a5253525b5956595d5d4b53574d555851575a505659",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "gato-42e707241137",
-          "title": "Gato",
-          "image": "photos/3db7da6a04a0347fefa28fe3.webp",
-          "thumb": "photos/3db7da6a04a0347fefa28fe3-thumb.webp",
-          "dhash": "07277d018b5bffef3f585441585440564f3b5149384d474b594f566153525a4c73877b8a958390957e6d6e5a52706744635a33534a234038",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "el-camaleon-de-la-rama-se-79038a10fcd1",
           "title": "El camaleón de la rama seca",
           "image": "photos/2b64fc304e73cda7687b1a0e.webp",
@@ -647,26 +458,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
-        },
-        {
-          "id": "la-cabra-del-filo-6ec185e57aed",
-          "title": "La cabra del filo",
-          "image": "photos/40179c8feea6de20d51b009f.webp",
-          "thumb": "photos/40179c8feea6de20d51b009f-thumb.webp",
-          "dhash": "2f7f4739d1d331b2a7b6c7a5b4c8a2b2c79fafc4c1c4cbbfc1c6b9bbc0b7bec984878b7f77728382858695a76a593f6e5a416f6255787571",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-liebre-del-ultimo-sol-339af1b522b5",
-          "title": "La liebre del último sol",
-          "image": "photos/f04fc3850c63642d02716d15.webp",
-          "thumb": "photos/f04fc3850c63642d02716d15-thumb.webp",
-          "dhash": "ffffefb3b3b3b853a07baf9b79af9475ad8e72abcc94b0bb89a4b084a5af87b3b48081ae7665996f6e9c74857a574a7856487355487a5749",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -682,44 +473,6 @@
           "dhash": "030303133369143b6a707b797881887e8181787c646b766c6d757170766e70785c666f59595b4f555b586671556a715d7077566c74586b75",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "la-duna-del-alba-cbf21a17a260",
-          "title": "La duna del alba",
-          "image": "photos/8df2fed0eeb57c21ce4ba700.webp",
-          "thumb": "photos/8df2fed0eeb57c21ce4ba700-thumb.webp",
-          "dhash": "01030707011900201f234d22255022265122254e41385e4d3e6160465d57425c5d3c4a6e42487e48438149414c2f355331345933335f3632",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-glaciar-violeta-f6883ae40497",
-          "title": "El glaciar violeta",
-          "image": "photos/6b7bedd41f4677617458b315.webp",
-          "thumb": "photos/6b7bedd41f4677617458b315-thumb.webp",
-          "dhash": "21230f0f0fbd0e165d4c6c6f5878806181806281544764705e7d70607e524965585c7461647c5b5c714b4c5f39343e433a4342373e342d33",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-arco-de-la-quebrada-80ec1207abbd",
-          "title": "El arco de la quebrada",
-          "image": "photos/309dbaab6c15035e7e5f8aec.webp",
-          "thumb": "photos/309dbaab6c15035e7e5f8aec-thumb.webp",
-          "dhash": "010111494b271b4335253c36263e37273e37263e4e35485737465a3948593a4c4d2d285d332965362a5e332a3f241e4e2b20562e23502a20",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "la-ladera-encendida-74ce0c09fccc",
-          "title": "La ladera encendida",
-          "image": "photos/2882abd3934b3192fed8a2ec.webp",
-          "thumb": "photos/2882abd3934b3192fed8a2ec-thumb.webp",
-          "dhash": "090b1773098f2331212b37242e3a242e3b232d392a2e3931303a36323c2f313d161921261e232620261e1f2711141a15151a18181e1c1b21",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         },
         {
           "id": "el-crater-que-respira-f535d3f1a26f",
@@ -760,26 +513,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
-        },
-        {
-          "id": "la-veta-del-salar-4801a90f2f64",
-          "title": "La veta del salar",
-          "image": "photos/63c889fca99f1210e8f8be6f.webp",
-          "thumb": "photos/63c889fca99f1210e8f8be6f-thumb.webp",
-          "dhash": "1f3f0f0f2769c3075b4f4d5a51514e4b4e4343465c4444634d4d5a4a4c493a3f9170697c776c7d766d73605e646b635c786a7c8b7c867f75",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "el-alerce-de-la-turbera-c65dac2ee1b7",
-          "title": "El alerce de la turbera",
-          "image": "photos/55a5f329deafe384c76c5c7c.webp",
-          "thumb": "photos/55a5f329deafe384c76c5c7c-thumb.webp",
-          "dhash": "0f030f171331031624393a263c3d273c3d23383a3346443e4d483f4f493647453634283c382649412d4f4532322310382d1a3f3825382e19",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         }
       ]
     },
@@ -802,15 +535,6 @@
           "image": "photos/97a4a5725500d9f568e76725.webp",
           "thumb": "photos/97a4a5725500d9f568e76725-thumb.webp",
           "dhash": "214c9e9e9cc97f87020a130b1722071e3003192c0a141f3a53631b3e54020a15052d4626374513202d01070f021c2e051a2b031321010811",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "flores-y-cielo-d687f6ae7904",
-          "title": "La lavanda de la luna nueva",
-          "image": "photos/6e1003fbf2af599b00d5a20b.webp",
-          "thumb": "photos/6e1003fbf2af599b00d5a20b-thumb.webp",
-          "dhash": "000018226761499c0a13290b162e0c1933111e392b2a4d312f51484163564a6c34274d3228425a46655b496921162c241932241b2d271f2e",
           "width": 1440,
           "height": 3120
         },
@@ -884,15 +608,6 @@
           "height": 3120
         },
         {
-          "id": "flores-y-estatua-63de0c8c5799",
-          "title": "Flores y estatua",
-          "image": "photos/2e3eaca7e2ff6f7eba357ddb.webp",
-          "thumb": "photos/2e3eaca7e2ff6f7eba357ddb-thumb.webp",
-          "dhash": "0101016367615a562c406633466e394a723a4b736a5b7a6a5c7794768a94778b4b375245344272535f705565291a332b1e30241b25201922",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "el-velero-de-fotones-3d56e26db410",
           "title": "El velero de fotones",
           "image": "photos/c36d13b90229800c4d245015.webp",
@@ -933,15 +648,6 @@
           "image": "photos/4dd6a5d815e8e14129ea3c0e.webp",
           "thumb": "photos/4dd6a5d815e8e14129ea3c0e-thumb.webp",
           "dhash": "0c0300033136cecd1a3d481f414c24444f25434e525c5d5f615e6f675e7a6d5e5f504772493583563c8f613f2b20193320153d2b20362d27",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "selva-64e02f7cf18b",
-          "title": "El ciervo de los rayos verdes",
-          "image": "photos/e1a06b03b838150a3ff5cdbd.webp",
-          "thumb": "photos/e1a06b03b838150a3ff5cdbd-thumb.webp",
-          "dhash": "241e6013776719860f27261939381e40401b3d3d1e40412947492f4f4f2e52522f4d452f443d3552501f413f111e14192c201f352e1a322e",
           "width": 1440,
           "height": 3120
         },
@@ -1004,15 +710,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "cielo-6-9e3d06cb2b66",
-          "title": "Cielo 6",
-          "image": "photos/dbf36f0ec520fff0c268f94a.webp",
-          "thumb": "photos/dbf36f0ec520fff0c268f94a-thumb.webp",
-          "dhash": "6c4081023043d034171a14101f2011262a1931351d2a272133352b3d3d354844353d343c3f37525448646455412f123f35203d3a28494737",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "el-lince-del-pedregal-be0d1fb3c05a",
           "title": "El lince del pedregal",
           "image": "photos/09bee8d70f33b7a2b07d5db8.webp",
@@ -1051,15 +748,6 @@
           "image": "photos/1e2429593329abeb17572b86.webp",
           "thumb": "photos/1e2429593329abeb17572b86-thumb.webp",
           "dhash": "64ef4ccc2d240f462d29092725092a2708302b08634e2160502d554b2b49401e86694190745aa2805d9f7849a37a54bc8660c68e5cab7e4b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-regadera-del-verano-e95266cc8f00",
-          "title": "La regadera del verano",
-          "image": "photos/41c346d0b1ee3d414321599c.webp",
-          "thumb": "photos/41c346d0b1ee3d414321599c-thumb.webp",
-          "dhash": "4d84e8688d6d3f4a2326112428122226101b21102025122729152427142127124b4424584b2b4840263e3a1b5148265d4a2656452b493f28",
           "width": 1440,
           "height": 3120
         },
@@ -1124,16 +812,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-guante-de-la-abuela-69bec3137e74",
-          "title": "El guante de la abuela",
-          "image": "photos/63ed0dc353ef11d96ef6c425.webp",
-          "thumb": "photos/63ed0dc353ef11d96ef6c425-thumb.webp",
-          "dhash": "1f1f9f574f3edc4d16241f2233272028201d1918222217302a1a2b241715181447301950351d4129172417114a351a4831173a2510331f13",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
           "id": "la-campanilla-del-regreso-23bab8311934",
           "title": "La campanilla del regreso",
           "image": "photos/214c10377f4de1e1a87eca7f.webp",
@@ -1149,25 +827,6 @@
           "image": "photos/2ae52ef781599222624f1103.webp",
           "thumb": "photos/2ae52ef781599222624f1103-thumb.webp",
           "dhash": "39070e095744a2131b3b4226474e20424a133741152d3325393b333f3e2536392d2c22332e224235254235262d28173c2e1c432f1e3b2c1e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "el-injerto-de-la-infancia-9832649764d5",
-          "title": "El injerto de la infancia",
-          "image": "photos/ce944771a33a5fdaaf87e5ff.webp",
-          "thumb": "photos/ce944771a33a5fdaaf87e5ff-thumb.webp",
-          "dhash": "c4218848070f75133b1016390f163b0f163d1016491a204f1d22562125592127512423652e2c6d322f592a2748221c52251f50221c49211a",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-sobre-de-la-primera-he-8ea7efea3ec6",
-          "title": "El sobre de la primera helada",
-          "image": "photos/31cbc09b5d070dc6f25a4157.webp",
-          "thumb": "photos/31cbc09b5d070dc6f25a4157-thumb.webp",
-          "dhash": "010307044546033317304429455d4a5d734f5c70263747414a56595a6350505d3f36385e524f8a6b62664a48392929493938564441443534",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
@@ -1199,29 +858,11 @@
       "title": "Entre tinta y oro",
       "items": [
         {
-          "id": "el-peso-de-la-tinta-88dd8defbcf3",
-          "title": "El peso de la tinta",
-          "image": "photos/149fc3e0e93be28980ef8c65.webp",
-          "thumb": "photos/149fc3e0e93be28980ef8c65-thumb.webp",
-          "dhash": "1f1f0f0f4f77393f2a0707390a0b2e07082406052a0807360b0b31090a25060636130c3b150f340f0c290a085f3925754a30623a245b3320",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-grulla-de-pan-de-oro-db86da870d06",
           "title": "La grulla de pan de oro",
           "image": "photos/681c8ecc23b96e50306e12cb.webp",
           "thumb": "photos/681c8ecc23b96e50306e12cb-thumb.webp",
           "dhash": "1707071313612727331a233c1f283e2129391e26361d253c22293e222a3b20293b21254026244125293f23274324214828244f2d29412426",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-semilla-del-fulgor-fcb01cabc867",
-          "title": "La semilla del fulgor",
-          "image": "photos/7b2b9ec76d27a8f61d2e50eb.webp",
-          "thumb": "photos/7b2b9ec76d27a8f61d2e50eb-thumb.webp",
-          "dhash": "8e0e0e0e0a0f2e260a18180d1c200d1c200a18180a1919122226101f23091818112121242e2c1d27260d1d1e2b31303838332f312e1e282a",
           "width": 1440,
           "height": 3120
         },
@@ -1244,16 +885,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
-        },
-        {
-          "id": "el-abanico-del-ultimo-pli-649889b90ce2",
-          "title": "El abanico del último pliegue",
-          "image": "photos/3db1a2de2a1dd8b3a14f595e.webp",
-          "thumb": "photos/3db1a2de2a1dd8b3a14f595e-thumb.webp",
-          "dhash": "090001137383031f4110124a1416541a1a632320511819591c1c642221682623571e1a5c201c662820692b235922167432207b39256f3322",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
         },
         {
           "id": "el-pincel-de-la-tinta-qui-b6f93f52ffd8",
@@ -1284,26 +915,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "la-garza-de-tinta-53ff9a7f08d1",
-          "title": "La garza de tinta",
-          "image": "photos/15098b235d0715d261f93864.webp",
-          "thumb": "photos/15098b235d0715d261f93864-thumb.webp",
-          "dhash": "0000001727241501485e5e4c6261506664546765596a665d6c6764706a6c736b45483b464e47525c545b61582e2b1f31352c36403a394642",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-veta-del-papel-6a02024cd1f4",
-          "title": "La veta del papel",
-          "image": "photos/6bcc5a81bfc956bd6ede54f1.webp",
-          "thumb": "photos/6bcc5a81bfc956bd6ede54f1-thumb.webp",
-          "dhash": "ffbfffd35b19fd9c9268378a6334805a2f78552ca779429f733f936a398c6434916b3e9872457c5c377e5b338e6f4d8a694561482c5c4327",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -1321,48 +932,11 @@
           "height": 3120
         },
         {
-          "id": "el-ternero-del-puerto-fc1ca8511360",
-          "title": "El ternero del puerto",
-          "image": "photos/5e88e1b1e02695e02f496af7.webp",
-          "thumb": "photos/5e88e1b1e02695e02f496af7-thumb.webp",
-          "dhash": "0e320f8c842e03131a1f201c20221b20221a1f2123282a3a3f423d414324292b423f3b494b4b56524d4b433c382c2041362c5542314e3827",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-liebre-de-las-chimenea-aab63e8cba61",
-          "title": "La liebre de las chimeneas",
-          "image": "photos/d563a9eb48cb44d219de34f8.webp",
-          "thumb": "photos/d563a9eb48cb44d219de34f8-thumb.webp",
-          "dhash": "00300d4c0d00522b2b121c2c121c2c121c2c121c30151f3e1f2740212831151f613839744a487549476a3e3f653c39653f3d694240694341",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "avion-y-torre-e846ba25b770",
-          "title": "El farol de la bruma",
-          "image": "photos/27f187fb8daa1b3795cf1e9f.webp",
-          "thumb": "photos/27f187fb8daa1b3795cf1e9f-thumb.webp",
-          "dhash": "000c3212171717275162735869795d6d7e606f7f89939e91969d989ba19da3ac6d70718381808986857b7b7c2c2e233c3c3440403931312a",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-pastora-del-valle-0bb7953b7241",
           "title": "La pastora del valle",
           "image": "photos/63eb120fa49eba021f26ab3b.webp",
           "thumb": "photos/63eb120fa49eba021f26ab3b-thumb.webp",
           "dhash": "070cb03273603020676d666c70687273697573686e71696560557064558475645e554744372a513c2a625849453b2b4035244a3b2861523c",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-mensajera-del-estuario-c236f43ded69",
-          "title": "La mensajera del estuario",
-          "image": "photos/774426b7d9c7fef60e770917.webp",
-          "thumb": "photos/774426b7d9c7fef60e770917-thumb.webp",
-          "dhash": "040000ad218124c835454f3e4c554a565d5f6466504e51595454696360746c6947403d483e395c4c4469534a473e3a4d3d375d443a614a42",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
@@ -1378,16 +952,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-remendador-del-cerco-5e890f165341",
-          "title": "El remendador del cerco",
-          "image": "photos/a5335b79ba5f53a61e8939da.webp",
-          "thumb": "photos/a5335b79ba5f53a61e8939da-thumb.webp",
-          "dhash": "01001924654160206c747d6e77806f78806f78807e868e74787d848a908b909762666a4b444173706f8585873d3d3731302d3e3c374c4b47",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-ciclista-del-camino-ba-fae44ee06f55",
           "title": "La ciclista del camino bajo",
           "image": "photos/986c6213dd14145153b56086.webp",
@@ -1396,105 +960,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "la-oca-del-vado-5525049577c3",
-          "title": "La oca del vado",
-          "image": "photos/9e61ac6ac899d9bb9db4ba9d.webp",
-          "thumb": "photos/9e61ac6ac899d9bb9db4ba9d-thumb.webp",
-          "dhash": "07070f1333121027818e9b85929e85919e818e9b8a97a297a3ae9da8b39aa6b16d7a8574808a838e9789959f525f6a5c6974616e79636f7a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-ciervo-del-deshielo-lu-3515f9a14ca2",
-          "title": "El ciervo del deshielo Luz lateral",
-          "image": "photos/aff23b907f69608bcf3ba105.webp",
-          "thumb": "photos/aff23b907f69608bcf3ba105-thumb.webp",
-          "dhash": "fdffc3e1206602c8aeb3c29dafc892abca8da7c8ac91879d8e8f989aa5969db0847a72857c7588898889939c68635f736f6d7b7f827c868e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-mensajera-del-estuario-f59ead81caaa",
-          "title": "La mensajera del estuario Luz lateral",
-          "image": "photos/22721425fd38e3ce33195973.webp",
-          "thumb": "photos/22721425fd38e3ce33195973-thumb.webp",
-          "dhash": "f4f8d2e5615127c88da0b37694b26a8daf7191b0b19a8f96919290959e939aa7866b5a7060557568648c726c7c655a775d517d5b517e5a51",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-pastora-del-valle-luz--a7e04d4cbaa7",
-          "title": "La pastora del valle Luz lateral",
-          "image": "photos/3e7535dcd39a4f48cc165f94.webp",
-          "thumb": "photos/3e7535dcd39a4f48cc165f94-thumb.webp",
-          "dhash": "e7dff6b33bf0f093a4b2bc98abbc8ca3b9809cb6b5b4b09e958e908a8894989f95826b78563a6e4c35897865735c3d644d2f685031806b4b",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-barquero-de-la-bruma-l-7358a1355a2e",
-          "title": "El barquero de la bruma Luz lateral",
-          "image": "photos/d958e96af0218f92360f8d7e.webp",
-          "thumb": "photos/d958e96af0218f92360f8d7e-thumb.webp",
-          "dhash": "99f2fcfc37f1f0e2a6b4bb9aaebb94aab996aab7bfb1a4ac9f989b908f93979d92877667656270707081827f745b43403b37544d47656a68",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-pastora-del-valle-clar-462d6a1a3007",
-          "title": "La pastora del valle Claroscuro",
-          "image": "photos/ba174b7712954c76514e14b9.webp",
-          "thumb": "photos/ba174b7712954c76514e14b9-thumb.webp",
-          "dhash": "c7ffd7bb39b97983697175606d765a687350616e74716d6d645c5e5956575b605b5145573f2a442f2046413a5448334b3c264839254b4331",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-barquero-de-la-bruma-c-efc5b0fd6ce2",
-          "title": "El barquero de la bruma Claroscuro",
-          "image": "photos/74734fc4208c32dc75c4d5cc.webp",
-          "thumb": "photos/74734fc4208c32dc75c4d5cc-thumb.webp",
-          "dhash": "bbf3fcfc377170f2697a855f74835a707f586d7c767879656a6f5b606756636e5e5a524b4740424648454f52624730342a21372f28393f3f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-ciervo-del-deshielo-cl-d0dc4de55955",
-          "title": "El ciervo del deshielo Claroscuro",
-          "image": "photos/eae8a592ee2c9bcd25567b9d.webp",
-          "thumb": "photos/eae8a592ee2c9bcd25567b9d-thumb.webp",
-          "dhash": "79ffc3d9204307467a7c846976875e7086586d8478665e6a626262666f5a677854524f5955515b6062566774404344494b4c4e565b475662",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-mensajera-del-estuario-17fba6f7808c",
-          "title": "La mensajera del estuario Claroscuro",
-          "image": "photos/59eabe2d327a5a434273c96e.webp",
-          "thumb": "photos/59eabe2d327a5a434273c96e-thumb.webp",
-          "dhash": "fcfcd991715137cc63707d50677a4560764a62777c6d666a68695d656f5b67755b4c4350464047454952494d4c42404c3e394c3b38473636",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-hija-del-lodazal-474c21bfae9c",
-          "title": "La hija del lodazal",
-          "image": "photos/e865cf4507fabdd0e34397ee.webp",
-          "thumb": "photos/e865cf4507fabdd0e34397ee-thumb.webp",
-          "dhash": "181a250d4cf494ac192a1f1a2b201a2a1f1a2a1f2130252e3627333b2b2030244545343d39243c3824444534433a263f331d38301b403927",
-          "width": 1440,
-          "height": 3120
         },
         {
           "id": "el-barquero-de-la-bruma-8c59fe411feb",
@@ -1523,15 +988,6 @@
       "title": "Arquitectura del alma",
       "items": [
         {
-          "id": "la-boveda-de-la-duda-066c75781d23",
-          "title": "La bóveda de la duda",
-          "image": "photos/7ef94ee003d86c84ee8251c8.webp",
-          "thumb": "photos/7ef94ee003d86c84ee8251c8-thumb.webp",
-          "dhash": "0930cc136286973d28192b28192b28192a28192a2f1e303524343524342f1f305f4952745e697c656e5f4b55998184ab9194a68b908d747b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "el-umbral-que-cede-46bc4e3f3cad",
           "title": "El umbral que cede",
           "image": "photos/5821a97bd17ce04a3d77285d.webp",
@@ -1541,29 +997,11 @@
           "height": 3120
         },
         {
-          "id": "la-pared-que-abriga-54e361811791",
-          "title": "La pared que abriga",
-          "image": "photos/65cd090f6758f47beef75f30.webp",
-          "thumb": "photos/65cd090f6758f47beef75f30-thumb.webp",
-          "dhash": "e031e82f76784d072f2a102e290f2e2a0d322d103c3214402f11403011372f12854a1f7b40166b36127a441e89511f965d25925a238f5523",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "patron-y-edificios-d7fb5582fb26",
           "title": "La puerta del lago",
           "image": "photos/3241529b6638c0b966d0a9ce.webp",
           "thumb": "photos/3241529b6638c0b966d0a9ce-thumb.webp",
           "dhash": "f01b65656565644d29445c25405723415921425c666b73664645816b63636f7c806b6885503fa373598674724148554a40465a4c4b434c59",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "templo-y-lago-02062a36c366",
-          "title": "La escalera hacia la luz",
-          "image": "photos/d5e2640f84fe2a589410e7c4.webp",
-          "thumb": "photos/d5e2640f84fe2a589410e7c4-thumb.webp",
-          "dhash": "080113b330e92b1c1e587e2f618432668b417092637c8a80827c8b8b8386949b4859614c4d44655d4d747e7f344d574c514953574f4e6166",
           "width": 1440,
           "height": 3120
         },
@@ -1615,24 +1053,6 @@
           "dhash": "010101870f0f01040c16130f1a17111d1a111d1b131d1a26241a2b2a1f1a2723171d1849311c50371f2026202921183f2b1a533721473626",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "flores-y-cielo-2-f5c3a1facfe8",
-          "title": "Flores y cielo 2",
-          "image": "photos/7b2fbed49a0a00ecf4f4fd49.webp",
-          "thumb": "photos/7b2fbed49a0a00ecf4f4fd49-thumb.webp",
-          "dhash": "3911143098cc6f1b71697d8c7e8c8d8291998b99837687a28987b19386caa9975f4d585f504a5a4f4a6c5c5c5a443759453f50414343353b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "plantas-y-castillo-7d7566fe231a",
-          "title": "Plantas y castillo",
-          "image": "photos/c21bb457e8bbacb418ea9f8f.webp",
-          "thumb": "photos/c21bb457e8bbacb418ea9f8f-thumb.webp",
-          "dhash": "6b07433333636cce798b937e8b898b90817576595f747969787891918398947d50625d4b584f7672586f74662f3f34333b2a3a3d272d3326",
-          "width": 1440,
-          "height": 3120
         }
       ]
     },
@@ -1646,15 +1066,6 @@
           "image": "photos/d345e57c4ddfd2adcbe3a9fd.webp",
           "thumb": "photos/d345e57c4ddfd2adcbe3a9fd-thumb.webp",
           "dhash": "0f0f1f0e0f1f5fbe2325142a2c18272a171f221223251536362031321e2023133e382275613e5c5135393622484126564a2a463f213a341b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-brasa-que-flota-b4cadbc0fff7",
-          "title": "La brasa que flota",
-          "image": "photos/35cee8ba9613ae8523fd169e.webp",
-          "thumb": "photos/35cee8ba9613ae8523fd169e-thumb.webp",
-          "dhash": "17170b0f0b0f0d09000915010b1a010a18000713000814080b18080b18000815020d1f1f0d1f260f2403132b040b1b1a0a191c0d1e041228",
           "width": 1440,
           "height": 3120
         },
@@ -1698,16 +1109,6 @@
           "added": "2026-11-28"
         },
         {
-          "id": "el-calor-de-las-manos-892061cf89b6",
-          "title": "El calor de las manos",
-          "image": "photos/2924045dbb3f5f7ad0044b37.webp",
-          "thumb": "photos/2924045dbb3f5f7ad0044b37-thumb.webp",
-          "dhash": "010d3166e76a63a7304d6d345171365374365374334e6d2c4059384c6637527032343c21222830323a29303a2a2627221f21443a3834343c",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
-        },
-        {
           "id": "la-costura-del-hielo-3718393eb746",
           "title": "La costura del hielo",
           "image": "photos/dda4aa4f26a5a4f99c50d243.webp",
@@ -1726,25 +1127,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
-        },
-        {
-          "id": "el-calor-que-queda-ab3417a9b8c2",
-          "title": "El calor que queda",
-          "image": "photos/188a81754b793e9e7d1cb110.webp",
-          "thumb": "photos/188a81754b793e9e7d1cb110-thumb.webp",
-          "dhash": "13170f0c8e96170f1f1f152424182324182021162120152b281a2c291b232217322a1c593a1f613d20382e1e463a2558452c5b462c433825",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-brasa-del-herrero-5321dda7784d",
-          "title": "La brasa del herrero",
-          "image": "photos/1bbb5271c5c576e5b24daec2.webp",
-          "thumb": "photos/1bbb5271c5c576e5b24daec2-thumb.webp",
-          "dhash": "0b071b7765252727363d4d373f4f373f4e353c4b4249573c424e3c4250343a4646474c333237373539332c2b2b29293a3330674d3c4e3b31",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         },
         {
           "id": "la-ceniza-que-brota-47aa2aa01caf",
@@ -1768,15 +1150,6 @@
           "image": "photos/a772a45928eff394e5fdb904.webp",
           "thumb": "photos/a772a45928eff394e5fdb904-thumb.webp",
           "dhash": "19330dcdcc332b9e3921113f2412311c0d2e1b0d32201248301b442d19321f11532f15623c1d633d1c502d156435146839166839165e3215",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-piedra-aprende-a-nadar-033e8ef33a23",
-          "title": "La piedra aprende a nadar",
-          "image": "photos/3074be7cb98e1f6edd0640f6.webp",
-          "thumb": "photos/3074be7cb98e1f6edd0640f6-thumb.webp",
-          "dhash": "0f0f0f0d1c3387991b2b272d3e3831433b1d2d281623212b38342b383314211f24322d3f4a422d3a351a28241f2b2627332e2a383224312b",
           "width": 1440,
           "height": 3120
         },
@@ -1850,25 +1223,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "la-piel-del-relampago-7c8225bbe523",
-          "title": "La piel del relámpago",
-          "image": "photos/6c0253bb147cc96f0405e27f.webp",
-          "thumb": "photos/6c0253bb147cc96f0405e27f-thumb.webp",
-          "dhash": "59018f0e27310f2f251c23291d262c1e272f1d27251c2332212b31212b271c24302028391e28391f2a32212c27161d331b23361e26291b23",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-corteza-que-recuerda-118e136ef3fd",
-          "title": "La corteza que recuerda",
-          "image": "photos/ece4fdea51281481d2c40713.webp",
-          "thumb": "photos/ece4fdea51281481d2c40713-thumb.webp",
-          "dhash": "16000830252221207c8fa37f91a58293a68495a77c8d9d848f9a8d939a949eaa65695f60605b6f706c7578734d49394e453e5854525e6062",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
           "id": "la-piedra-que-germina-84a4890925c4",
           "title": "La piedra que germina",
           "image": "photos/336e3ae264fecd3f31977eeb.webp",
@@ -1918,16 +1272,6 @@
           "image": "photos/e8c91d8d413117b6d3c1c682.webp",
           "thumb": "photos/e8c91d8d413117b6d3c1c682-thumb.webp",
           "dhash": "03070f0f0f0f0f19091c300b20350c21360a1e33172b3e2b3a4b303e4e1a2e42282c31494a4e4f4f522d30362a25233a33303933312e2828",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-agrimensor-lunar-d3b3d8aa3d46",
-          "title": "El agrimensor lunar",
-          "image": "photos/65c797fd2a59306a5de6b849.webp",
-          "thumb": "photos/65c797fd2a59306a5de6b849-thumb.webp",
-          "dhash": "252d3327373137ce162a3f1c304525384d192d44364a5f434f5c4b5a6b384d633f516252606f4d5e70485b6e2c3c4c3848593a4b5d304152",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
@@ -1983,15 +1327,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "la-huella-que-se-cierra-ef43a262c5fb",
-          "title": "La huella que se cierra",
-          "image": "photos/0cb1d6370fb2e61c6c51f42b.webp",
-          "thumb": "photos/0cb1d6370fb2e61c6c51f42b-thumb.webp",
-          "dhash": "01040413010101031716211d1c292a2637302c3e2826363c374a4c445950485f59506972637c7f6d8589768e60566f71637e7d6d86796b84",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-antena-del-silencio-9e6584c12fa8",
           "title": "La antena del silencio",
           "image": "photos/977b40a8b9e613b3a1940300.webp",
@@ -1999,16 +1334,6 @@
           "dhash": "0a270b0d28360f83060e15061019061019060e1609121a0a141c09141c09121b323a3a374042303a3e2c373d2d32314349484c54523e4647",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-sereno-de-la-sal-3f82e0d1a0fa",
-          "title": "El sereno de la sal",
-          "image": "photos/17e4d284dc2a6940a743a851.webp",
-          "thumb": "photos/17e4d284dc2a6940a743a851-thumb.webp",
-          "dhash": "fffff7b3b3d2f2263d4c5c374556313f4e2d3a4853637448515e3f4955414f5e59636e56525548494f4c555f454f58484b5145494e42484e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         },
         {
           "id": "la-marea-de-la-greda-549894cb78f4",
@@ -2031,51 +1356,11 @@
           "added": "2026-11-27"
         },
         {
-          "id": "la-fase-del-pozo-aaa70cd4f5ab",
-          "title": "La fase del pozo",
-          "image": "photos/82340633039ae76042c11e56.webp",
-          "thumb": "photos/82340633039ae76042c11e56-thumb.webp",
-          "dhash": "05090765a5c9c13413253c182c451f334e2237521c293421303f314051243340151d19191e1d2427282227240f151210140f1719131f2017",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-hamaca-inmovil-430db0c4a5a6",
-          "title": "La hamaca inmóvil",
-          "image": "photos/23fe31f1045080a7ff675db2.webp",
-          "thumb": "photos/23fe31f1045080a7ff675db2-thumb.webp",
-          "dhash": "410531aa0c0636191414141414141414141414141d1c1c21211f222120201f1e55524d615d5766625b605c5654514c65605a67625c65605a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-huella-de-vidrio-695890f3d2bc",
-          "title": "La huella de vidrio",
-          "image": "photos/4d38cd6636ba78aba2165286.webp",
-          "thumb": "photos/4d38cd6636ba78aba2165286-thumb.webp",
-          "dhash": "12284d8d4c130b041515161a191a1919191515161717183939363232301717184543415554505856534f4d4b49464364605b6c68636b6763",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
           "id": "el-invernadero-de-una-hoj-1498531c8af3",
           "title": "El invernadero de una hoja",
           "image": "photos/36b1dbdfd485d2829922fe95.webp",
           "thumb": "photos/36b1dbdfd485d2829922fe95-thumb.webp",
           "dhash": "48b04c4d593c4cc30f10110f10120f10120f101213131527272423242114141656524c5f5b5255524b524e485a544e5c5751655f5867615a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-antena-de-ceniza-a8910894487f",
-          "title": "La antena de ceniza",
-          "image": "photos/c1e183c03bc0cd224da87629.webp",
-          "thumb": "photos/c1e183c03bc0cd224da87629-thumb.webp",
-          "dhash": "02102c6c511ccd0e0f10100f10110f10100e0f101213131415151718171314144f4d47524f494d4b46514f4956534c5e5b536460585c5951",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
@@ -2086,53 +1371,6 @@
       "id": "guardianes-del-tiempo",
       "title": "Guardianes del tiempo",
       "items": [
-        {
-          "id": "el-guardian-del-regreso-7eceb7024ef2",
-          "title": "El guardián del regreso",
-          "image": "photos/5950239836f579aa2f5af453.webp",
-          "thumb": "photos/5950239836f579aa2f5af453-thumb.webp",
-          "dhash": "40010e2563e9c947292b272e302b393e353d433a393c35393c363f433b3e423b5a5f54474942505249666a5f4749414e4f475f605655574d",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-cuidadora-del-primer-b-c3e55d3c663d",
-          "title": "La cuidadora del primer brote",
-          "image": "photos/5389680cd8701ae516ac5618.webp",
-          "thumb": "photos/5389680cd8701ae516ac5618-thumb.webp",
-          "dhash": "0121096cccc1c9843a212b4227306942429a65553e262d422a2c5938357046425032343925234c30298553443b23252f1c1d3c232157312b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-guardiana-de-la-gota-6f200104deab",
-          "title": "La guardiana de la gota",
-          "image": "photos/8bee7784cbba589320dc34d6.webp",
-          "thumb": "photos/8bee7784cbba589320dc34d6-thumb.webp",
-          "dhash": "0f030e480c840b0f0c0f0f131b201920231114150d1011181a1d1a1b1e1215150f131717191e1c1c21191a1c151c20212d38282e36202024",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-tejedora-de-las-horas-d03020f5df34",
-          "title": "La tejedora de las horas",
-          "image": "photos/1e474091b11ce83f1e40ddda.webp",
-          "thumb": "photos/1e474091b11ce83f1e40ddda-thumb.webp",
-          "dhash": "9b378f9fed31172311130e1016110c1511091210362a1a2f271b1d1d160a1412533b22422f1c2d2214231e14372e1e43362343352031291a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-vigia-del-ocaso-a371ba06b789",
-          "title": "La vigía del ocaso",
-          "image": "photos/515fff5f2356823e036fb110.webp",
-          "thumb": "photos/515fff5f2356823e036fb110-thumb.webp",
-          "dhash": "3b3f0b1918bcf31e283f442e454a223a4019303821353a2a3a3d1f2d301b303738352e3b3b36131a1b16232626221a21211d1118180c1417",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
         {
           "id": "el-custodio-de-las-cartas-2f505549bf06",
           "title": "El custodio de las cartas dormidas",
@@ -2172,35 +1410,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "el-custodio-de-la-espera-566467e52aaa",
-          "title": "El custodio de la espera",
-          "image": "photos/147398178a4ba8440f9aefb2.webp",
-          "thumb": "photos/147398178a4ba8440f9aefb2-thumb.webp",
-          "dhash": "23070f07068e11073213093911073c140936150a32140a421a0b431c0e36170d3a1b0f4a2613582e195327154f261662321d6c38206b3721",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-custodio-de-la-erosion-0741a496aa96",
-          "title": "El custodio de la erosión",
-          "image": "photos/127f8c2d05541abbd9274d84.webp",
-          "thumb": "photos/127f8c2d05541abbd9274d84-thumb.webp",
-          "dhash": "1f120f2573cb23662a1f2b3223302f222e2a202b3c28303f2a2d472f31432b324a2b2640271f4f3024562f283e221843271a4c2b1d402219",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-guardian-del-relevo-343266975286",
-          "title": "El guardián del relevo",
-          "image": "photos/3b6012c7304e57487916642f.webp",
-          "thumb": "photos/3b6012c7304e57487916642f-thumb.webp",
-          "dhash": "03030f3733d24d07141d1a1b252325312e202a27151e1c1b25221f292517211e19201d191d191d211d1b23201a1e1a2a241b322c22212420",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -2303,16 +1512,6 @@
           "dhash": "79190f4b4d67674b17201c171f1b151d19141c191d25202128212027211d252031342c3231243a352830322a3e3a2e3c35274a402f413c30",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-codo-del-vendaval-8600f5b1e646",
-          "title": "El codo del vendaval",
-          "image": "photos/06c43f22fe3cad20da481b1c.webp",
-          "thumb": "photos/06c43f22fe3cad20da481b1c-thumb.webp",
-          "dhash": "3f33091167c738093d545c39525a2e43493441441f34392d4146444f515959552932333137374b504f464a48282c2c2e2f2d2d2e2b30302d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         },
         {
           "id": "las-unas-del-cierzo-ab70c51414d3",
@@ -2425,26 +1624,6 @@
           "dhash": "213133294d392363173025163024163024173327213c2d233d2e213b2d1d392b3f5839465e3f3f593c38553a415a354a6239526b414f663d",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-puente-de-la-ultima-lu-40f0fd0b593a",
-          "title": "El puente de la última luz",
-          "image": "photos/ffb4778da406289dbd4640f9.webp",
-          "thumb": "photos/ffb4778da406289dbd4640f9-thumb.webp",
-          "dhash": "01030d17d1860624281d282f212d3a27333b273230272f3f3138453339392c333631313c3335453737373332282321342c2943352f342f2c",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "el-zorro-de-vidrio-ahumad-ca8240fed292",
-          "title": "El zorro de vidrio ahumado",
-          "image": "photos/bbd786e7d2996a5e8e98b34b.webp",
-          "thumb": "photos/bbd786e7d2996a5e8e98b34b-thumb.webp",
-          "dhash": "10300406074c4546091d2010262a14292d1b2d2f0d1f22212f2f373d391e2c2c1f2b29353630413e363538331118151c201c2c2b252a2923",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -2453,33 +1632,6 @@
       "title": "Mundos imposibles",
       "items": [
         {
-          "id": "el-desierto-de-sombras-so-1764ba81c27d",
-          "title": "El desierto de sombras sólidas",
-          "image": "photos/cf0e05cf794c4f6d774620b2.webp",
-          "thumb": "photos/cf0e05cf794c4f6d774620b2-thumb.webp",
-          "dhash": "0d010f131531031f301e4633204b33204b321f4a3b2751402a57412b583f2a575747534e3f4b5947526b566068584e6d5c526c5b525c4f49",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-costa-del-techo-a3809da291f4",
-          "title": "La costa del techo",
-          "image": "photos/1257e95e326e27d6a52a033d.webp",
-          "thumb": "photos/1257e95e326e27d6a52a033d-thumb.webp",
-          "dhash": "2904aa0c46071f0332090e3b0d12401014390d102e0c0d3611103b1411330d0d5f261970321d7f391f6929187136208842278e4427763620",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-nevada-al-reves-e3efe34c7640",
-          "title": "La nevada al revés",
-          "image": "photos/679451985e3f676ea96eaf10.webp",
-          "thumb": "photos/679451985e3f676ea96eaf10-thumb.webp",
-          "dhash": "932a0a0c35f6f63e3b424c3b444f39445038424e464b544c4c534b4c53484b546d605e6b5c5a685e5e6359588a6f678a7169796a67735e59",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "cielo-abf34674f121",
           "title": "El paraguas de la lluvia de luz",
           "image": "photos/f71f0a759ed7a1672a726cda.webp",
@@ -2487,25 +1639,6 @@
           "dhash": "33230f73450f0f0f1f4751224b5628505b2149532e545f47505a535258294b5549676d7979748d7d706d736d25444a6f6b617b6e5e3e4e4e",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "desierto-y-playa-d0752962628a",
-          "title": "El que carga la luna",
-          "image": "photos/dfa6289318fef2862e858f68.webp",
-          "thumb": "photos/dfa6289318fef2862e858f68-thumb.webp",
-          "dhash": "7f6f17333333373f847e827d7c83727781646d79aa8a7ea0857797837b9a8986b28873a87f658a706088746e765f517158474338332f2b2b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-camino-de-la-ultima-cu-9bebfb3df5be",
-          "title": "El camino de la última curva",
-          "image": "photos/9d172cbbaf5674c10dde698f.webp",
-          "thumb": "photos/9d172cbbaf5674c10dde698f-thumb.webp",
-          "dhash": "0f77f96c31353739aaa090a9a08fa59c8c9f988abaac96b4a691a6967fa59a85896f4c917550866a41856b40684f3084633f785a36755833",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
         },
         {
           "id": "el-rio-que-se-levanto-48e34438c580",
@@ -2526,25 +1659,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "la-ola-de-pasto-9d4a0fa3d7f0",
-          "title": "La ola de pasto",
-          "image": "photos/95ff7321fc3acef9a1b47f01.webp",
-          "thumb": "photos/95ff7321fc3acef9a1b47f01-thumb.webp",
-          "dhash": "1f473870e00e2705a2b1aca0b1ac9cada895a7a3b1b2a4959783959783a7ab9e615c435853376161446b674c433c2a4d4231564a36504632",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-rio-hacia-arriba-41d46a72437f",
-          "title": "El río hacia arriba",
-          "image": "photos/85463ba303c74f254f798f87.webp",
-          "thumb": "photos/85463ba303c74f254f798f87-thumb.webp",
-          "dhash": "c84acc290b0f0d1f14342f12353011353013352f1c423b1f4840214b422149402f5848417061457767346051375648577a6c5378693a5d4d",
-          "width": 1440,
-          "height": 3120
         }
       ]
     },
@@ -2552,15 +1666,6 @@
       "id": "emociones-humanas",
       "title": "Emociones humanas",
       "items": [
-        {
-          "id": "el-asombro-de-abrir-las-m-1580f3b81f35",
-          "title": "El asombro de abrir las manos",
-          "image": "photos/c74fbfb79f60fd7e799a142c.webp",
-          "thumb": "photos/c74fbfb79f60fd7e799a142c-thumb.webp",
-          "dhash": "30b1090f2527468e101d3b111d3c0f1c3c101d3d31355152444e5a4a533f3e567d626b9c6e5db47f6197726b6d535194664fa9714d745549",
-          "width": 1440,
-          "height": 3120
-        },
         {
           "id": "el-alivio-despues-del-nud-a60e41263bee",
           "title": "El alivio después del nudo",
@@ -2600,16 +1705,6 @@
           "added": "2026-11-26"
         },
         {
-          "id": "el-duelo-que-no-hace-ruid-2177088e18ad",
-          "title": "El duelo que no hace ruido",
-          "image": "photos/c28ea7232cd83d6deb4856b7.webp",
-          "thumb": "photos/c28ea7232cd83d6deb4856b7-thumb.webp",
-          "dhash": "07071333636363218a94a5939dad97a0af949dad8e98a6838b98979ba59fa4b0727e8b3a4551646c757e8892434d522a333a575d65717880",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-alegria-de-estar-aca-2a5eb381f3d5",
           "title": "La alegría de estar acá",
           "image": "photos/7e7a7ee4dbae4071de908acf.webp",
@@ -2640,25 +1735,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-peso-de-la-ausencia-0512e53d4e3d",
-          "title": "El peso de la ausencia",
-          "image": "photos/6868a663b47f5994b2ddf8a8.webp",
-          "thumb": "photos/6868a663b47f5994b2ddf8a8-thumb.webp",
-          "dhash": "8f9080c7c8d0d0001a15101b1611221b153a2e24201913231c163b2f24503f3132261d201a142b221a6a513e2e231b2f241c3a2c225f4836",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-abrigo-de-la-ternura-6ab33e50322a",
-          "title": "El abrigo de la ternura",
-          "image": "photos/e076233aa22168c86f2cf199.webp",
-          "thumb": "photos/e076233aa22168c86f2cf199-thumb.webp",
-          "dhash": "5ffddf5b7c4bcd6146382d312e2b202221171918382b21423225261f191315143f25173120162b1b112017121d171222160e2e1c0f251a12",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
           "id": "la-envidia-del-color-1e5f92498796",
           "title": "La envidia del color",
           "image": "photos/943f45e391bdebb7ee0b3e9b.webp",
@@ -2680,15 +1756,6 @@
           "image": "photos/893e4d3bbbf6056eb6b6322f.webp",
           "thumb": "photos/893e4d3bbbf6056eb6b6322f-thumb.webp",
           "dhash": "8c122a692b0f4f47051b19041c1b041d1c051c1a0b201c10241d11241d0c211c37351e56431c4b3f1d2930204f411b5b481d59461c463c1b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-puente-que-recuerda-b159d0b63647",
-          "title": "El puente que recuerda",
-          "image": "photos/3553fdfe661a21db56d2a796.webp",
-          "thumb": "photos/3553fdfe661a21db56d2a796-thumb.webp",
-          "dhash": "e34f0f1a0f4c0f976f658c6e668e71678f6c62865b56736c65826b627c655b726b637b8673768671737365767b708a8776858979897f738b",
           "width": 1440,
           "height": 3120
         },
@@ -2732,16 +1799,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-pulidor-del-espejo-neg-44b6fcef4a9b",
-          "title": "El pulidor del espejo negro",
-          "image": "photos/cc51e64734ecef29c2372758.webp",
-          "thumb": "photos/cc51e64734ecef29c2372758-thumb.webp",
-          "dhash": "1f2d13332311232e38494a404e4f3f4a4c3d4246494e4f4e4f504a4a4c474b4f483f394f3f3750423a4b4544463a324e3e364d3d36483a35",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "el-vidrio-de-las-cenizas-72dd285baf93",
           "title": "El vidrio de las cenizas",
           "image": "photos/41f6ccca4efcf8476bf5dbe6.webp",
@@ -2770,35 +1827,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "el-espejo-de-la-selva-3019f4024d3f",
-          "title": "El espejo de la selva",
-          "image": "photos/e9f9611cde9fc1106561a9e3.webp",
-          "thumb": "photos/e9f9611cde9fc1106561a9e3-thumb.webp",
-          "dhash": "07cf8f56ccae230f040e0e01141b01192800131c06131407181d06192103121621282233392c323a311b241f2629213f3c2a383a2e292c22",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-seda-del-primer-viento-73bf6935c9f5",
-          "title": "La seda del primer viento",
-          "image": "photos/eb15850635648fc77036b3f9.webp",
-          "thumb": "photos/eb15850635648fc77036b3f9-thumb.webp",
-          "dhash": "632390ccb9233d391c1b24181e291c1f2b211923352c2d2b262b2423292d26275d463a5c423643342b3f31275f493a7154403c2e25362a20",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "la-tesela-del-regreso-5e08855162bc",
-          "title": "La tesela del regreso",
-          "image": "photos/2e935f911ee62fc119a1f50d.webp",
-          "thumb": "photos/2e935f911ee62fc119a1f50d-thumb.webp",
-          "dhash": "f2f2caad3c782537352410201a0f1c170f1b160f3f291535241424190f1c170f67402055341a301c0f3a26166d3f20724522644121613d1f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         }
       ]
     },
@@ -2806,15 +1834,6 @@
       "id": "arte-abstracto",
       "title": "Arte abstracto",
       "items": [
-        {
-          "id": "sedimento-rojo-3d20d9327d21",
-          "title": "Sedimento rojo",
-          "image": "photos/ce8c0fbaa1234fbf0557f85c.webp",
-          "thumb": "photos/ce8c0fbaa1234fbf0557f85c-thumb.webp",
-          "dhash": "2183064e0e1e38664c141b4f161a62201c6a241c3b13154b15175017193f13165e2217832717781a155618187727138724118e170f7d1e12",
-          "width": 1440,
-          "height": 3120
-        },
         {
           "id": "peso-suspendido-da42ad9344ba",
           "title": "Peso suspendido",
@@ -2895,24 +1914,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "pliegue-mineral-e7e56cf8f682",
-          "title": "Pliegue mineral",
-          "image": "photos/ee5010aa21ccf244d4fd051f.webp",
-          "thumb": "photos/ee5010aa21ccf244d4fd051f-thumb.webp",
-          "dhash": "e0e0e868cc4f4f1e15191e12161c12171d161a1f161c21161b21161c21181e22181e25252c312b31351a2126242b333a3f443c4346252d31",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "tension-de-lino-68c3e60d411b",
-          "title": "Tensión de lino",
-          "image": "photos/4ca6aeae5db06dfd09dc08ad.webp",
-          "thumb": "photos/4ca6aeae5db06dfd09dc08ad-thumb.webp",
-          "dhash": "0f0f0f0a4d4d1b171a1e0723260925290b1a1f09191c06292b0e282a0e1a1f091e21073634163331151b1f083d391b5c5130463d1c343113",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-hebra-de-grafito-a55bdc6c0d66",
           "title": "La hebra de grafito",
           "image": "photos/4bd0785ea145c702ed3ca046.webp",
@@ -2934,15 +1935,6 @@
           "image": "photos/d9f1505e99732429d266c283.webp",
           "thumb": "photos/d9f1505e99732429d266c283-thumb.webp",
           "dhash": "06070f4d0d4c6811001d1f022d2f03333700262a00171a102b2c0e2a2c001a1f0a2021304138283932051c1f333b2d4246333b4434434b3d",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-refugio-del-nautilo-557adea3150b",
-          "title": "El refugio del nautilo",
-          "image": "photos/0a99e7c091f2e460e056d2bf.webp",
-          "thumb": "photos/0a99e7c091f2e460e056d2bf-thumb.webp",
-          "dhash": "5f1b0e0f9624093b524d6d6c69935d5c824241632529465049625a4d5e2427434a467079608381678e5b547c6963957a6da17d6ea482689d",
           "width": 1440,
           "height": 3120
         },
@@ -3016,15 +2008,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "la-fuente-del-abismo-6d2ae2a8b08e",
-          "title": "La fuente del abismo",
-          "image": "photos/842db7cd1c67a80bcc2ad430.webp",
-          "thumb": "photos/842db7cd1c67a80bcc2ad430-thumb.webp",
-          "dhash": "0a120d0a4f171b27160e16180f18180f18160e17140d151a1017190f17150d15170e1625151a25121b180e162213192d171c2d141c23121a",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "selva-y-bajo-el-agua-37742c9cd65c",
           "title": "Selva y bajo el agua",
           "image": "photos/5d98e5d4b6e6026538a8941d.webp",
@@ -3039,15 +2022,6 @@
           "image": "photos/7f1103f07099a1f9a12cd041.webp",
           "thumb": "photos/7f1103f07099a1f9a12cd041-thumb.webp",
           "dhash": "7f3f1f1b3b1f0f0f54574046503d27332917221d232e24323b2d222e2514221e51442865512d5948283f37215f3f1b8d5a2298602374481a",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "retrato-11-b1a31bcab576",
-          "title": "Retrato 11",
-          "image": "photos/6ec19ceb7f405c45512af575.webp",
-          "thumb": "photos/6ec19ceb7f405c45512af575-thumb.webp",
-          "dhash": "0707072723b18d2703344814718c3aa2bb105b74013d5708546d0a627e014662113643122d340c3846074358161e21212722263530153236",
           "width": 1440,
           "height": 3120
         },
@@ -3077,24 +2051,6 @@
       "id": "espiritus-del-bosque",
       "title": "Espíritus del bosque",
       "items": [
-        {
-          "id": "el-oido-de-la-corteza-c36820450ebc",
-          "title": "El oído de la corteza",
-          "image": "photos/426a1a954604c7271c62e56f.webp",
-          "thumb": "photos/426a1a954604c7271c62e56f-thumb.webp",
-          "dhash": "acd10c4d4c4d0f0f211c29201c291f1b291f1c2a1f1b282b26332c27341f1c2a282231443c4a463f4d2823324237495a4d5d5d506144394d",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-tejedora-de-niebla-a31b7d100127",
-          "title": "La tejedora de niebla",
-          "image": "photos/66bdc39d60aad649a4ab7f30.webp",
-          "thumb": "photos/66bdc39d60aad649a4ab7f30-thumb.webp",
-          "dhash": "07070f06072727866d6d62948f81b3aa9b989589545b506e706474766a5f655a7475687f7e718584787e7e7262625573726686827879776b",
-          "width": 1440,
-          "height": 3120
-        },
         {
           "id": "retrato-10-e90af4558f05",
           "title": "La dríade que despierta",
@@ -3135,16 +2091,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-lince-de-las-hojas-de--9fafdb58be5d",
-          "title": "El lince de las hojas de cobre",
-          "image": "photos/f6739f50f9123a1848282215.webp",
-          "thumb": "photos/f6739f50f9123a1848282215-thumb.webp",
-          "dhash": "010103333347442557667165717e717a88727b894d5b635f646b73717771737c3740424c3e3b58504e4851552a2d2d302f2e373636343739",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "el-soplo-de-la-escarcha-590ded45b2ce",
           "title": "El soplo de la escarcha",
           "image": "photos/0d620f6d34eab8f39efdaa11.webp",
@@ -3155,30 +2101,11 @@
           "added": "2026-11-29"
         },
         {
-          "id": "la-huesped-de-las-setas-09ee8143c49f",
-          "title": "La huésped de las setas",
-          "image": "photos/663585e0ae2d6d1b9c29667c.webp",
-          "thumb": "photos/663585e0ae2d6d1b9c29667c-thumb.webp",
-          "dhash": "0b070d37e3c1c48376401e76401e75401f703e1f8a4c218448208348217a4623884917723b147d44197a461f542e0a4b2a0a59310d62370f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "el-huesped-del-tronco-19218472fc6e",
           "title": "El huésped del tronco",
           "image": "photos/e1d314ba8f356cd468829a97.webp",
           "thumb": "photos/e1d314ba8f356cd468829a97-thumb.webp",
           "dhash": "83a50d4d0c4d8e3e1e100821110927150b2313091e10082f190c2f190c2012093a1e0f4c220e4a220e3d22125b28145f291147200d39190c",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-pastor-de-la-escarcha-2595db400d19",
-          "title": "El pastor de la escarcha",
-          "image": "photos/3a34e4610a0fe1655c05a0f8.webp",
-          "thumb": "photos/3a34e4610a0fe1655c05a0f8-thumb.webp",
-          "dhash": "0e268bccd9410f842c2e383437443738442d2f3a27282e2f30362f2f362b2b314d47484e494c544c4c574e4d4640424e47484f4849484143",
           "width": 1440,
           "height": 3120
         },
@@ -3236,31 +2163,11 @@
           "height": 3120
         },
         {
-          "id": "el-perro-de-los-brotes-0d3eba5fc019",
-          "title": "El perro de los brotes",
-          "image": "photos/688963a4b31b924c7d756486.webp",
-          "thumb": "photos/688963a4b31b924c7d756486-thumb.webp",
-          "dhash": "00060e07429805211f362e35493d4d5745565641233830494c3c54513c323c2f333f3249493960523b62533a2e33283c3f324543364f4430",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
           "id": "la-escoba-de-las-lucierna-4a1150274175",
           "title": "La escoba de las luciérnagas",
           "image": "photos/88c751f913e11a582a6e8a8a.webp",
           "thumb": "photos/88c751f913e11a582a6e8a8a-thumb.webp",
           "dhash": "3a62623365c84e6f2e363119211f131916262016424d4a273331292d26362e22373e3a2b2e28282820272a233d3e38362f222e24161b1d17",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-panadera-del-alba-bcbd69382e97",
-          "title": "La panadera del alba",
-          "image": "photos/24d9db4dd6b046db2479aa4a.webp",
-          "thumb": "photos/24d9db4dd6b046db2479aa4a-thumb.webp",
-          "dhash": "1f0f1bcf6d2b9e230d181c1e292c1a25280d181c302f2d3f3227342a221d1f1d4d38284a2b193820172f2118493224644029563927473223",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
@@ -3286,26 +2193,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-espejo-de-la-otra-hora-6682038ed55f",
-          "title": "El espejo de la otra hora",
-          "image": "photos/39bb9e9d6e1c0db67a8971ac.webp",
-          "thumb": "photos/39bb9e9d6e1c0db67a8971ac-thumb.webp",
-          "dhash": "01071fc5cfce294b5b74a16179a6637ba86278a5615d6a646a817682a47181a95c4a415b4a406b666b4c586f45362e5b45395f53544b4f5e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-naranjo-que-llego-prim-a07e18a040c8",
-          "title": "El naranjo que llegó primero",
-          "image": "photos/6f29ffeaecbd31b2529c09a5.webp",
-          "thumb": "photos/6f29ffeaecbd31b2529c09a5-thumb.webp",
-          "dhash": "cc2017ab68d82445a2a18faaad9fadafa1afb0a29f8766ab9e89ab9e889e947c9a7e5e866b4c8365469b846a8d6c4a8f7151a28567a78d74",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "el-zapatero-de-los-brotes-5eb2d61601e9",
           "title": "El zapatero de los brotes",
           "image": "photos/b9562fa10426c020d976ba0a.webp",
@@ -3323,26 +2210,6 @@
           "dhash": "70c8c8c9c494d4754b422a2f24153d2d1c7e65485b4d3740312556402f856c5465492f694b30755437705439815e3e815f3f8e6845946d4a",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-pozo-de-las-voces-de0926f96b62",
-          "title": "El pozo de las voces",
-          "image": "photos/fbbb71722f173c3f95da1e4b.webp",
-          "thumb": "photos/fbbb71722f173c3f95da1e4b-thumb.webp",
-          "dhash": "3fffff5766fe7c774c45493c3e452b2f361f22275443423c35362a2b2e212325543d323127232320201f1f205e43393b2e2c282425222224",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
-        },
-        {
-          "id": "la-costurera-de-la-lluvia-1e341fa83d01",
-          "title": "La costurera de la lluvia",
-          "image": "photos/1eddac8f2b3d9be286ad61c8.webp",
-          "thumb": "photos/1eddac8f2b3d9be286ad61c8-thumb.webp",
-          "dhash": "0f1c65c199cc6641757e6a828d7f7e8a817881786e6e5e716455777365797c6f5148375d48385b473a4e4d415b5e465a59495f61595d635b",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         },
         {
           "id": "el-equipaje-de-la-manana-e077a71ec950",
@@ -3537,16 +2404,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
-        },
-        {
-          "id": "el-agua-de-la-piedra-d4378ccfe360",
-          "title": "El agua de la piedra",
-          "image": "photos/4c4bd025ccf2b6d91eeacfe4.webp",
-          "thumb": "photos/4c4bd025ccf2b6d91eeacfe4-thumb.webp",
-          "dhash": "ffffdff770234e22a9b6b89aacb18ea3ab869ca6bbb7b0a3a3a0a0a29fa1a3a1806b557f634f8d68508e6e56644f3b75533d8f5d41895c3f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-28"
         },
         {
           "id": "el-camino-de-la-nieve-6a75edafbfb1",
@@ -3755,16 +2612,6 @@
           "dhash": "0f0f070b0f0e171347593a64765160734f485a3a3d4e31495a3a495b3a4152344756365d6c475e6c4755623e65734d7a885d7b885d737e53",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-libro-de-la-pared-4138807644d6",
-          "title": "El libro de la pared",
-          "image": "photos/3b599c64031143c1e980018d.webp",
-          "thumb": "photos/3b599c64031143c1e980018d-thumb.webp",
-          "dhash": "8707831981871383281313331818381c1d2b1818411d1c4a24224d2826472826381c1a6039308a59486d423925141235221d50372f48322d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         }
       ]
     },
@@ -3782,15 +2629,6 @@
           "height": 3120
         },
         {
-          "id": "el-grifo-de-las-ruinas-483f2c437287",
-          "title": "El grifo de las ruinas",
-          "image": "photos/36f6d6cb140b2b571f6b8b85.webp",
-          "thumb": "photos/36f6d6cb140b2b571f6b8b85-thumb.webp",
-          "dhash": "999bbbcd8e73d703351c10341a0f31180d30180e3a20154125173e2316331c12683c246238205e372248291b5f311b64351d6737205a2f1b",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "cielo-4-5dd262c5595a",
           "title": "El ciervo de los cerezos",
           "image": "photos/92c379f6dd308fb049bbf682.webp",
@@ -3798,25 +2636,6 @@
           "dhash": "0f0f334d1daa6004384c52687a7e66797e40575e35484c4c5b5c505f603b515644565960686353616144595d3a3b353d3e354247414b5350",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "cielo-y-desierto-9ab3aadf2b94",
-          "title": "La ballena del desierto",
-          "image": "photos/bf5702bbc2d1237c329ffb61.webp",
-          "thumb": "photos/bf5702bbc2d1237c329ffb61-thumb.webp",
-          "dhash": "38d16b69033701b0243c3d233c3e15393f1a3b4058594f50585057574c615b4d7c56418f5f3fb17342a3673d5f321b61341c6f3b1f7e4120",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-fenix-de-las-cenizas-f-d0b91aac28a0",
-          "title": "El fénix de las cenizas frías",
-          "image": "photos/483a87a403e041593a34a58d.webp",
-          "thumb": "photos/483a87a403e041593a34a58d-thumb.webp",
-          "dhash": "0303012527254503051e240e2c31183338202e2f202f30333834554c3f694a351d201f2724203c2e24372e251111111814121e1714171715",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         },
         {
           "id": "el-unicornio-del-salitral-4e87690396f0",
@@ -3839,16 +2658,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-hipocampo-de-la-rompie-147e0393cd29",
-          "title": "El hipocampo de la rompiente",
-          "image": "photos/7b41b1b14ba3127ffd87b390.webp",
-          "thumb": "photos/7b41b1b14ba3127ffd87b390-thumb.webp",
-          "dhash": "070d33332260328794a0a095a3a394a2a392a0a19e9f9d9c9b989b9e9c97a0a067716e59666368746f6c7d7c51473b5653485859504f4f48",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "el-kitsune-de-las-hojas-q-729881fa74bf",
           "title": "El kitsune de las hojas quietas",
           "image": "photos/3abcd821fe58363d4c4a27a5.webp",
@@ -3857,25 +2666,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "la-esfinge-de-la-arena-qu-94ccb4978a03",
-          "title": "La esfinge de la arena quieta",
-          "image": "photos/3741756909071576fd8d3b51.webp",
-          "thumb": "photos/3741756909071576fd8d3b51-thumb.webp",
-          "dhash": "b96d9231e8c06400a791a8a58fa7a38da5a28ca5b99ca5a3868b9d7d7dc1a1a787645b7753438b5f4ab58375825645895a45915e479a634a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-liebre-del-pedernal-7743a677ba67",
-          "title": "La liebre del pedernal",
-          "image": "photos/a7d5812a710afb124c991d2e.webp",
-          "thumb": "photos/a7d5812a710afb124c991d2e-thumb.webp",
-          "dhash": "088854cc0c1c1327101827111828111829111a2c131c2f1c24341b2233141d31242d403a3f4e2b33471f2a4129324637405538435a333e57",
-          "width": 1440,
-          "height": 3120
         },
         {
           "id": "la-salamandra-de-las-bras-c5c4a4843fae",
@@ -3896,15 +2686,6 @@
           "height": 3120
         },
         {
-          "id": "cielo-7-48cb41967b63",
-          "title": "Cielo 7",
-          "image": "photos/186750c7e81c8d961ba378fa.webp",
-          "thumb": "photos/186750c7e81c8d961ba378fa-thumb.webp",
-          "dhash": "010201c937677130867e769e979db4a7afc0acb0a49390b4988ec39f8bc4a48a7a746c7966567d756f66696a6756305f4f316558387b735e",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "retrato-y-bajo-el-agua-988f74135ac3",
           "title": "Retrato y bajo el agua",
           "image": "photos/48097fc575322b7ba19d096d.webp",
@@ -3912,26 +2693,6 @@
           "dhash": "03832f6363d363630f2a341539492d5567274c5e22475522414f3753612e53622b484d293f43495f643558622736361a2f324055582b4a53",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "la-esfinge-del-viento-sec-8d2b64a940a6",
-          "title": "La esfinge del viento seco",
-          "image": "photos/a8e09fff92aa1be3e2f99490.webp",
-          "thumb": "photos/a8e09fff92aa1be3e2f99490-thumb.webp",
-          "dhash": "1b1f1161670105c31a2e2d344944273e3d23353333403a3c433b575546666350373127423526634c345c503d28211935281c4d3522563b25",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
-          "id": "el-hipocampo-de-la-tormen-c456d6a8c40c",
-          "title": "El hipocampo de la tormenta",
-          "image": "photos/f1f917fe277388c172a2113a.webp",
-          "thumb": "photos/f1f917fe277388c172a2113a-thumb.webp",
-          "dhash": "3b1f076145373104112a2e1e3d4116363c102a2e1b313428373746493f4844372c35333b3b3359473360462f232a262b342f2f373337372f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
         }
       ]
     },
@@ -4004,16 +2765,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-manto-de-las-estrellas-b8a131803e94",
-          "title": "El manto de las estrellas hundidas",
-          "image": "photos/2f5da8b476e529bfff10a559.webp",
-          "thumb": "photos/2f5da8b476e529bfff10a559-thumb.webp",
-          "dhash": "01110d25e0c0100322264c22274c22274c22264c3d3b5e3f38514a3e54433f60382c3d34252f442d365039482619232c1c25382228472b2f",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-memoria-del-limo-9c2e0960cc85",
           "title": "La memoria del limo",
           "image": "photos/e0e88efeb890dbf936bea284.webp",
@@ -4057,15 +2808,6 @@
           "image": "photos/2acd9e5e2743dde5c8ef62f1.webp",
           "thumb": "photos/2acd9e5e2743dde5c8ef62f1-thumb.webp",
           "dhash": "231b271959e4cc174e353f5037415037414e353f563a455e4149543a435338435036414f373e4731394d343f48303a462f38472f3948303a",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "retrato-4-d625701d221d",
-          "title": "Retrato 4",
-          "image": "photos/c80e4c29353e93951c8a46f3.webp",
-          "thumb": "photos/c80e4c29353e93951c8a46f3-thumb.webp",
-          "dhash": "3c312366c18494b4353e3b304242193843263c4223363b322f28504a3e4b5551383129442f1e6c4e33715c46381f11311f122f2014443424",
           "width": 1440,
           "height": 3120
         },
@@ -4133,15 +2875,6 @@
           "height": 3120
         },
         {
-          "id": "el-retrato-que-se-borra-c889227b6a71",
-          "title": "El retrato que se borra",
-          "image": "photos/c5768333e1b134251c7f4cea.webp",
-          "thumb": "photos/c5768333e1b134251c7f4cea-thumb.webp",
-          "dhash": "23330d0d4d49132e221d23231e25262028241e25231e24362f353c343b231f252a232d423a42433b442f28322a242b322b333029322b252d",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-mano-de-la-sombra-b96ac7cb944c",
           "title": "La mano de la sombra",
           "image": "photos/7900a93c399e26d16b1104f3.webp",
@@ -4180,24 +2913,6 @@
           "image": "photos/dbfc5658cdc64174952e5903.webp",
           "thumb": "photos/dbfc5658cdc64174952e5903-thumb.webp",
           "dhash": "e0f048cc242665236e4d5b6949586e4d5d7653628d6a768f6f79906f79926e78ab898dae8b8db59091b68f91ab8c8fa9898ab38f8eb59091",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "lago-y-plantas-2-5b8366cb66c7",
-          "title": "El árbol de las luciérnagas",
-          "image": "photos/75130a47f8f8309c8717f4aa.webp",
-          "thumb": "photos/75130a47f8f8309c8717f4aa-thumb.webp",
-          "dhash": "03030471717070619ca8bda8b2c6b0b7cab3b8c98d97a98b8f9c9b9ba5b1b0bb4453653439413f4248646d7c3c4b5d333c483d444f5c6575",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "lago-y-plantas-556f3577d35d",
-          "title": "El arce de la isla",
-          "image": "photos/093d1e77f26dbda2695f30c3.webp",
-          "thumb": "photos/093d1e77f26dbda2695f30c3-thumb.webp",
-          "dhash": "3006133133f93173394d5c4151603a4f603d4f5f6f6b6e795d597d5b547b6e6d865d4b8350348251338f614b6137295a36255a3d2d5b4940",
           "width": 1440,
           "height": 3120
         },
@@ -4277,16 +2992,6 @@
           "image": "photos/68eb9f48a8edb92b116dd52d.webp",
           "thumb": "photos/68eb9f48a8edb92b116dd52d-thumb.webp",
           "dhash": "010700000b1333247d8675838b7a868e7c858d7b757e698088708a907791987d464d30585d395e643f5b623f2b2e15323519373d1a3a3f1b",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-protea-del-viento-quie-e9f1a16f428e",
-          "title": "La protea del viento quieto",
-          "image": "photos/908a317541a146316a1066bb.webp",
-          "thumb": "photos/908a317541a146316a1066bb-thumb.webp",
-          "dhash": "00083160c0d74843ab8175ae8377b18579b2877aa87e71a37163b37e6ebe8d7c6e4f406b47348358488d6455583a2a5d3e2c644433634233",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
@@ -4441,25 +3146,6 @@
           "dhash": "050c0d0de63163621f301a3c543849644a3249321e3020304534384f3b273b292f45302a3e2d314534334b353249312235262d423139543c",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "la-maleta-del-invierno-d60b679cfcb5",
-          "title": "La maleta del invierno",
-          "image": "photos/9a01195c542b04360a934977.webp",
-          "thumb": "photos/9a01195c542b04360a934977-thumb.webp",
-          "dhash": "0000080c0c080c0a0a12180d161d101d251726300f192018262f1e2f3a20333f1521292536402a3e492a3f4d141d22272f332e383d253641",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "la-piedra-de-las-pisadas-1512e6498be1",
-          "title": "La piedra de las pisadas",
-          "image": "photos/6bad0fbe8bd888eeff5be0a7.webp",
-          "thumb": "photos/6bad0fbe8bd888eeff5be0a7-thumb.webp",
-          "dhash": "0f1f0f0c40c603233c2d3d493a4b4033452c24332e24334031384a373f3f2e3b3e2c304a353163443d67433f38252348312f563a354b332e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         }
       ]
     },
@@ -4491,15 +3177,6 @@
           "image": "photos/b838125f2ff484b49c155c83.webp",
           "thumb": "photos/b838125f2ff484b49c155c83-thumb.webp",
           "dhash": "06330d337171e979ebeff4eef1f5eef1f5ebeff4edf0f4dfe0dfdedfdeeceff3dbe0e2928c858d8881d4d9dc90979753504946433b686a67",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "vehiculo-y-playa-a0e21be3f797",
-          "title": "El bote del atardecer violeta",
-          "image": "photos/2c6f69a47f4405c4109506d5.webp",
-          "thumb": "photos/2c6f69a47f4405c4109506d5-thumb.webp",
-          "dhash": "7c3fff77737c76f296729c8a6d9a726193655b8dd58f8bbd7e86996f867f6480b779757a4f484b393e45384055414a392d31241e1e191618",
           "width": 1440,
           "height": 3120
         },
@@ -4553,15 +3230,6 @@
           "added": "2026-11-29"
         },
         {
-          "id": "el-pulpo-del-espejo-2224fe480de2",
-          "title": "El pulpo del espejo",
-          "image": "photos/a126520da230003479e3321b.webp",
-          "thumb": "photos/a126520da230003479e3321b-thumb.webp",
-          "dhash": "030789244bc92f1c31231c5a3828824b2c6c3f262525223b2f294f392d47382f33291f412c20462f223e2f25332314412b1935251a30241c",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-tortuga-del-contraluz-973e2b2f89ec",
           "title": "La tortuga del contraluz",
           "image": "photos/730dac70a42e5acb2eb587ba.webp",
@@ -4576,15 +3244,6 @@
           "image": "photos/05b55c0447ee8a0ab710ca59.webp",
           "thumb": "photos/05b55c0447ee8a0ab710ca59-thumb.webp",
           "dhash": "03031e0f16530d02022e3902313c02333e01313d11383c1d3f3e184142073e45042d350930351b3b3b0d3b41001d27001f2901212b04222c",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "farol-de-regreso-6543ddec7250",
-          "title": "Farol de regreso",
-          "image": "photos/bbdde7f93471329fa6faec14.webp",
-          "thumb": "photos/bbdde7f93471329fa6faec14-thumb.webp",
-          "dhash": "009068e4a3c5cdcf1a404c1a414d1a414e1a424f30484e2a3e4342575b475c603031302d251d5d5249615b56363432433327604f44494b4a",
           "width": 1440,
           "height": 3120
         },
