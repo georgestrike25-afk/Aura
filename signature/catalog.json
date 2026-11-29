@@ -2808,6 +2808,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-pegaso-encabritado-eac3b5738b16",
+          "title": "El pegaso encabritado",
+          "image": "photos/21dd2826c0805049524583cb.webp",
+          "thumb": "photos/21dd2826c0805049524583cb-thumb.webp",
+          "dhash": "05132512d0212171b0c5fab1c6fbb1c6fbb0c5fac4c9f5c3c9f4c6caf4cbccf7cfbad5c9afbed1b5c7e5c3d7ad98b1af93a2bd9eb3d0a9bf",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
