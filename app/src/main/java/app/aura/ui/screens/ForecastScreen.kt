@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -206,7 +207,8 @@ internal fun WeatherDetail(snap: WeatherSnapshot, settings: AppSettings, refresh
 
             // Héroe sobre el cielo.
             val heroHeight = with(LocalDensity.current) { (heightPx * horizon).toDp() } - 120.dp
-            Column(Modifier.fillMaxWidth().height(heroHeight.coerceAtLeast(220.dp)).padding(start = 8.dp, top = 12.dp)) {
+            // Con letra grande el héroe crece en lugar de cortar el texto.
+            Column(Modifier.fillMaxWidth().heightIn(min = heroHeight.coerceAtLeast(220.dp)).padding(start = 8.dp, top = 12.dp)) {
                 Text(
                     TemperatureFormatter.short(current.temperatureC, unit),
                     color = Color.White, fontSize = 92.sp, fontWeight = FontWeight.Light, lineHeight = 96.sp,
@@ -547,7 +549,7 @@ private fun Range(min: Double, max: Double, lo: Double, hi: Double, modifier: Mo
 @Composable
 private fun DetailTile(title: String, value: String, note: String, modifier: Modifier) {
     Surface(modifier, shape = RoundedCornerShape(24.dp), color = Glass, border = BorderStroke(1.dp, GlassBorder)) {
-        Column(Modifier.padding(16.dp).height(96.dp)) {
+        Column(Modifier.padding(16.dp).heightIn(min = 96.dp)) {
             Text(title, color = Soft, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             Spacer(Modifier.height(6.dp))
             Text(value, color = Color.White, style = MaterialTheme.typography.headlineMedium, maxLines = 1)

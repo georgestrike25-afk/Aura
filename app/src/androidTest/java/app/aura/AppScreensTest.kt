@@ -85,7 +85,12 @@ class AppScreensTest {
             tap("Signature"); shot("signature")
             tap("Ajustes"); shot("settings")
             tap("Widgets")
-            device.swipe(device.displayWidth / 2, device.displayHeight * 2 / 3, device.displayWidth / 2, device.displayHeight / 3, 30)
+            // Con letra grande el botón queda más abajo: se baja hasta encontrarlo.
+            repeat(6) {
+                if (device.hasObject(By.text("Personalizar"))) return@repeat
+                device.swipe(device.displayWidth / 2, device.displayHeight * 2 / 3, device.displayWidth / 2, device.displayHeight / 3, 30)
+                device.waitForIdle()
+            }
             tap("Personalizar"); shot("customize")
             device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 3, 30)
             shot("customize_controls")
@@ -108,6 +113,7 @@ class AppScreensTest {
             return android.net.Uri.fromFile(f)
         }
         val repo = app.aura.signature.SignatureRepository(ctx)
+        repo.deleteAllMine()  // la CI repite la prueba en el mismo emulador (tres botones, letra grande)
         val a = photo("a.jpg", 0xFF3A6EA5.toInt(), 0xFFF2F2F2.toInt())
         val b = photo("b.jpg", 0xFF2B1B3D.toInt(), 0xFFE07A2E.toInt())
         val first = repo.importImages(listOf(a, b))
