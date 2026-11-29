@@ -504,6 +504,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "donde-el-cielo-toca-el-hi-aa4e6cbeb260",
+          "title": "Donde el cielo toca el hielo",
+          "image": "photos/7845509c4d22111dc4935365.webp",
+          "thumb": "photos/7845509c4d22111dc4935365-thumb.webp",
+          "dhash": "0001302034a044255d77956b819b8592a69da0ad94a0b19598a0b3adafcfbfb98592a085899094969ba8a5a7566b7f6070806a788672808d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-umbral-de-la-marea-cel-54b3d0b9b104",
+          "title": "El umbral de la marea celeste",
+          "image": "photos/32a9d610e874753ecdb8993d.webp",
+          "thumb": "photos/32a9d610e874753ecdb8993d-thumb.webp",
+          "dhash": "010105333131333336304939334e3f36533f375355456f524363624d746d56865b4a6e4d3b4d604c627f6488353241312a323c333e443c4e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-muestra-de-otro-mundo-3d14288d4db8",
+          "title": "La muestra de otro mundo",
+          "image": "photos/8a7ae9856372fd9754773fcc.webp",
+          "thumb": "photos/8a7ae9856372fd9754773fcc-thumb.webp",
+          "dhash": "ffff1f73f3b3b0f9b6c7c5b1c4c3abc0bfa7bcbcd4d7cfb8bab1b0b6b0c0cdc9c2b4a88f8171868075acaba5786c60645649524b44746c63",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-quietud-del-eclipse-dd2812cf392d",
+          "title": "La quietud del eclipse",
+          "image": "photos/4626db5bb2ce48b00e46e097.webp",
+          "thumb": "photos/4626db5bb2ce48b00e46e097-thumb.webp",
+          "dhash": "fffffff7d3e12c06626367595c6353586050555d9d8a807169686b696c69696e72635a453e3a57504e615a592e2b2b2c2a2a2e2d2d2c2b2d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
