@@ -61,7 +61,26 @@ object AutoDesign {
     enum class Style(val title: String) {
         MONUMENT("Monumento"), STACKED("Apilado"), GIANT("Gigante"),
         EDITORIAL("Editorial"), SEPARATED("Separado"), LATERAL("Lateral"),
+        COLUMN("Columna"), ABOVE("Sobre el reloj"),
     }
+
+    /**
+     * Cómo está compuesta la foto (dónde quedó el protagonista), para elegir los estilos de reloj que mejor le
+     * quedan. Son las composiciones de `AGENTS.md` (sección 4).
+     */
+    enum class Composition(val title: String, val styles: List<Style>) {
+        CENTER("Separador central", listOf(Style.SEPARATED, Style.STACKED, Style.MONUMENT)),
+        BEHIND("Monumento detrás", listOf(Style.MONUMENT, Style.GIANT, Style.EDITORIAL)),
+        STACKED("Apilado vertical", listOf(Style.STACKED, Style.SEPARATED, Style.GIANT)),
+        SIDE("Columna lateral", listOf(Style.COLUMN, Style.LATERAL, Style.STACKED)),
+        GIANT("Gigante condensado", listOf(Style.GIANT, Style.MONUMENT, Style.EDITORIAL)),
+        ABOVE("Sobre el reloj", listOf(Style.ABOVE, Style.MONUMENT, Style.SEPARATED)),
+        SCALE("Escala", listOf(Style.GIANT, Style.MONUMENT, Style.ABOVE)),
+    }
+
+    /** Composición de la foto según la máscara del sujeto (null si no hay sujeto). */
+    fun composition(subject: IntArray?, width: Int, height: Int): Composition? =
+        Scene.read(subject, width, height)?.composition
 
     // Fuentes que quedan bien en cada estilo (todas con medidas en FontMetrics).
     private val condensed = listOf(
@@ -111,7 +130,14 @@ object AutoDesign {
         // Misma foto y misma vuelta → mismas propuestas; otra vuelta → otras.
         val rnd = Random(fingerprint(pixels) * 31L + round + salt * 7919L)
         // Al azar, pero primero los estilos que no se vieron hace poco.
-        var styles = Style.entries.shuffled(rnd).sortedBy { it in recentStyles }.take(3)
+        val shuffled = Style.entries.shuffled(rnd).sortedBy { it in recentStyles }
+        // Con sujeto: primero los estilos que mejor van con la composición de la foto; el tercero, otro para variar.
+        val preferred = ctx.scene?.composition?.styles.orEmpty()
+        var styles = if (preferred.isEmpty()) shuffled.take(3) else {
+            val fresh = shuffled.filter { it !in recentStyles }.ifEmpty { shuffled }
+            val fits = preferred.filter { it in fresh }.ifEmpty { preferred }.take(2)
+            fits + (shuffled.firstOrNull { it !in fits && it !in preferred } ?: shuffled.first { it !in fits })
+        }
         val usedFonts = avoidFonts.toMutableSet()
         // Tono sobre tono es lo más común; el acento de la foto, lo menos (es lo que más resalta).
         val weighted = listOf(Scheme.TONAL, Scheme.TONAL, Scheme.TONAL, Scheme.TONAL, Scheme.TINT, Scheme.TINT, Scheme.TINT,
@@ -198,7 +224,8 @@ object AutoDesign {
             Style.STACKED -> {
                 val (font, m) = choose(stacked)
                 val side = scene?.freeSide ?: if (rnd.nextBoolean()) -1 else 1
-                val x = 0.5f + side * rnd.range(0.12f, 0.2f)
+                // Protagonista alto y fino en el centro: las dos líneas van detrás de él, centradas.
+                val x = if (scene?.composition == Composition.STACKED) 0.5f else 0.5f + side * rnd.range(0.12f, 0.2f)
                 val size = fit(m.first, 2, rnd.range(0.44f, 0.54f), 1f, max = 0.46f)
                 val bandH = (0.86f + m.second) * size / c.aspect
                 val y = if (scene != null) (scene.top + bandH * 0.2f).coerceIn(0.12f + bandH / 2, 0.62f)
@@ -246,6 +273,31 @@ object AutoDesign {
                 else freeRow(c, x, 0.18f, bandH, 0.10f + bandH / 2, 0.55f)
                 finish(c, rnd, scheme, x, y, 0.18f, bandH, behind).copy(
                     customFont = font, layout = ClockLayout.VERTICAL, size = size, stretchY = stretchY,
+                )
+            }
+            Style.COLUMN -> {
+                // Columna alta pegada al costado libre; el protagonista queda del otro lado.
+                val (font, m) = choose(condensed)
+                val side = scene?.freeSide ?: if (rnd.nextBoolean()) -1 else 1
+                val x = 0.5f + side * 0.29f
+                val size = fit(m.first, 2, 0.36f, 1f, max = 0.40f)
+                val stretchY = rnd.range(1.6f, 2.1f).coerceAtMost(ClockDesign.MAX_STRETCH)
+                val bandH = ((0.86f + m.second) * size * stretchY / c.aspect).coerceAtMost(0.62f)
+                val y = (0.10f + bandH / 2f).coerceAtMost(0.62f)
+                finish(c, rnd, scheme, x, y, 0.19f, bandH, behind).copy(
+                    customFont = font, layout = ClockLayout.VERTICAL, size = size, stretchY = stretchY,
+                )
+            }
+            Style.ABOVE -> {
+                // El protagonista se apoya sobre los números: su parte de abajo tapa el borde de arriba del reloj.
+                val (font, m) = choose(condensed + giant)
+                val size = fit(m.first, 4, rnd.range(0.78f, 0.88f), 1f)
+                val stretchY = rnd.range(1.1f, 1.5f)
+                val bandH = m.second * size * stretchY / c.aspect
+                val y = if (scene != null) (scene.bottom + bandH * 0.25f).coerceIn(0.30f, 0.68f)
+                else freeRow(c, 0.5f, 0.44f, bandH, 0.45f, 0.65f)
+                finish(c, rnd, scheme, 0.5f, y, 0.44f, bandH, behind).copy(
+                    customFont = font, size = size, stretchY = stretchY,
                 )
             }
         }
@@ -397,7 +449,25 @@ object AutoDesign {
     private fun Random.range(a: Float, b: Float) = a + nextFloat() * (b - a)
 
     /** Lo que se sabe del sujeto: dónde empieza (arriba) y de qué lado queda más lugar libre. */
-    private data class Scene(val top: Float, val freeSide: Int) {
+    private data class Scene(
+        val top: Float, val freeSide: Int,
+        val bottom: Float = 1f, val left: Float = 0f, val right: Float = 1f, val area: Float = 0.2f,
+    ) {
+        val centerX get() = (left + right) / 2f
+        val width get() = right - left
+        val height get() = bottom - top
+
+        /** Clasifica la foto en una de las composiciones de reloj. */
+        val composition: Composition get() = when {
+            area < 0.035f || (height < 0.22f && width < 0.3f && top > 0.55f) -> Composition.SCALE
+            abs(centerX - 0.5f) > 0.13f -> Composition.SIDE
+            bottom < 0.62f && top < 0.42f -> Composition.ABOVE
+            top > 0.58f -> Composition.GIANT
+            width < 0.26f && height > 0.45f -> Composition.STACKED
+            width > 0.5f -> Composition.BEHIND
+            else -> Composition.CENTER
+        }
+
         companion object {
             fun read(subject: IntArray?, w: Int, h: Int): Scene? {
                 subject ?: return null
@@ -406,18 +476,32 @@ object AutoDesign {
                 var left = 0f
                 var right = 0f
                 var top = -1
+                var bottom = -1
+                val columns = FloatArray(w)
                 for (y in 0 until h) {
                     var row = 0f
                     for (x in 0 until w) {
                         val v = a(x, y)
                         row += v
+                        columns[x] += v
                         if (x < w / 2) left += v else right += v
                     }
                     total += row
-                    if (top < 0 && row / w > 0.06f) top = y
+                    if (row / w > 0.06f) {
+                        if (top < 0) top = y
+                        bottom = y
+                    }
                 }
                 if (total / (w * h) < 0.01f || top < 0) return null
-                return Scene(top / h.toFloat(), if (left > right) 1 else -1)
+                // Bordes del sujeto: columnas con algo de sujeto (ignorando pelusas sueltas).
+                val colMin = h * 0.03f
+                val x0 = columns.indexOfFirst { it > colMin }.coerceAtLeast(0)
+                val x1 = columns.indexOfLast { it > colMin }.coerceAtLeast(x0)
+                return Scene(
+                    top / h.toFloat(), if (left > right) 1 else -1,
+                    bottom = (bottom + 1) / h.toFloat(), left = x0 / w.toFloat(), right = (x1 + 1) / w.toFloat(),
+                    area = total / (w * h),
+                )
             }
         }
     }

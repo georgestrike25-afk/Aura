@@ -20,9 +20,11 @@ las fotos se procesan en el teléfono. Pensada para un Samsung Galaxy S24+.
 - Navegación: abre en Clima; pestañas Clima, Studio, Signature, Widgets, Ajustes. El catálogo de widgets
   muestra solo los de clima (los clásicos siguen registrados para no romper los ya puestos). El usuario
   pidió mantenerlo así.
-- **AutoDesign** (`core/studio/AutoDesign.kt`): tres propuestas «Monumento», «Apilado» y «Gigante», solo el
-  reloj (nunca fecha ni clima por defecto: lo pidió el usuario), grandes y condensadas, detrás del sujeto si
-  hay máscara. Referencia de estilo: fondos con profundidad tipo «Depth Wallpapers».
+- **AutoDesign** (`core/studio/AutoDesign.kt`): tres propuestas por tanda entre ocho estilos (Monumento, Apilado,
+  Gigante, Editorial, Separado, Lateral, Columna, Sobre el reloj), solo el reloj (nunca fecha ni clima por defecto:
+  lo pidió el usuario), detrás del sujeto si hay máscara. Con sujeto lee la composición de la foto
+  (`AutoDesign.Composition`, las mismas siete de la sección 4 de la identidad de Signature) y las dos primeras
+  propuestas son estilos que le quedan a esa composición; la tercera, otro para variar.
 - **Signature**: un solo `signature/catalog.json` (versión 2). La app lee `main` y esta rama y combina las
   colecciones (`Signature.BASE_URLS`, `Signature.merge`). «Subir mis imágenes» guarda en «Mis obras» (solo
   en el teléfono), agrupadas y nombradas según el contenido (`core/signature/ContentNames.kt` + ML Kit Image

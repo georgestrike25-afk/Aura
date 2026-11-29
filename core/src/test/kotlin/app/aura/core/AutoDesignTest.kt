@@ -147,6 +147,50 @@ class AutoDesignTest {
         assertTrue(next.none { AutoDesign.Style.entries.first { s -> s.title == it.title } in recent })
     }
 
+    /** Máscara con un rectángulo de sujeto (fracciones del lienzo). */
+    private fun box(x0: Float, y0: Float, x1: Float, y1: Float) = IntArray(width * height) { i ->
+        val x = (i % width) / width.toFloat()
+        val y = (i / width) / height.toFloat()
+        if (x in x0..x1 && y in y0..y1) 0xFF000000.toInt() else 0
+    }
+
+    @Test
+    fun readsTheCompositionOfThePhoto() {
+        fun comp(m: IntArray) = AutoDesign.composition(m, width, height)
+        assertEquals(AutoDesign.Composition.CENTER, comp(box(0.36f, 0.38f, 0.64f, 1f)))
+        assertEquals(AutoDesign.Composition.BEHIND, comp(box(0.15f, 0.40f, 0.85f, 1f)))
+        assertEquals(AutoDesign.Composition.STACKED, comp(box(0.42f, 0.20f, 0.58f, 1f)))
+        assertEquals(AutoDesign.Composition.SIDE, comp(box(0.05f, 0.30f, 0.45f, 1f)))
+        assertEquals(AutoDesign.Composition.GIANT, comp(box(0.30f, 0.65f, 0.70f, 1f)))
+        assertEquals(AutoDesign.Composition.ABOVE, comp(box(0.30f, 0.20f, 0.70f, 0.50f)))
+        assertEquals(AutoDesign.Composition.SCALE, comp(box(0.44f, 0.78f, 0.56f, 0.92f)))
+        assertEquals(null, AutoDesign.composition(null, width, height))
+    }
+
+    @Test
+    fun theFirstProposalsFitTheComposition() {
+        val cases = mapOf(
+            box(0.05f, 0.30f, 0.45f, 1f) to AutoDesign.Composition.SIDE,
+            box(0.30f, 0.20f, 0.70f, 0.50f) to AutoDesign.Composition.ABOVE,
+            box(0.15f, 0.40f, 0.85f, 1f) to AutoDesign.Composition.BEHIND,
+        )
+        for ((m, comp) in cases) for (round in 1..3) {
+            val p = AutoDesign.propose(forest, width, height, m, round)
+            val styles = p.map { pr -> AutoDesign.Style.entries.first { it.title == pr.title } }
+            assertTrue("$comp: ${styles}", styles.take(2).all { it in comp.styles })
+            assertEquals(3, styles.distinct().size)
+            p.forEach { assertTrue(it.design.centerY in 0.05f..0.72f) }
+        }
+        // «Sobre el reloj»: los números van debajo del sujeto, que tapa su borde de arriba.
+        val above = AutoDesign.propose(forest, width, height, box(0.30f, 0.20f, 0.70f, 0.50f), 1)
+            .first { it.title == AutoDesign.Style.ABOVE.title }.design
+        assertTrue(above.centerY > 0.5f && above.behindSubject)
+        // «Columna»: pegada al costado libre (el sujeto está a la izquierda).
+        val column = (1..4).flatMap { AutoDesign.propose(forest, width, height, box(0.05f, 0.30f, 0.45f, 1f), it) }
+            .first { it.title == AutoDesign.Style.COLUMN.title }.design
+        assertTrue(column.centerX > 0.7f && column.layout == app.aura.core.studio.ClockLayout.VERTICAL)
+    }
+
     @Test
     fun designsBlendIntoThePhoto() {
         val all = (0 until 10).flatMap { AutoDesign.propose(forest, width, height, null, it, salt = 5) }.map { it.design }
