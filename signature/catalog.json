@@ -2989,6 +2989,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-cepillo-de-los-bancos-cb3a715bb40f",
+          "title": "El cepillo de los bancos",
+          "image": "photos/74228807f94074396d4b2a2f.webp",
+          "thumb": "photos/74228807f94074396d4b2a2f-thumb.webp",
+          "dhash": "01030929373313882c3b3c2d404034434337424339434341464242494744484a55554e5d5347594c414c4944332c2746362b4a392d453930",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-fuelle-de-los-invierno-f0179b9f4920",
+          "title": "El fuelle de los inviernos",
+          "image": "photos/6db8863f50e1a652b3b54a9c.webp",
+          "thumb": "photos/6db8863f50e1a652b3b54a9c-thumb.webp",
+          "dhash": "7f3f0fdbf8379307431e14401d1438191130150d603321572b1d4a2217411d14693e2760311f4924164224153c1e13522b1957301b522e1a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-mortero-de-las-sobreme-ff1475ae356e",
+          "title": "El mortero de las sobremesas",
+          "image": "photos/8654bfa882a785ed1fa1aa78.webp",
+          "thumb": "photos/8654bfa882a785ed1fa1aa78-thumb.webp",
+          "dhash": "fdfffbe56d391f5b485254404a4d384346333d4072746f5c5e5b4c504d3c46487e73636d553f473e333f4442534d42524b3f403e37363732",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-horma-de-los-pasos-946b41a99885",
+          "title": "La horma de los pasos",
+          "image": "photos/ccb7207f6b37b1c74207d0c7.webp",
+          "thumb": "photos/ccb7207f6b37b1c74207d0c7-thumb.webp",
+          "dhash": "030303c78f960f0e422a164b311b50351e4d331d51351e573a225c3f27583c246444286e4b2d6f4e3168492f4e32196041266243275c3d23",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
