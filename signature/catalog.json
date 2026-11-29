@@ -1160,6 +1160,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-guante-que-se-volvio-c-2f34ffe3ddb6",
+          "title": "El guante que se volvió corteza",
+          "image": "photos/fc021c17d03a6de14ea3c179.webp",
+          "thumb": "photos/fc021c17d03a6de14ea3c179-thumb.webp",
+          "dhash": "03033271496663896273826879886b7d8d687a8a5b68735d60645d6164606f7a4e535753463e5c5049535a5f40454542403d494541464544",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-campana-que-encontro-t-6e536815ebe9",
+          "title": "La campana que encontró tierra",
+          "image": "photos/3985f291688a1df6462c5c2c.webp",
+          "thumb": "photos/3985f291688a1df6462c5c2c-thumb.webp",
+          "dhash": "07060b25670b33132a4b4c375d5e426a6c35585a2d4946344f4c3b56522e4b4a363a2d483e2c5b4a334342312d2a1b383020403223413222",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-costura-del-junco-514b9c6a828b",
+          "title": "La costura del junco",
+          "image": "photos/20cf7d9a6a6b20124d8ca9d5.webp",
+          "thumb": "photos/20cf7d9a6a6b20124d8ca9d5-thumb.webp",
+          "dhash": "0503076f4f47474e9aa88fa5b299adb89fa7b49b95a2879da789a0ac9299a68c6f7a557a8056848c65747e5855603b646d47717955606a48",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-linea-del-ala-af78baf1a9d7",
+          "title": "La línea del ala",
+          "image": "photos/586eac87f78f59ddba831841.webp",
+          "thumb": "photos/586eac87f78f59ddba831841-thumb.webp",
+          "dhash": "0f371c744757466e9682979a859a9581978e7c929c889d9b859a937c938d7991826f838570848872877a687d5344545545555646564f4051",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
