@@ -1980,6 +1980,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-pulidor-del-espejo-neg-bc309c7bcd31",
+          "title": "El pulidor del espejo negro al atardecer",
+          "image": "photos/130e09a51e9b5a4d556e4b9a.webp",
+          "thumb": "photos/130e09a51e9b5a4d556e4b9a-thumb.webp",
+          "dhash": "0f6f7733339073266c615f645f605c5b5e54545991654e855f4e6a524a61514d6a46316743315c403257433a5c3c29553b2d553b2e4f372e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
