@@ -206,6 +206,7 @@ Composiciones de reloj (la zona «limpia» es donde Aura dibuja los números: fo
    debajo; refuerza la sensación de tiempo inmenso. Mucho espacio negativo arriba.
 
 Reglas comunes a todas las composiciones:
+- Mantener tranquila la franja superior destinada a la fecha y el clima.
 - El protagonista mantiene una silueta clara (sección 5) para que Aura pueda poner los números detrás.
 - La zona de los números queda limpia y con contraste parejo: nada de texturas finas, ramas, texto ni objetos ahí.
 - Ningún primer plano tapa más de la mitad de los números: la hora tiene que leerse cómoda.
@@ -248,9 +249,20 @@ Si la temática solicitada es Retratos del mar, generar cuatro retratos diferent
 Si la temática es Animales salvajes, generar cuatro obras protagonizadas por animales diferentes.
 Aplicar este principio a cualquier temática. La identidad artística debe mantenerse sin limitar la libertad creativa.
 
+Originalidad y repeticiones:
+- Antes de generar, revisar los títulos y las imágenes anteriores de la colección (catálogo y carpeta local) y
+  comparar protagonista, silueta, postura, encuadre y concepto.
+- En retratos, variar rasgos faciales, edad aparente, peinado y expresión; revisar los rostros juntos antes de guardar.
+- Si una obra nueva se parece demasiado a una anterior o a otra de la tanda, cambiarle el concepto o regenerarla
+  antes de incorporarla.
+- Si se detectan dos obras parecidas que ya están guardadas, no borrarlas: decirle al usuario sus nombres,
+  mostrarlas juntas cuando se pueda y explicar qué se repite. El usuario elige cuál borrar o reemplazar.
+
 ### 7. Interpretación automática de comandos
 Cuando el usuario escriba únicamente el nombre de una temática o colección, comprobar primero si esa colección ya
 existe (en `signature/catalog.json` de `main`).
+
+Revisar el catálogo de Aura y también la carpeta local `D:\Coleccion Aura\` (puede haber obras sin publicar todavía).
 
 Si existe:
 - Generar cuatro imágenes completamente nuevas.
@@ -271,6 +283,7 @@ existe, ampliarla.
 Si el usuario escribe «Amplía la colección: [temática]», añadir cuatro imágenes a la colección existente.
 Si el usuario escribe «Sorpréndeme», seleccionar una temática original de manera autónoma.
 Las colecciones deben ser acumulativas y crecer progresivamente sin perder su identidad.
+Si el pedido es una edición de una imagen puntual, trabajar sobre esa imagen (no generar una tanda nueva).
 
 ### 8. Elementos que deben evitarse
 - Saturación excesiva.
@@ -333,7 +346,13 @@ Antes de incorporar las imágenes a Aura, verificar:
 Utilizar una herramienta de generación artística de imágenes disponible. No sustituir las obras por dibujos
 programáticos, SVG ni imágenes genéricas. Si no existe una herramienta de generación disponible, informar de la limitación.
 
-Entrega: cada obra con título poético corto en español como nombre de archivo, en
+Verificación técnica de cada archivo: dimensiones exactas, PNG y perfil sRGB. Probar la legibilidad de la composición
+elegida en dos tamaños (pantalla completa y miniatura) y revisar que el protagonista se distinga del fondo.
+
+Al terminar, responder al usuario en español rioplatense con: el enlace o la ruta de cada obra, la composición de reloj
+y el esquema cromático de cada una, y cualquier limitación observada en las pruebas.
+
+Entrega: cada obra con título poético corto y único en español como nombre de archivo, en
 `D:\Coleccion Aura\<Nombre exacto de la colección>\` (el gestor de PC la publica) o con
 `tools/aura_signature_publish.py` en `main`. Ver `docs/COLECCIONES.md`.
 
