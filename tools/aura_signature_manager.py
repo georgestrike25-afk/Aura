@@ -305,6 +305,7 @@ class ManagerApp:
         menu.add_command(label="Abrir carpeta", command=self.open_folder)
         menu.add_command(label="Actualizar", command=self.refresh_catalog)
         menu.add_command(label="Estadísticas", command=self.statistics)
+        menu.add_command(label="Pasar a Descartadas las quitadas…", command=self.find_orphans)
         menu.add_command(label="Configuración", command=self.settings)
         menu_button = ttk.Button(bar, text="⋯", width=3)
         menu_button.configure(command=lambda: menu.tk_popup(menu_button.winfo_rootx(),
@@ -531,6 +532,8 @@ class ManagerApp:
                         return
                 elif kind == "published" and self.tray and self.root.state() == "withdrawn":
                     self.tray.notify(value)
+                elif kind == "orphans":
+                    self._confirm_orphans(value)
                 elif kind == "failed":
                     self.failed_uploads = value
                     self.retry_uploads.configure(state="normal" if value else "disabled")
@@ -935,6 +938,29 @@ class ManagerApp:
                                f"Sus imágenes pasan de tu carpeta a «{self._discards_name()}» para que las revises."):
             self.selected_works.clear()
             self.run(lambda: self._remove_works(ids), f"Quitando {len(ids)} fondos…")
+
+    def find_orphans(self):
+        """Busca en la carpeta las imágenes que ya no están en Signature (quitadas con versiones anteriores)."""
+        if not self.folder or not self.gallery:
+            return
+
+        def job():
+            items = [i for c in self.gallery.collections() for i in c["items"]]
+            self.events.put(("orphans", self.folder.orphans(items)))
+        self.run(job, "Buscando en tu carpeta las imágenes que ya no están en Signature…")
+
+    def _confirm_orphans(self, paths):
+        if not paths:
+            messagebox.showinfo(APP, "Tu carpeta está en orden: todas sus imágenes publicadas siguen en Signature.")
+            return
+        sample = "\n".join("· " + str(p.relative_to(self.folder.root)) for p in paths[:12])
+        more = f"\n… y {len(paths) - 12} más" if len(paths) > 12 else ""
+        if messagebox.askyesno(APP, f"{len(paths)} imágenes de tu carpeta ya no están en Signature:\n\n{sample}{more}\n\n"
+                               f"¿Pasarlas a «{self._discards_name()}»?"):
+            def job():
+                moved = self.folder.discard(paths)
+                self.events.put(("log", f"{len(moved)} imágenes movidas a «{self._discards_name()}»."))
+            self.run(job, "Moviendo a Descartadas…")
 
     def _discards_name(self) -> str:
         return self.folder.discards().name if self.folder else "Descartadas"

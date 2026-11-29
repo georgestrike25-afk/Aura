@@ -31,6 +31,8 @@ teléfono, para todos los usuarios.
   y en las colecciones **Nueva**, **Editar** (nombre y descripción), **↑ ↓** (orden en la app) y **Borrar**.
   **Quitar de Signature** saca el fondo de la galería y mueve su imagen de tu carpeta a
   `Coleccion Aura - Descartadas` (misma subcarpeta), para revisarla. Si la devolvés a la carpeta, se vuelve a publicar.
+  **⋯ › Pasar a Descartadas las quitadas…** busca en tu carpeta las imágenes que ya no están en Signature (por ejemplo, quitadas
+  con una versión anterior) y, después de mostrarte la lista, las mueve a Descartadas.
 
 ## Galería
 

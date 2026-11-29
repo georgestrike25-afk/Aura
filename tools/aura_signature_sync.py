@@ -488,6 +488,21 @@ class FolderSync:
                     used.add(match)
         return found
 
+    def orphans(self, catalog_items: list[dict]) -> list[Path]:
+        """Archivos ya publicados desde la carpeta cuya obra ya no está en Signature (se quitaron antes de que el
+        gestor moviera los archivos). Los que todavía no se publicaron no se tocan."""
+        titles = {self._norm(i.get("title", "")) for i in catalog_items}
+        prints = [i["dhash"] for i in catalog_items if i.get("dhash")]
+        out = []
+        for f in self._local_images():
+            rel = f.relative_to(self.root).as_posix()
+            if rel not in self.state["done"] or self._norm(f.stem) in titles:
+                continue
+            fp = self._fingerprint(f)
+            if fp and not any(publisher.same(fp, d) for d in prints):
+                out.append(f)
+        return out
+
     def discard(self, paths: list[Path]) -> list[Path]:
         """Mueve los archivos a la carpeta de descartadas (misma subcarpeta) y olvida que se publicaron,
         así, si se devuelven a la carpeta, se vuelven a publicar."""

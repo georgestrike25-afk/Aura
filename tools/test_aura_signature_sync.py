@@ -200,6 +200,16 @@ class DiscardTest(unittest.TestCase):
             self.assertFalse(a.exists())
             self.assertNotIn("Mar/La ola quieta.png", fs.state["done"], "si la devolvés a la carpeta se vuelve a publicar")
 
+            # Quitadas antes (el archivo quedó en la carpeta): se detectan; las nuevas sin publicar no se tocan.
+            old = root / "Mar" / "Vieja quitada.png"
+            Image.new("RGB", (90, 195), "#aa2255").save(old)
+            fs.mark([old])
+            fresh = root / "Mar" / "Recién agregada.png"
+            Image.new("RGB", (90, 195), "#22aa55").save(fresh)
+            keep_fp = publisher.dhash(ImageOps.fit(Image.open(keep).convert("RGB"), (360, 780), Image.Resampling.LANCZOS))
+            catalog = [{"id": "k", "title": "Otro nombre", "dhash": keep_fp}]
+            self.assertEqual([old], fs.orphans(catalog))
+
 
 class CleanEnvTest(unittest.TestCase):
     def test_la_copia_nueva_no_hereda_la_carpeta_temporal(self):
