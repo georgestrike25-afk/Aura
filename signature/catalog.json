@@ -177,6 +177,36 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-serbal-de-los-que-vuel-1648d2160664",
+          "title": "El serbal de los que vuelven",
+          "image": "photos/a508649bc8f8b9135811762d.webp",
+          "thumb": "photos/a508649bc8f8b9135811762d-thumb.webp",
+          "dhash": "020710706c4dc10d808892848c96878f98868e9890979f8c8d8f8e8c8e989ba285888a7d7a758f8d8b96969764524367584b6e5f51716254",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-arbol-que-hospeda-la-l-0a80eb89678a",
+          "title": "El árbol que hospeda la lluvia",
+          "image": "photos/e03c3e45eb921ee79f857a95.webp",
+          "thumb": "photos/e03c3e45eb921ee79f857a95-thumb.webp",
+          "dhash": "000c30e0f073d01ea0a59ba5a89eacada3b2b2a8b2a69b9b8e7ab19d86d6beaea894878c77638b765d9e8c776a6340655c38645b36675f3a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "los-anillos-del-hielo-d546bec075af",
+          "title": "Los anillos del hielo",
+          "image": "photos/f66439dee40e04c087776705.webp",
+          "thumb": "photos/f66439dee40e04c087776705-thumb.webp",
+          "dhash": "5b2b9f73f03170f06f7f926e7e916d7d906b7b8f959ea98e9197919297939ba8ab9e95918073a18b79b8a7997173796b696a77716e8b8380",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
