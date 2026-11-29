@@ -81,6 +81,24 @@ class GalleryWindowTest(unittest.TestCase):
                 app._drop_work(target)
                 move.assert_called_once_with("Mar", "mar")
 
+            # Elegir varias sin teclado y «Todas» / «Ninguna».
+            app.select_none()
+            app.multi.set(True)
+            app._press_work(SimpleNamespace(state=0, x_root=20, y_root=20), "ciervo", app.cards["ciervo"].master)
+            app._press_work(SimpleNamespace(state=0, x_root=20, y_root=20), "buho", app.cards["buho"].master)
+            self.assertEqual({"ciervo", "buho"}, app.selected_works)
+            app._press_work(SimpleNamespace(state=0, x_root=20, y_root=20), "ciervo", app.cards["ciervo"].master)
+            self.assertEqual({"buho"}, app.selected_works)
+            app.multi.set(False)
+            app.select_all()
+            self.assertEqual({"ciervo", "zorro", "buho"}, app.selected_works)
+            self.assertIn("3 seleccionadas", app.sel_label.cget("text"))
+            with patch.object(manager.messagebox, "askyesno", return_value=False) as ask:
+                app.delete_works()
+                self.assertIn("3 fondos", ask.call_args[0][1])
+            app.select_none()
+            self.assertEqual(set(), app.selected_works)
+
             app.search.set("zorro")
             self.assertEqual(["zorro"], list(app.cards))
             self.assertEqual([], futures)

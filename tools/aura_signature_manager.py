@@ -326,6 +326,11 @@ class ManagerApp:
             button = ttk.Button(self.actions, text=label, command=cmd, state="disabled")
             button.pack(side="left", padx=(0, 6))
             self.work_buttons.append(button)
+        # Elegir varias sin teclado: con «Elegir varias» cada clic suma o quita; «Todas» elige las que se ven.
+        self.multi = tk.BooleanVar(value=False)
+        ttk.Button(self.actions, text="Ninguna", width=8, command=self.select_none).pack(side="right")
+        ttk.Button(self.actions, text="Todas", width=7, command=self.select_all).pack(side="right", padx=(0, 6))
+        ttk.Checkbutton(self.actions, text="Elegir varias", variable=self.multi).pack(side="right", padx=(0, 10))
 
         holder = ttk.Frame(right)
         holder.pack(fill="both", expand=True)
@@ -342,6 +347,8 @@ class ManagerApp:
         self.root.bind("<Button-4>", self._scroll_gallery)
         self.root.bind("<Button-5>", self._scroll_gallery)
         self.root.bind("<Delete>", self._delete_selection)
+        self.root.bind("<Control-a>", self._select_all_key)
+        self.root.bind("<Escape>", lambda _: self.select_none())
         self.root.bind("<Control-f>", lambda _: search.focus_set())
 
         bottom = ttk.Frame(self.root, padding=(16, 8))
@@ -705,9 +712,23 @@ class ManagerApp:
             cell.bind("<Return>", lambda _, current=item: self._open_preview(current))
         self._paint_selection()
 
+    def select_all(self):
+        self.selected_works = set(self.cards)
+        self._paint_selection()
+
+    def select_none(self):
+        self.selected_works.clear()
+        self._paint_selection()
+
+    def _select_all_key(self, event):
+        if isinstance(event.widget, (tk.Entry, ttk.Entry)):
+            return None  # en el buscador, Ctrl + A selecciona el texto
+        self.select_all()
+        return "break"
+
     def _paint_selection(self):
         count = len(self.selected_works)
-        self.sel_label.configure(text=f"{count} seleccionadas" if count else "")
+        self.sel_label.configure(text=f"{count} seleccionadas" if count else "Ctrl + clic: varias · Ctrl + A: todas")
         for button, enabled in zip(self.work_buttons, (count > 0, count == 1, count > 0, count > 0)):
             button.configure(state="normal" if enabled else "disabled")
         for wid, art in self.cards.items():
@@ -721,7 +742,7 @@ class ManagerApp:
 
     def _press_work(self, event, wid, cell):
         cell.focus_set()
-        ctrl = bool(event.state & 0x0004)
+        ctrl = bool(event.state & 0x0004) or self.multi.get()
         shift = bool(event.state & 0x0001)
         ids = list(self.cards)
         if shift and self.selection_anchor in ids:

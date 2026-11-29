@@ -35,7 +35,7 @@ teléfono, para todos los usuarios.
 
 - Usá **Todas las obras** o elegí una colección en la barra lateral. **Buscar por nombre** filtra colecciones y obras. Podés cambiar el tamaño de las miniaturas.
 - Arrastrá archivos desde el Explorador a la cuadrícula o directamente sobre una colección. Para mover obras publicadas, seleccionalas y arrastralas a la colección de destino.
-- Seleccioná con **Ctrl + clic** o por rango con **Shift + clic**. La barra inferior indica la selección y ofrece **Mover a…** y **Quitar de Signature**.
+- Seleccioná con **Ctrl + clic** o por rango con **Shift + clic**; sin teclado, tildá **Elegir varias** y cada clic suma o quita. **Todas** (o **Ctrl + A**) elige las que se ven, **Ninguna** (o **Esc**) limpia. La barra inferior indica la selección y ofrece **Mover a…** y **Quitar de Signature**.
 - **Actividad** despliega el registro. **Reintentar** vuelve a preparar los archivos que fallaron en el último lote.
 
 ## Bandeja y estadísticas
