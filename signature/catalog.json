@@ -2137,6 +2137,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-casco-que-guardo-la-ma-fd07f6795f7b",
+          "title": "El casco que guardó la marea",
+          "image": "photos/e88478299a7b26d6c9b33ecd.webp",
+          "thumb": "photos/e88478299a7b26d6c9b33ecd-thumb.webp",
+          "dhash": "03000167696501700e585f115f6615656b16676d0f5a60215a5b2f6c691e7478194a4a2d3d354150432d645e152a281e2b272f3a3133453d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pez-loro-del-coral-dor-5c59640e06f1",
+          "title": "El pez loro del coral dormido",
+          "image": "photos/2201e8dcd43722c3b2702652.webp",
+          "thumb": "photos/2201e8dcd43722c3b2702652-thumb.webp",
+          "dhash": "0100032740010a0312497315517b175680185880124971175075255b7c24618215486419526e25617a326f853444484361654b7178467078",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-foca-de-la-columna-de--1c66336cb8d7",
+          "title": "La foca de la columna de luz",
+          "image": "photos/a4d8823222f63440c6e1ad7d.webp",
+          "thumb": "photos/a4d8823222f63440c6e1ad7d-thumb.webp",
+          "dhash": "13030733270f1b0e3c5968456472506f7e4a6978405e6b46616c5d7b8655768337515a3b555f4867723f5e6a26393e3049523049532a424a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-sepia-de-los-velos-114caa7898d3",
+          "title": "La sepia de los velos",
+          "image": "photos/e0124966edf7cca9cc5bac3d.webp",
+          "thumb": "photos/e0124966edf7cca9cc5bac3d-thumb.webp",
+          "dhash": "00000019011f1c032557512e605a36685f4072662d5c513e6a5f4c7162568372315a4c3c685b406b5c3e6857456355527162557261567363",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
