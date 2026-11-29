@@ -821,6 +821,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-abanico-del-ultimo-pli-649889b90ce2",
+          "title": "El abanico del último pliegue",
+          "image": "photos/3db1a2de2a1dd8b3a14f595e.webp",
+          "thumb": "photos/3db1a2de2a1dd8b3a14f595e-thumb.webp",
+          "dhash": "090001137383031f4110124a1416541a1a632320511819591c1c642221682623571e1a5c201c662820692b235922167432207b39256f3322",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pincel-de-la-tinta-qui-b6f93f52ffd8",
+          "title": "El pincel de la tinta quieta",
+          "image": "photos/32dc6c227f96dd335eeeecfc.webp",
+          "thumb": "photos/32dc6c227f96dd335eeeecfc-thumb.webp",
+          "dhash": "2f3f73ef6f13737f2437422337422135401e313b3b4e573448512f434c283c474352584350533a474c2f41494c4f504548473a3e3f333a3e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-sello-de-la-lluvia-84c72c92fb0b",
+          "title": "El sello de la lluvia",
+          "image": "photos/ce768f7636aa20ca20447d22.webp",
+          "thumb": "photos/ce768f7636aa20ca20447d22-thumb.webp",
+          "dhash": "0f0f0f2723333312996024b27532b87b36ac702fa97032b27836bc803db77d3c955f28935a21aa6b29ac7235522f0e5f350f6c3e12704216",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-carpa-del-hilo-de-oro-85d21d818ce9",
+          "title": "La carpa del hilo de oro",
+          "image": "photos/5fb9f64285ee0881dccff76b.webp",
+          "thumb": "photos/5fb9f64285ee0881dccff76b-thumb.webp",
+          "dhash": "1f2f37b171316363234d51244e51204a4d184348174247193a3e1d3a3c153e42113337102a2d122c2e1635381f272a13272a192b2e21282d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
