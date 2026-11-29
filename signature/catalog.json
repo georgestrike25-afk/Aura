@@ -1960,6 +1960,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-casco-del-patio-hundid-14a5f6142de4",
+          "title": "El casco del patio hundido",
+          "image": "photos/a3507642ed3cb040bb781ff8.webp",
+          "thumb": "photos/a3507642ed3cb040bb781ff8-thumb.webp",
+          "dhash": "7f3f37f9d8797a7ab5a28bb3a08aa696839d8e7cb3a0879e8e74877a66988977a894797c6d4e4a42307f7261988464806c4c4f432c544a38",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-hilo-del-desierto-61fca578c276",
+          "title": "El hilo del desierto",
+          "image": "photos/fb2b1bfa656d77810fe73e56.webp",
+          "thumb": "photos/fb2b1bfa656d77810fe73e56-thumb.webp",
+          "dhash": "608080a8a083c84c513d2e6354406d675377725d412d21594937706a5577725d4d3a2a523f2e72614c796d595a42305a47345f4b3a6e5847",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-barca-entre-los-juncos-0872b2c66a20",
+          "title": "La barca entre los juncos",
+          "image": "photos/874daa5b788bbb76105a7adb.webp",
+          "thumb": "photos/874daa5b788bbb76105a7adb-thumb.webp",
+          "dhash": "cfff7fffff1f7b7b858e8e818c8d7b888b728286a8a69fa2a49f9b9f9d939a99c5b6a3c1b4a3b8ad9fb0a89cae9a81a28d76988673938a7e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-lampara-del-atrio-f0d24868478c",
+          "title": "La lámpara del atrio",
+          "image": "photos/6aa6561773211a5dbae61221.webp",
+          "thumb": "photos/6aa6561773211a5dbae61221-thumb.webp",
+          "dhash": "ffeffbf351d35319ae8a6891735983674e7a5d45bb97769c7454866145886a52a3876e9d7f64896d54866d567d5f45937253876547846342",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
