@@ -141,10 +141,10 @@ copiar obras ni imitar a un artista concreto, y sin firmas ni marcas:
 Cómo conciliarlo con las secciones 4 y 5 (el reloj va detrás del protagonista):
 - El humo, el pelo, las flores o la niebla pueden envolver el cuerpo, pero **el borde superior y los costados de la
   silueta quedan definidos** y con contraste contra el fondo; la niebla va **detrás**, no delante del sujeto.
-- La zona de la cabeza o del extremo superior queda entre el 35 % y el 40 % de la altura; nada de efectos (humo,
-  rayos, mechones) invadiendo el tercio superior por encima del sujeto.
-- En los planos de escala (figura pequeña ante algo enorme) el «gigante» queda en el fondo y la figura centrada
-  sigue siendo el separador entre hora y minutos.
+- Nada de efectos (humo, rayos, mechones) invadiendo la zona de los números que pide la composición de reloj
+  elegida (sección 4).
+- En los planos de escala (figura pequeña ante algo enorme) el «gigante» queda en el fondo y la figura sigue la
+  composición elegida (por ejemplo, «Escala» o «Separador central»).
 
 ### 3. Teoría del color y armonía cromática
 Aplicar profesionalmente la teoría del color, explorando diferentes esquemas cromáticos:
@@ -175,20 +175,40 @@ cuatro imágenes de una colección pueden explorar diferentes armonías de color
 El color debe utilizarse como lenguaje emocional y narrativo, no simplemente como decoración.
 
 ### 4. Composición e integración con el reloj
-El personaje, animal, figura u objeto principal debe actuar como separador natural entre la hora y los minutos
-del reloj dinámico de Aura.
+El protagonista y el reloj forman una sola composición. No hay una única posición: cada obra elige una de las
+**composiciones de reloj** de abajo y deja el espacio limpio exacto que esa composición necesita. En cada tanda
+de cuatro usar al menos tres composiciones distintas. Anotar la composición elegida de cada obra junto con su
+esquema cromático (sección 10).
 
-Reglas obligatorias:
-- Centrar horizontalmente al protagonista.
-- La hora debe poder ubicarse a su izquierda y los minutos a su derecha.
-- El protagonista debe dividir visualmente ambos bloques numéricos.
-- Reservar suficiente espacio negativo a ambos lados del sujeto.
-- Mantener despejado el tercio superior de la imagen.
-- Ubicar preferentemente el extremo superior del protagonista entre el 35 % y el 40 % de la altura total,
-  adaptándolo a la posición real del reloj.
-- Mantener un tamaño moderado del protagonista.
-- Evitar primeros planos excesivamente grandes.
-- Garantizar una lectura cómoda de las horas y los minutos.
+Composiciones de reloj (la zona «limpia» es donde Aura dibuja los números: fondo liso, sin detalles fuertes):
+
+1. **Separador central** — Protagonista centrado y moderado que divide la hora (a su izquierda) de los minutos (a su
+   derecha). Espacio limpio a ambos lados del sujeto, a la altura de su cabeza/torso. Extremo superior del sujeto
+   entre el 35 % y el 40 % de la altura.
+2. **Monumento detrás** — Números enormes de lado a lado en la franja del 15 % al 50 % de la altura; el protagonista,
+   centrado y más ancho, queda delante y su cabeza u hombros tapan la parte baja de los números (como si el reloj
+   estuviera detrás). Esa franja debe ser fondo limpio (cielo, pared, niebla).
+3. **Apilado vertical** — La hora arriba y los minutos abajo, en el centro, ocupando del 15 % al 60 % de la altura;
+   un protagonista alto y esbelto (una flor, una figura de pie, una espada, un tallo, un faro) cruza por delante de
+   las dos líneas. Fondo limpio detrás de la columna central.
+4. **Columna lateral** — Números apilados en un costado (tercio derecho o izquierdo), del 10 % al 70 % de la altura;
+   el protagonista ocupa el otro costado y mira o se inclina hacia los números. Ese costado queda limpio de arriba
+   abajo.
+5. **Gigante condensado** — Números altos y estrechos que ocupan del 10 % al 65 % de la altura; el protagonista es
+   mediano o pequeño, abajo, y apenas entra por delante de la base de los números (una silueta, un animal, una
+   montaña, una casa).
+6. **Sobre el reloj** — El protagonista se apoya, se posa o asoma por encima de la línea superior de los números (un
+   ave posada, un felino recostado, una mano que sostiene). Los números van en la mitad de la imagen; arriba del
+   protagonista queda cielo o fondo limpio.
+7. **Escala** — Una figura pequeña (persona, astronauta, animal, barco) bajo números enormes, mirándolos o flotando
+   debajo; refuerza la sensación de tiempo inmenso. Mucho espacio negativo arriba.
+
+Reglas comunes a todas las composiciones:
+- El protagonista mantiene una silueta clara (sección 5) para que Aura pueda poner los números detrás.
+- La zona de los números queda limpia y con contraste parejo: nada de texturas finas, ramas, texto ni objetos ahí.
+- Ningún primer plano tapa más de la mitad de los números: la hora tiene que leerse cómoda.
+- Mantener el tercio superior despejado salvo en «Monumento detrás» y «Gigante condensado», donde esa zona es
+  justamente la de los números (limpia igual).
 - Crear una composición donde el reloj pueda integrarse como parte de la obra artística.
 
 No incorporar relojes, números, letras ni interfaces dentro de las imágenes. Aura añadirá estos elementos dinámicamente.
@@ -290,7 +310,7 @@ Si el recorte perjudica la composición, corregir el encuadre o regenerar la ima
 No entregar imágenes que incumplan estos requisitos.
 
 ### 10. Ejecución y control de calidad
-Antes de generar, decidir y anotar para cada obra su esquema cromático (por ejemplo «complementario dividido:
+Antes de generar, decidir y anotar para cada obra su composición de reloj (sección 4) y su esquema cromático (por ejemplo «complementario dividido:
 petróleo dominante, salvia secundario, cobre de acento») y comprobar después que la imagen lo cumple.
 Antes de incorporar las imágenes a Aura, verificar:
 - Calidad artística.
@@ -302,7 +322,7 @@ Antes de incorporar las imágenes a Aura, verificar:
 - Equilibrio entre luces, sombras y temperaturas cromáticas.
 - Naturalidad de las texturas.
 - Diversidad de las cuatro obras.
-- Posición correcta del protagonista.
+- Posición correcta del protagonista según la composición de reloj elegida (y variedad de composiciones en la tanda).
 - Integración potencial con el reloj.
 - Separación clara entre sujeto y fondo.
 - Resolución y formato exactos.

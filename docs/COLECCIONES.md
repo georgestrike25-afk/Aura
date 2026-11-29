@@ -79,7 +79,7 @@ Las paletas que aparecen son referencias, no obligatorias: cada obra elige su ar
 - **Animales mitológicos** — Criaturas de leyenda (dragón, grifo, fénix, unicornio, hipocampo, esfinge, ciervo
   de flores) serenas, en paisajes épicos.
 - **Retratos surrealistas** — Rostros y bustos con un elemento poético (flores, grietas doradas, pájaros,
-  mármol); la cabeza respeta el 35–40 % de altura.
+  mármol); la cabeza deja libre la zona de los números de la composición elegida.
 - **Retratos botánicos** — Una sola planta retratada como persona (cardo, granado, helecho, cala, agave,
   dedalera, árbol pequeño en una isla).
 - **Lo que el tiempo guarda** — Objetos viejos con memoria (peine, remo, baranda, casa con patas, ciervo de
