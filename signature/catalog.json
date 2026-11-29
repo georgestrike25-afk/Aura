@@ -2004,6 +2004,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        },
+        {
+          "id": "el-cancerbero-del-umbral-7dd3d2328591",
+          "title": "El cancerbero del umbral",
+          "image": "photos/7c3214907b2bd62d526f2a0e.webp",
+          "thumb": "photos/7c3214907b2bd62d526f2a0e-thumb.webp",
+          "dhash": "01012371f16b3371494e4f4c52534e55574d54565a5b584e4c484e514f5a626265574a52463a4f4f4a5b5f5d44342543342740372d433a30",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-hipocampo-de-la-rompie-147e0393cd29",
+          "title": "El hipocampo de la rompiente",
+          "image": "photos/7b41b1b14ba3127ffd87b390.webp",
+          "thumb": "photos/7b41b1b14ba3127ffd87b390-thumb.webp",
+          "dhash": "070d33332260328794a0a095a3a394a2a392a0a19e9f9d9c9b989b9e9c97a0a067716e59666368746f6c7d7c51473b5653485859504f4f48",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-kitsune-de-las-hojas-q-729881fa74bf",
+          "title": "El kitsune de las hojas quietas",
+          "image": "photos/3abcd821fe58363d4c4a27a5.webp",
+          "thumb": "photos/3abcd821fe58363d4c4a27a5-thumb.webp",
+          "dhash": "0901a11317632396a1a49ba2a59da1a69da1a59dacaa9eb1b0a5b3b2a7b2b1a783736983756e94857c8e7f74664e456f5a587b6667796460",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-esfinge-de-la-arena-qu-94ccb4978a03",
+          "title": "La esfinge de la arena quieta",
+          "image": "photos/3741756909071576fd8d3b51.webp",
+          "thumb": "photos/3741756909071576fd8d3b51-thumb.webp",
+          "dhash": "b96d9231e8c06400a791a8a58fa7a38da5a28ca5b99ca5a3868b9d7d7dc1a1a787645b7753438b5f4ab58375825645895a45915e479a634a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
