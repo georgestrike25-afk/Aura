@@ -728,6 +728,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-colador-de-los-veranos-fb7dee50c2ac",
+          "title": "El colador de los veranos",
+          "image": "photos/28b90bf07c71320ce032fe7c.webp",
+          "thumb": "photos/28b90bf07c71320ce032fe7c-thumb.webp",
+          "dhash": "3f1f313369ab274393a49396a898899e927990857f917d818e7885917b88987e61664f616248646449636649505a485b644a696e56636950",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-trompo-de-los-recreos-7eb880306d66",
+          "title": "El trompo de los recreos",
+          "image": "photos/fa9e8871de962683e20f0d7b.webp",
+          "thumb": "photos/fa9e8871de962683e20f0d7b-thumb.webp",
+          "dhash": "23071f1bb3c1493d89a49f92adab91aca987a3a17a91828e9b8f8594897791856f78726f7367717c6f768a8572817f69787158735c567158",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-lata-de-las-semillas-a2ebfd0999d4",
+          "title": "La lata de las semillas",
+          "image": "photos/29029657b182145185eb6fd8.webp",
+          "thumb": "photos/29029657b182145185eb6fd8-thumb.webp",
+          "dhash": "010f737269614b19a0afb4a9b7bbacb9bea9b6bb85948f7f8e8a87938e8c989562654f5a5e4e6263536d6f63535339545640555442565346",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-peineta-de-la-glicina-176d9b0892b0",
+          "title": "La peineta de la glicina",
+          "image": "photos/294afdfd029c515de1cbf028.webp",
+          "thumb": "photos/294afdfd029c515de1cbf028-thumb.webp",
+          "dhash": "1509313323672d1c94a09397a39596a39496a29499a18f979681999a859aa2917c7f7076715c7f7c6980806f6469626b6f6a646756616352",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
