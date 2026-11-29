@@ -36,6 +36,8 @@ teléfono, para todos los usuarios.
 
 ## Galería
 
+- **Ordenar** la lista: como en la app, menos fotos primero, más fotos primero o A–Z (solo en la PC).
+- **Copiar para Codex** (o clic derecho sobre una colección) copia «Amplía la colección: …» listo para pegar en Codex.
 - Usá **Todas las obras** o elegí una colección en la barra lateral. **Buscar por nombre** filtra colecciones y obras. Podés cambiar el tamaño de las miniaturas.
 - Arrastrá archivos desde el Explorador a la cuadrícula o directamente sobre una colección. Para mover obras publicadas, seleccionalas y arrastralas a la colección de destino.
 - Seleccioná con **Ctrl + clic** o por rango con **Shift + clic**; sin teclado, tildá **Elegir varias** y cada clic suma o quita. **Todas** (o **Ctrl + A**) elige las que se ven, **Ninguna** (o **Esc**) limpia. La barra inferior indica la selección y ofrece **Mover a…** y **Quitar de Signature**.

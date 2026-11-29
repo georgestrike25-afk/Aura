@@ -27,6 +27,7 @@ from PIL import Image, ImageOps, ImageTk
 import aura_signature_sync as sync
 import aura_signature_update as updater
 
+COL_ORDERS = ("Como en la app", "Menos fotos primero", "Más fotos primero", "A–Z")
 APP = "Aura Signature"
 VERSION = "1.1.0"
 TOKEN_URL = "https://github.com/settings/personal-access-tokens/new"
@@ -272,6 +273,14 @@ class ManagerApp:
         search = ttk.Entry(left, textvariable=self.search, width=32)
         search.pack(fill="x", pady=(0, 10))
         search.bind("<Escape>", lambda _: self.search.set(""))
+        # Orden de la lista (solo en la PC; el orden de la app se cambia con ↑ ↓).
+        order_row = ttk.Frame(left, style="Sidebar.TFrame")
+        order_row.pack(fill="x", pady=(0, 10))
+        ttk.Label(order_row, text="Ordenar", style="Muted.TLabel").pack(side="left", padx=(0, 8))
+        self.col_order = tk.StringVar(value=self.cfg.values.get("col_order", COL_ORDERS[0]))
+        order = ttk.Combobox(order_row, textvariable=self.col_order, values=COL_ORDERS, state="readonly", width=22)
+        order.pack(side="left", fill="x", expand=True)
+        order.bind("<<ComboboxSelected>>", lambda _: self._set_col_order())
         # Nombre a la izquierda (se acorta con «…») y la cantidad en su propia columna, siempre visible.
         list_box = ttk.Frame(left, style="Sidebar.TFrame")
         self.cols = ttk.Treeview(list_box, show="tree", columns=("count",), selectmode="browse", style="Gallery.Treeview", height=10)
@@ -284,6 +293,7 @@ class ManagerApp:
         row = ttk.Frame(left, style="Sidebar.TFrame")
         row.pack(side="bottom", fill="x", pady=(10, 0))
         ttk.Button(row, text="Nueva colección", command=self.new_collection).pack(fill="x", pady=(0, 6))
+        ttk.Button(row, text="Copiar para Codex", command=self.copy_for_codex).pack(fill="x", pady=(0, 6))
         meta = ttk.Frame(row, style="Sidebar.TFrame")
         meta.pack(fill="x")
         for text, command in (("Editar", self.edit_collection), ("↑", lambda: self.move_collection(-1)),
@@ -292,6 +302,17 @@ class ManagerApp:
         self.cols.pack(side="left", fill="both", expand=True)
         list_box.pack(fill="both", expand=True)
         self.cols.bind("<<TreeviewSelect>>", lambda _: self._select_collection())
+        col_menu = tk.Menu(self.cols, tearoff=False, bg=PALETTE["panel"], fg=PALETTE["text"],
+                           activebackground="#534735", activeforeground="#fff0d5", bd=0)
+        col_menu.add_command(label="Copiar pedido para Codex", command=self.copy_for_codex)
+        col_menu.add_command(label="Copiar nombre", command=lambda: self.copy_for_codex(name_only=True))
+
+        def context_menu(event):
+            iid = self.cols.identify_row(event.y)
+            if iid and iid != ALL_WORKS:
+                self.cols.selection_set(iid)
+                col_menu.tk_popup(event.x_root, event.y_root)
+        self.cols.bind("<Button-3>", context_menu)
         self.search.trace_add("write", lambda *_: self._render_collections())
 
         right = ttk.Frame(body, padding=(18, 16, 18, 0))
@@ -612,6 +633,26 @@ class ManagerApp:
         self.log_box.see("end")
         self.log_box.configure(state="disabled")
 
+    def _set_col_order(self):
+        self.cfg.values["col_order"] = self.col_order.get()
+        self.cfg.save()
+        self._render_collections()
+
+    def codex_request(self, title: str) -> str:
+        return (f"git pull origin main. Leé AGENTS.md (identidad artística de Aura Signature) y docs/COLECCIONES.md.\n"
+                f"Amplía la colección: {title}")
+
+    def copy_for_codex(self, name_only: bool = False):
+        col = self._current()
+        if not col:
+            messagebox.showinfo(APP, "Elegí una colección en la lista de la izquierda.")
+            return
+        text = col["title"] if name_only else self.codex_request(col["title"])
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        self.root.update()
+        self.log(f"Copiado: «{col['title']}»" + ("" if name_only else " (pedido para Codex). Pegalo en Codex con Ctrl + V."))
+
     def _collections(self) -> list[dict]:
         return self.gallery.collections() if self.gallery else []
 
@@ -621,6 +662,13 @@ class ManagerApp:
         all_count = sum(len(col["items"]) for col in collections)
         self.cols.insert("", "end", iid=ALL_WORKS, text="Todas las obras", values=(all_count,))
         query = self.search.get().strip().casefold()
+        order = self.col_order.get()
+        if order == COL_ORDERS[1]:
+            collections = sorted(collections, key=lambda c: (len(c["items"]), c["title"].casefold()))
+        elif order == COL_ORDERS[2]:
+            collections = sorted(collections, key=lambda c: (-len(c["items"]), c["title"].casefold()))
+        elif order == COL_ORDERS[3]:
+            collections = sorted(collections, key=lambda c: c["title"].casefold())
         for col in collections:
             items = col["items"]
             if query and query not in col["title"].casefold() and not any(query in w["title"].casefold() for w in items):

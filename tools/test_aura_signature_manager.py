@@ -112,6 +112,21 @@ class GalleryWindowTest(unittest.TestCase):
             app.stats_canvas.winfo_toplevel().destroy()
             app.gallery = SimpleNamespace(collections=lambda: collections)
 
+            # Orden por cantidad y copiar el pedido para Codex.
+            app.col_order.set(manager.COL_ORDERS[1])
+            app._render_collections()
+            self.assertEqual(["mar", "bosque"], list(app.cols.get_children())[1:])
+            app.col_order.set(manager.COL_ORDERS[2])
+            app._render_collections()
+            self.assertEqual(["bosque", "mar"], list(app.cols.get_children())[1:])
+            app.cols.selection_set("bosque")
+            root.update()
+            app.copy_for_codex()
+            self.assertIn("Amplía la colección: Bosque", root.clipboard_get())
+            app.copy_for_codex(name_only=True)
+            self.assertEqual("Bosque", root.clipboard_get())
+            app.col_order.set(manager.COL_ORDERS[0])
+
             app.search.set("zorro")
             self.assertEqual(["zorro"], list(app.cards))
             self.assertEqual([], futures)
