@@ -260,12 +260,17 @@ class SignatureViewModel(app: Application) : AndroidViewModel(app) {
                 _error.value = "No se pudo leer «${w.title}»."
                 return@launch
             }
-            WallpaperApplier.applyStatic(ctx, bmp, target)
+            val result = WallpaperApplier.applyStatic(ctx, bmp, target)
+            if (result == WallpaperApplier.Result.NEEDS_SYSTEM_SETTER) ctx.startActivity(WallpaperApplier.systemSetterIntent(ctx, bmp))
             bmp.recycle()
-            _note.value = when (target) {
-                WallpaperApplier.Target.HOME -> "Listo: «${w.title}» es tu fondo de inicio."
-                WallpaperApplier.Target.LOCK -> "Listo: «${w.title}» es tu fondo de bloqueo."
-                WallpaperApplier.Target.BOTH -> "Listo: «${w.title}» es tu fondo de inicio y de bloqueo."
+            _note.value = when (result) {
+                WallpaperApplier.Result.NEEDS_SYSTEM_SETTER -> "Elegí «Fondo de pantalla» y después «Pantalla de bloqueo»."
+                WallpaperApplier.Result.HOME_ALSO_CHANGED -> "Tu teléfono la puso también en Inicio (no deja elegir solo el bloqueo desde otra app)."
+                WallpaperApplier.Result.APPLIED -> when (target) {
+                    WallpaperApplier.Target.HOME -> "Listo: «${w.title}» es tu fondo de inicio."
+                    WallpaperApplier.Target.LOCK -> "Listo: «${w.title}» es tu fondo de bloqueo."
+                    WallpaperApplier.Target.BOTH -> "Listo: «${w.title}» es tu fondo de inicio y de bloqueo."
+                }
             }
         } catch (e: Exception) {
             _error.value = "No se pudo poner el fondo: ${e.message ?: "error desconocido"}"

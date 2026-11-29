@@ -988,8 +988,15 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     // ---------------------------------------------------------------- exportar / aplicar
 
     fun applyStatic(target: WallpaperApplier.Target) = withExport("Aplicando fondo…") { bmp ->
-        WallpaperApplier.applyStatic(getApplication(), bmp, target)
-        _message.value = "Fondo aplicado. La hora queda fija en la imagen; para la hora en tiempo real usá el fondo animado."
+        val ctx = getApplication<android.app.Application>()
+        _message.value = when (WallpaperApplier.applyStatic(ctx, bmp, target)) {
+            WallpaperApplier.Result.APPLIED -> "Fondo aplicado. La hora queda fija en la imagen; para la hora en tiempo real usá el fondo animado."
+            WallpaperApplier.Result.NEEDS_SYSTEM_SETTER -> {
+                ctx.startActivity(WallpaperApplier.systemSetterIntent(ctx, bmp))
+                "Elegí «Fondo de pantalla» y después «Pantalla de bloqueo»."
+            }
+            WallpaperApplier.Result.HOME_ALSO_CHANGED -> "Tu teléfono la puso también en Inicio. Para elegir solo el bloqueo usá «Galería › Usar como fondo»."
+        }
     }
 
     fun saveToGallery() = withExport("Exportando…") { bmp ->
