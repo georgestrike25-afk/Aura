@@ -180,7 +180,6 @@ class ProjectRepository(context: Context) {
         }
     }
 
-    @Synchronized
     // ---------------------------------------------------------------- compartir (.aura)
 
     /** Archivo .aura: un zip con el proyecto (diseño, encuadre, retoques), la foto y la máscara. */
@@ -241,6 +240,7 @@ class ProjectRepository(context: Context) {
         }
     }
 
+    @Synchronized
     private fun writeProject(folder: File, project: StudioProject) {
         val file = AtomicFile(File(folder, PROJECT))
         val output = file.startWrite()
