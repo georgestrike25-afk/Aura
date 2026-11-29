@@ -1459,6 +1459,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-abanico-de-la-brasa-ex-b9886e0350a5",
+          "title": "El abanico de la brasa extinta",
+          "image": "photos/f3c1c2eff5c11fdb24955b71.webp",
+          "thumb": "photos/f3c1c2eff5c11fdb24955b71-thumb.webp",
+          "dhash": "ffffff7fe4e838f2cebaa8c6b29fbba794ae9a89cfbaa5b8a593ad9a89a18f7f7665585b4c42564a415b50486d6259554a434a433f59504b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-farol-del-umbral-helad-9c6bb08e4bc4",
+          "title": "El farol del umbral helado",
+          "image": "photos/55fd9c1be011a0f6be12788b.webp",
+          "thumb": "photos/55fd9c1be011a0f6be12788b-thumb.webp",
+          "dhash": "ffff7f5f1f0f4f1f485e69364b562b3e4921333c485c6644565f32444d22343d3b4e574f5c613f4c512537404859615760644753582b3f49",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-fuego-minimo-del-salar-9f48ffc6408b",
+          "title": "El fuego mínimo del salar",
+          "image": "photos/44227a9c54b7f826b8c793d2.webp",
+          "thumb": "photos/44227a9c54b7f826b8c793d2-thumb.webp",
+          "dhash": "030100000024031b987f9aa187a0a78ca4a98ba2a5859bb08d9fbc93a3c596a38e6f849d7788b1818bbd88906a5264765b6c7b5d6d7e5e6d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-llama-bajo-la-campana-022f2d02f129",
+          "title": "La llama bajo la campana",
+          "image": "photos/23ed1d92bb5c7aefcbb5248f.webp",
+          "thumb": "photos/23ed1d92bb5c7aefcbb5248f-thumb.webp",
+          "dhash": "030421192d2ac8c0555a425c614763684c6a6d4f535a415f64486664477b76554e53395454396251316c5f402f321f2c2b1a3e311b51462e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
