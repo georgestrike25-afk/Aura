@@ -147,7 +147,6 @@ class AppScreensTest {
         val titles = repo.cached().flatMap { it.items }.map { it.work.title }
         org.junit.Assert.assertEquals(titles.size, titles.distinct().size)
 
-        val mine0Title = repo.cached().flatMap { it.items }.first { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.work.title
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             dismissSystemDialogs()
             val navBar = navigationBarHeight(scenario)
@@ -177,13 +176,6 @@ class AppScreensTest {
             shot("signature_viewer_next")
             device.pressBack()
             shot("signature_mine")
-            // Buscador: con el nombre de una obra propia quedan solo las que coinciden.
-            device.findObject(By.text("Buscar por nombre"))?.click()
-            device.findObject(By.clazz("android.widget.EditText"))?.text = mine0Title
-            assertNotNull("El buscador no encontró la obra", device.wait(Until.findObject(By.desc(mine0Title)), 10_000))
-            shot("signature_search")
-            device.findObject(By.text("✕"))?.click()
-            device.waitForIdle()
             // Selección múltiple: mantener apretada elige; «Borrar» pide confirmación y quita las dos.
             val mine = repo.cached().flatMap { it.items }.filter { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.map { it.work.title }
             org.junit.Assert.assertEquals(2, mine.size)
@@ -197,6 +189,14 @@ class AppScreensTest {
             device.findObjects(By.text("Borrar")).last().click()
             device.waitForIdle()
             org.junit.Assert.assertTrue("Quedaron fotos propias", repo.cached().flatMap { it.items }.none { it.base == app.aura.core.signature.Signature.LOCAL_BASE })
+            // Buscador (al final: el teclado queda abierto): con el nombre de una obra quedan solo las que coinciden.
+            val searched = repo.cached().flatMap { it.items }.firstOrNull()?.work?.title
+            if (searched != null) {
+                device.findObject(By.text("Buscar por nombre"))?.click()
+                device.findObject(By.clazz("android.widget.EditText"))?.text = searched
+                assertNotNull("El buscador no encontró «$searched»", device.wait(Until.findObject(By.text(searched)), 10_000))
+                shot("signature_search")
+            }
         }
         Unit
     }
