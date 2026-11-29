@@ -463,6 +463,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
+        },
+        {
+          "id": "el-alamo-del-deshielo-ac09f6065caa",
+          "title": "El álamo del deshielo",
+          "image": "photos/e4e7465f9b1a36c43486f220.webp",
+          "thumb": "photos/e4e7465f9b1a36c43486f220-thumb.webp",
+          "dhash": "110330b1301491987379737a817881887e848b8280877e7d816e898d78959c9073716178725e817b6587836f55472a62502f615133675536",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-cumbre-de-las-primeras-3ca1108f7560",
+          "title": "La cumbre de las primeras nieves",
+          "image": "photos/4f8add06845119e7179a2d8f.webp",
+          "thumb": "photos/4f8add06845119e7179a2d8f-thumb.webp",
+          "dhash": "092713f8dd076927686c9b696d9c686d9c666b9ac5b3b9b7a9b5a59db3b2a4b39c909b988f9e918ba0928a9b6a687c747185807b8c6c6a7d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-ladera-de-los-pastos-r-321b65175eb3",
+          "title": "La ladera de los pastos rojos",
+          "image": "photos/992a855dd839e576d15d3b9e.webp",
+          "thumb": "photos/992a855dd839e576d15d3b9e-thumb.webp",
+          "dhash": "03000d171ff9ef936a7d8d7385947e8f9b85929c788b9a8293a17f8e9975797c6d7d8a697078534d4d4737313f3836392f2a342a2331241d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "las-islas-del-amanecer-b307cbebaecb",
+          "title": "Las islas del amanecer",
+          "image": "photos/37d8f1f19dedf09b1231a8ea.webp",
+          "thumb": "photos/37d8f1f19dedf09b1231a8ea-thumb.webp",
+          "dhash": "1303077b0f23334fbcc4e3bdc7e5bcc7e6b9c5e5ded3e6ded4e7dcd4e8d8d1e6babcd4c4c1d4c6c2d6b9bdd693a2bf8e9db9909ebb8c9fbf",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
