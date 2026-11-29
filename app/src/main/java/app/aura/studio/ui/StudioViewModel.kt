@@ -167,15 +167,31 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val signatureRepo by lazy { SignatureRepository(getApplication()) }
 
     /** Código para compartir el diseño abierto (solo si salió de una obra de Signature). */
-    fun shareCode(): Pair<SharedDesign, String>? {
-        val p = current ?: return null
+    fun shareCode(project: StudioProject? = current): Pair<SharedDesign, String>? {
+        val p = project?.let(::withSource) ?: return null
         val shared = DesignShare.of(p) ?: return null
         return shared to DesignShare.encode(shared)
     }
 
+    /**
+     * Los diseños hechos desde Signature antes de que se guardara la obra de origen no la tienen: se busca la obra
+     * publicada con el mismo título (es el nombre que recibe el diseño al crearlo) y se guarda.
+     */
+    private fun withSource(p: StudioProject): StudioProject {
+        if (p.source != null) return p
+        val match = runCatching { signatureRepo.cached() }.getOrDefault(emptyList())
+            .flatMap { it.items }
+            .firstOrNull { it.base != app.aura.core.signature.Signature.LOCAL_BASE && it.work.title.equals(p.name.removeSuffix(" (copia)").trim(), ignoreCase = true) }
+            ?: return p
+        val w = match.work
+        val updated = p.copy(source = SignatureSource(match.base, w.id, w.title, w.image, w.thumb, w.mask))
+        viewModelScope.launch { repo.save(updated) }
+        return updated
+    }
+
     /** Arma el archivo .aura del diseño abierto y devuelve su Uri para compartirlo. */
-    fun exportShareFile(onReady: (Uri) -> Unit) {
-        val p = current ?: return
+    fun exportShareFile(project: StudioProject? = current, onReady: (Uri) -> Unit) {
+        val p = project ?: return
         viewModelScope.launch {
             _busy.value = "Preparando el archivo…"
             try {
@@ -247,6 +263,15 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun dismissReceived() { _received.value = null }
 
+    /** Si hay un diseño copiado (el mensaje de WhatsApp) que todavía no se ofreció, lo muestra solo. */
+    fun checkClipboard(text: String?) {
+        val code = text?.let { Regex("""AURA1:[A-Za-z0-9_-]+""").find(it)?.value } ?: return
+        val prefs = getApplication<android.app.Application>().getSharedPreferences("studio_share", android.content.Context.MODE_PRIVATE)
+        if (prefs.getString("last_clip", null) == code.takeLast(40)) return
+        prefs.edit().putString("last_clip", code.takeLast(40)).apply()
+        receive(Incoming.Code(code))
+    }
+
     /** Aviso corto en pantalla. */
     fun notify(text: String) { _message.value = text }
 
@@ -309,7 +334,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             _busy.value = "Abriendo…"
             val project = try {
-                val loaded = repo.load(id) ?: error("Diseño no disponible")
+                val loaded = withSource(repo.load(id) ?: error("Diseño no disponible"))
                 val ph = repo.photo(id) ?: error("Foto no disponible")
                 renderLock.withLock {
                     releaseBitmaps()

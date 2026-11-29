@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.aura.R
 import app.aura.core.studio.DesignShare
 import app.aura.core.studio.SharedDesign
@@ -93,9 +94,9 @@ private fun ShareOption(icon: Int, title: String, detail: String, enabled: Boole
 
 /** Hoja «Compartir diseño»: código QR (obras de Signature) o archivo .aura (cualquier foto). */
 @Composable
-internal fun ShareDesignDialog(vm: StudioViewModel, onDismiss: () -> Unit) {
+internal fun ShareDesignDialog(vm: StudioViewModel, project: app.aura.core.studio.StudioProject? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val code = remember { vm.shareCode() }
+    val code = remember { if (project != null) vm.shareCode(project) else vm.shareCode() }
     var showQr by remember { mutableStateOf(false) }
     if (showQr && code != null) {
         QrCodeDialog(code.first, code.second, onDismiss)
@@ -115,7 +116,7 @@ internal fun ShareDesignDialog(vm: StudioViewModel, onDismiss: () -> Unit) {
                     enabled = code != null,
                 ) { showQr = true }
                 ShareOption(R.drawable.ic_ui_file, "Archivo .aura", "Diseño + foto + recorte. Sirve también con tus fotos. Por WhatsApp, Drive…") {
-                    vm.exportShareFile { uri ->
+                    vm.exportShareFile(project ?: vm.current) { uri ->
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "application/octet-stream"
                             putExtra(Intent.EXTRA_STREAM, uri)
@@ -134,7 +135,8 @@ internal fun ShareDesignDialog(vm: StudioViewModel, onDismiss: () -> Unit) {
 @Composable
 private fun QrCodeDialog(shared: SharedDesign, code: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val qr = remember(code) { qrBitmap(code, 720).asImageBitmap() }
+    // El QR lleva un enlace aura://: la cámara del teléfono ofrece abrirlo directo en Aura.
+    val qr = remember(code) { qrBitmap("aura://diseno/" + code, 720).asImageBitmap() }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().padding(20.dp)) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -144,7 +146,7 @@ private fun QrCodeDialog(shared: SharedDesign, code: String, onDismiss: () -> Un
                 Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Color.White).padding(10.dp)) {
                     Image(qr, contentDescription = "Código QR del diseño", modifier = Modifier.size(240.dp))
                 }
-                Text("Escaneá con Aura › Studio › Recibir diseño", style = MaterialTheme.typography.bodySmall,
+                Text("Escaneá con la cámara del otro teléfono o con Aura › Studio › Recibir diseño", style = MaterialTheme.typography.bodySmall,
                     color = Aura.tokens.mutedText, modifier = Modifier.padding(top = 8.dp, bottom = 14.dp))
                 Button(
                     onClick = {
@@ -235,5 +237,22 @@ internal fun ShareInboxEffect(vm: StudioViewModel) {
     val incoming by app.aura.studio.share.ShareInbox.incoming.collectAsStateWithLifecycle()
     LaunchedEffect(incoming) {
         incoming?.let { vm.receive(it); app.aura.studio.share.ShareInbox.consume() }
+    }
+}
+
+/** Al abrir Studio: si copiaste un mensaje con un diseño de Aura, aparece «Diseño recibido» sin buscar nada. */
+@Composable
+internal fun ClipboardShareEffect(vm: StudioViewModel) {
+    val context = LocalContext.current
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            kotlinx.coroutines.delay(400) // con la ventana enfocada (Android solo deja leer el portapapeles así)
+            val text = runCatching {
+                context.getSystemService(ClipboardManager::class.java).primaryClip
+                    ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+            }.getOrNull()
+            vm.checkClipboard(text)
+        }
     }
 }

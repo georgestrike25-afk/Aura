@@ -83,6 +83,7 @@ fun StudioHomeScreen(viewModel: StudioViewModel, onOpen: (String) -> Unit, onAut
         if (uri != null) viewModel.createFromPhoto(uri, onAutoDesign)
     }
     val ratio = viewModel.screen.width / viewModel.screen.height.toFloat()
+    ClipboardShareEffect(viewModel)
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -147,6 +148,8 @@ private fun ProjectTile(p: StudioProject, active: Boolean, ratio: Float, viewMod
         }
     }
     var menu by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf(false) }
+    if (sharing) ShareDesignDialog(viewModel, p) { sharing = false }
     val shape = RoundedCornerShape(20.dp)
     Box(
         Modifier
@@ -158,6 +161,15 @@ private fun ProjectTile(p: StudioProject, active: Boolean, ratio: Float, viewMod
             .clickable(onClick = onOpen),
     ) {
         thumb?.let { Image(it, contentDescription = p.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        // Compartir a la vista en cada diseño (antes solo estaba dentro del editor).
+        Surface(
+            color = Color(0x88000000), shape = androidx.compose.foundation.shape.CircleShape,
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(36.dp).clickable { sharing = true },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_ui_share), contentDescription = "Compartir «${p.name}»", tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
         if (p.shared) {
             Surface(color = Color(0x99000000), shape = RoundedCornerShape(10.dp), modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
                 Text("Compartido", color = Aura.tokens.accent, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
@@ -181,6 +193,7 @@ private fun ProjectTile(p: StudioProject, active: Boolean, ratio: Float, viewMod
                 Text("⋮", color = Color.White, modifier = Modifier.clickable { menu = true }.padding(horizontal = 8.dp))
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Abrir") }, onClick = { menu = false; onOpen() })
+                    DropdownMenuItem(text = { Text("Compartir") }, onClick = { menu = false; sharing = true })
                     DropdownMenuItem(text = { Text("Duplicar") }, onClick = { menu = false; viewModel.duplicate(p.id) })
                     DropdownMenuItem(text = { Text("Usar en el fondo animado") }, onClick = { menu = false; viewModel.setActive(p.id) })
                     DropdownMenuItem(text = { Text("Eliminar") }, onClick = { menu = false; viewModel.delete(p.id) })

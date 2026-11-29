@@ -675,6 +675,12 @@ private fun ColumnScope.DepthPanel(vm: StudioViewModel, p: StudioProject, onEdit
 private fun ColumnScope.ExportPanel(vm: StudioViewModel, onLive: (android.content.Intent) -> Unit) {
     val context = LocalContext.current
     val liveActive = remember { WallpaperApplier.isLiveWallpaperActive(context) }
+    var sharing by remember { mutableStateOf(false) }
+    if (sharing) ShareDesignDialog(vm) { sharing = false }
+    OutlinedButton(onClick = { sharing = true }, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Icon(painterResource(R.drawable.ic_ui_share), null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+        Text("Compartir este diseño")
+    }
     Text(
         if (liveActive) "✓ El fondo animado de Aura está activo: la hora avanza sola." else "Ahora no está activo el fondo animado de Aura.",
         style = MaterialTheme.typography.bodySmall,
