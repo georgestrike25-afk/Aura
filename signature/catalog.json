@@ -2521,6 +2521,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-caminante-de-los-lique-a3deaf6572f7",
+          "title": "El caminante de los líquenes",
+          "image": "photos/596298b21d45d4aebbaeb227.webp",
+          "thumb": "photos/596298b21d45d4aebbaeb227-thumb.webp",
+          "dhash": "07076173336303084c6b8155748b5c7d955a7a9249687e3751605774856a8ba33d5a682a434f3b56644c6b7e1c2d2f1d2e30263b422e444e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-huesped-de-las-setas-d-5d00db40dff7",
+          "title": "El huésped de las setas diminutas",
+          "image": "photos/9e706fe45940efedf9034cf2.webp",
+          "thumb": "photos/9e706fe45940efedf9034cf2-thumb.webp",
+          "dhash": "000a11ddf9331709c8add4c9acd5c8acd5c8acd4ccb0d5c9acd4c7aad2c5a9d1b597b0a987a4a284a29d829f6a526070555f7559616a515a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-mascara-de-la-resina-v-36cb2706cbe0",
+          "title": "La máscara de la resina viva",
+          "image": "photos/1d3faa58e768090a85590cbf.webp",
+          "thumb": "photos/1d3faa58e768090a85590cbf-thumb.webp",
+          "dhash": "9f5d17f8f8f0c565e4d0bbe2cfbcdfcdbadcc8b5e0c8afcbb096c4ab93cbb6a1b392718d653f8360409b8168a18263997c5f9a7f64977f65",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-polilla-de-las-raices-2469252496c6",
+          "title": "La polilla de las raíces",
+          "image": "photos/40ea2b70435c4eed88a2896f.webp",
+          "thumb": "photos/40ea2b70435c4eed88a2896f-thumb.webp",
+          "dhash": "67777f2f2e2e2f1d8c957a858e737d846a69694f868e7382856a7c7054634d34747257816e4e7f583651361e4c4d37534d3449371d342915",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
