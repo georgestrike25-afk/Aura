@@ -33,6 +33,7 @@ import app.aura.core.studio.Harmony
 import app.aura.core.studio.ImageTraits
 import app.aura.core.studio.DigitSlot
 import app.aura.core.studio.MagneticGuides
+import app.aura.core.style.Alignment as TextAlignment
 import app.aura.core.studio.History
 import app.aura.core.studio.MaskRegion
 import app.aura.core.studio.MaskStroke
@@ -438,7 +439,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val others = infoBounds().filterKeys { it != field }.values
         val (w, h) = previewSize
         // Solo el texto centrado se pega al centro (en los alineados a un lado, x es su borde).
-        val centered = style.alignment == app.aura.core.style.Alignment.CENTER
+        val centered = style.alignment == TextAlignment.CENTER
         val (sx, gx) = if (centered) MagneticGuides.snap(raw.first * w, listOf(w / 2f), w * 0.02f) else raw.first * w to null
         val (sy, gy) = MagneticGuides.snap(raw.second * h, others.map { it.bottom - it.height() * 0.2f }, h * 0.008f)
         _guides.value = listOfNotNull(gx?.let { true to it }, gy?.let { false to it })
