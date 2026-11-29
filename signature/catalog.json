@@ -2878,15 +2878,6 @@
       "title": "Retratos surrealistas",
       "items": [
         {
-          "id": "la-voz-de-arcilla-1fe6ab59b3ea",
-          "title": "La voz de arcilla",
-          "image": "photos/c94fe57d5e66111fea10df32.webp",
-          "thumb": "photos/c94fe57d5e66111fea10df32-thumb.webp",
-          "dhash": "0f110c4c07030b00240d012a10022c11032a1104220d023c1b094d26102d13052b11034f22096a3213401c0a200c022f12033514052c1105",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "estatua-y-edificios-2-b2a0a98f9fb3",
           "title": "El busto de oro",
           "image": "photos/1f1a561b3a61c80d873ed2ad.webp",
@@ -2901,15 +2892,6 @@
           "image": "photos/5806fa08fbd176de377cf97e.webp",
           "thumb": "photos/5806fa08fbd176de377cf97e-thumb.webp",
           "dhash": "85073b6965cda124213934294540364f46324a41685338624d346c53376e5e4162381d4e2e1a774927885229191c17191e1a322519492c19",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "retrato-6-22c536bd6aeb",
-          "title": "El poeta de las grullas",
-          "image": "photos/22f3bc7d1a13fdae038cbae8.webp",
-          "thumb": "photos/22f3bc7d1a13fdae038cbae8-thumb.webp",
-          "dhash": "0e0ca0315cdcf0c21b444938504a41575031555651635a6658416c5f497e6f54856d4d7756376540287a5c427e5535613c2364472e806446",
           "width": 1440,
           "height": 3120
         },
