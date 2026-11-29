@@ -1012,6 +1012,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-jornalero-de-la-manana-c49c12c54978",
+          "title": "El jornalero de la mañana",
+          "image": "photos/f61d02decc689d781e4149cc.webp",
+          "thumb": "photos/f61d02decc689d781e4149cc-thumb.webp",
+          "dhash": "fffff7f3f0cc6df5d4c6b7ccc0b4c5bab0bcb2aad7c6b1aa9989a89c92b2a9a096836d6b584663574c776e654a3d3042372c3a32293b3228",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-perro-de-la-via-muerta-0078a0865283",
+          "title": "El perro de la vía muerta",
+          "image": "photos/beb63e2ac37e538d2302bf95.webp",
+          "thumb": "photos/beb63e2ac37e538d2302bf95-thumb.webp",
+          "dhash": "3f5f3333333363ce9ba4af99a2ae949eab8d98a5979fa98b929b858e988d98a57d7b7b5e5c5c585a5d6b707453463b463d37463d37443e39",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-garza-del-estero-quiet-59dec3fc6988",
+          "title": "La garza del estero quieto",
+          "image": "photos/a6dc5dc84f6c031c7fa2c094.webp",
+          "thumb": "photos/a6dc5dc84f6c031c7fa2c094-thumb.webp",
+          "dhash": "0b0f0f070f332126c0c1c4c5c5c8c5c5c8c2c2c5b8b8bbbebdc0bfbec0bab9bb9c9c9d9f9e9fa4a2a2a1a0a16b66636e6a66746f6b756f6b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-recolectora-de-juncos-62069914b24a",
+          "title": "La recolectora de juncos",
+          "image": "photos/eb3e0ed91e94f43bd19748a3.webp",
+          "thumb": "photos/eb3e0ed91e94f43bd19748a3-thumb.webp",
+          "dhash": "0040800080c00020645f507571638f948999a09647392a6f66558b8f83969c924a31215c53417c80728b91865443325d503d6a6b5b7b7f73",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
