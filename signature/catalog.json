@@ -798,6 +798,46 @@
           "dhash": "03118f8e327c899b2a28183432203b3a28353423312c1a3c3929423d2d2e2f1d3c321b372e1d362c1d3a321c412c1749341d48321c46301b",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-erizo-de-la-bruma-viol-b0be04b37ad0",
+          "title": "El erizo de la bruma violeta",
+          "image": "photos/79ef28d6b4c62b31d398ae96.webp",
+          "thumb": "photos/79ef28d6b4c62b31d398ae96-thumb.webp",
+          "dhash": "0706000002161346b3a4ccb5a5cbb6a5cab5a3c9c2afd2c7b1d1ceb2cfd1b4cf90848f95879197889097878e60594b615a4d625c4f5e594a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-oso-del-primer-deshiel-8ebfe1e35ebf",
+          "title": "El oso del primer deshielo",
+          "image": "photos/f07e5d9b3bfed9c7665be3e4.webp",
+          "thumb": "photos/f07e5d9b3bfed9c7665be3e4-thumb.webp",
+          "dhash": "553b1d6cecc4dac8ede2d6ede3d8ece1d7ebe1d6dac8b8c3b0a0c7b2a2d6c7b9a28872624c3b6a523f97806d725a454f40324c3c2f5f4d3d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-zorro-del-musgo-humedo-ad8acee2624b",
+          "title": "El zorro del musgo húmedo",
+          "image": "photos/8a1c2ab51fd25475522cc86f.webp",
+          "thumb": "photos/8a1c2ab51fd25475522cc86f-thumb.webp",
+          "dhash": "1f1f16172e6ef7c97680697b836d6d715b535541747e66767e66796d535e513b6f765e716d5365523b4a3d29605d44544c334c4731443f28",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-marta-del-tronco-caido-871ba9057bbd",
+          "title": "La marta del tronco caído",
+          "image": "photos/87c52ebd0048952729693651.webp",
+          "thumb": "photos/87c52ebd0048952729693651-thumb.webp",
+          "dhash": "1114010935e5cd2196a4ba97a5bb97a4bb97a4ba97a4ba98a5bb98a5bb98a5bb8c96a68186918d95a4919aab8a94a58790a18c96a78d96a8",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
