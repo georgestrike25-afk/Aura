@@ -167,6 +167,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
+        },
+        {
+          "id": "el-baobab-de-la-sed-567f94c3e7fa",
+          "title": "El baobab de la sed",
+          "image": "photos/589d745377baf45d3eb495e2.webp",
+          "thumb": "photos/589d745377baf45d3eb495e2-thumb.webp",
+          "dhash": "ff9f73f0f0f1586997aac193a8c08fa4be89a0bcafb7c19d9ea2979ca4a2afbfc6b09fa0826a887569aca5a28d6c5382634b7d5f4a8c6c54",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
