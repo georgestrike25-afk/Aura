@@ -475,6 +475,28 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
         Text("Tocá un dato en la vista previa y arrastralo adonde quieras.", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
     }
     val fields = mode.fields().filter { mode != ClockInformationMode.ORIGINAL || arrangement != null }
+    // Colores de la foto (Aura Fusion): al dato elegido en la vista previa o, si no hay ninguno, a todos.
+    val harmony by vm.harmony.collectAsStateWithLifecycle()
+    val chosenInfo by vm.infoSelection.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { if (harmony == null) vm.analyzePhoto() }
+    val photoPalette = harmony?.first?.palette.orEmpty().map { Color(it) }
+    if (fields.isNotEmpty()) {
+        val target = chosenInfo?.takeIf { it in fields }
+        Text(
+            if (target != null) "Colores de la foto para «${target.label}»" else "Colores de la foto (para todos los datos; tocá uno en la vista previa para cambiar solo ese)",
+            style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(top = 6.dp),
+        )
+        if (photoPalette.isEmpty()) {
+            Text("Analizando la foto…", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
+        } else {
+            val current = Color((target ?: fields.first()).let { d.informationStyle(it).color } ?: d.color)
+            ColorSwatches(photoPalette, current, { color ->
+                vm.design { design ->
+                    (target?.let(::listOf) ?: fields).fold(design) { acc, f -> acc.editInformation(f, acc.informationStyle(f).copy(color = color.toArgb())) }
+                }
+            }, Modifier.padding(vertical = 6.dp))
+        }
+    }
     fields.forEach { field ->
         val style = d.informationStyle(field)
         var expanded by rememberSaveable(field) { mutableStateOf(false) }
@@ -488,6 +510,11 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
         if (expanded) {
             LabeledRow("Visible") { Switch(style.visible, { value -> change { it.copy(visible = value) } }) }
             FontPicker(selected = style.fontId, onPick = { font -> change { it.copy(fontId = font) } })
+            if (photoPalette.isNotEmpty()) {
+                Text("De la foto", style = MaterialTheme.typography.labelMedium, color = Aura.tokens.mutedText)
+                ColorSwatches(photoPalette, Color(style.color ?: d.color), { color -> change { it.copy(color = color.toArgb()) } }, Modifier.padding(vertical = 4.dp))
+                Text("Tintas", style = MaterialTheme.typography.labelMedium, color = Aura.tokens.mutedText)
+            }
             ColorSwatches(INKS.map { Color(it) }, Color(style.color ?: d.color),
                 { color -> change { it.copy(color = color.toArgb()) } }, Modifier.padding(vertical = 8.dp))
             StudioSlider("Horizontal", style.x, 0f..1f, "${(style.x * 100).roundToInt()} %", { v -> change(true) { it.copy(x = v) } }, vm::commit)
