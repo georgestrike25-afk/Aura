@@ -1304,6 +1304,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "la-media-luna-del-arrecif-d667d1093463",
+          "title": "La media luna del arrecife",
+          "image": "photos/f6e0bcf0fcca422421eb9423.webp",
+          "thumb": "photos/f6e0bcf0fcca422421eb9423-thumb.webp",
+          "dhash": "010b1533336333171e3f561f40571f40581f40573252682e4b6032506537566d385162273945364754435a6b222c33242f352b3a432d3d49",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-nieve-de-la-luna-cobri-647f2621da8e",
+          "title": "La nieve de la luna cobriza",
+          "image": "photos/acc3836484752619ad89c093.webp",
+          "thumb": "photos/acc3836484752619ad89c093-thumb.webp",
+          "dhash": "0101110d0d07070b222641232742232843232843292d482c2f4a2e304a2c2e49403f5850485a5b4d5c5346593c3e5645445b4a465b434158",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-polilla-del-claro-luna-826b29ca03e2",
+          "title": "La polilla del claro lunar",
+          "image": "photos/1ea5b8b72c7ca484954510ce.webp",
+          "thumb": "photos/1ea5b8b72c7ca484954510ce-thumb.webp",
+          "dhash": "0309170b2f0b1301203943213a45213a45203a4428444f2c48512e4a532b47522b4448395252445c5b3b5358202f212939292d3d32293b3a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-ventana-de-la-tierra-l-25771ae05871",
+          "title": "La ventana de la Tierra lejana",
+          "image": "photos/37d99478ae7efb4e8ac25704.webp",
+          "thumb": "photos/37d99478ae7efb4e8ac25704-thumb.webp",
+          "dhash": "01204c16d080078e1c1a201d1b211e1c221f1c232f2b3337323a3b353d3430385e555e655a636f636b7568705d545e72656f7a6c766a5e69",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
