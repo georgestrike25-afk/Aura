@@ -371,15 +371,6 @@
       "title": "Retratos de animales",
       "items": [
         {
-          "id": "playa-y-atardecer-b99e6392fa5b",
-          "title": "El ciervo del espejo rosado",
-          "image": "photos/78e817ed6761cc40a3368172.webp",
-          "thumb": "photos/78e817ed6761cc40a3368172-thumb.webp",
-          "dhash": "82c40e2713173e1f8462708666729c74809f7582b07474bd8076ca8e7ac7877b8057559a675b9364536f4c47794f537f565761474932292d",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "el-elefante-despues-de-la-87395d72c1ed",
           "title": "El elefante después de la lluvia",
           "image": "photos/148e727fc00155bb8226e2ca.webp",
@@ -398,16 +389,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
-        },
-        {
-          "id": "el-lince-de-los-abedules-d15b8b67fbea",
-          "title": "El lince de los abedules",
-          "image": "photos/f3fdc42bb6f2f1059d8f15a8.webp",
-          "thumb": "photos/f3fdc42bb6f2f1059d8f15a8-thumb.webp",
-          "dhash": "1f0f0fb327e7c60e8795a78b9bae8998ac7e8a9c8795a78793a28a95a38190a0797f88736e6c878686767f896163656b6a67707171626264",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         },
         {
           "id": "el-martin-pescador-del-re-a30d82f576ed",
