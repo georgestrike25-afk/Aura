@@ -68,7 +68,8 @@ class AppScreensTest {
     /** Baja por la pantalla hasta ver la obra (la fila «Nuevas» de arriba puede empujarla hacia abajo). */
     private fun findDesc(desc: String): androidx.test.uiautomator.UiObject2? {
         repeat(40) {
-            device.findObject(By.desc(desc))?.let { return it }
+            // Por la imagen o por el título de abajo (la imagen puede no haber cargado todavía).
+            (device.findObject(By.desc(desc)) ?: device.findObject(By.text(desc)))?.let { return it }
             device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 3, 25)
             device.waitForIdle()
         }

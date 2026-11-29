@@ -1008,6 +1008,28 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun consumeMessage() { _message.value = null }
 
+    private val _fullPreview = MutableStateFlow<ImageBitmap?>(null)
+    /** Vista previa a pantalla completa (resolución real) mientras se edita; null = cerrada. */
+    val fullPreview: StateFlow<ImageBitmap?> = _fullPreview.asStateFlow()
+
+    fun openFullPreview() {
+        val p = current ?: return
+        viewModelScope.launch {
+            _busy.value = "Preparando la vista previa…"
+            try {
+                _fullPreview.value = renderAt(screen.width, screen.height, p, preview = false).asImageBitmap()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo mostrar la vista previa."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
+    fun closeFullPreview() { _fullPreview.value = null }
+
     private fun withExport(label: String, block: suspend (Bitmap) -> Unit) {
         val p = current ?: return
         viewModelScope.launch {

@@ -139,6 +139,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
         )
     }
     BackHandler(onBack = leave)
+    FullScreenPreview(viewModel)
 
     val project = history?.current
     if (!advanced) {
@@ -210,6 +211,9 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
                 Text(project?.name ?: "Editor", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
+                IconButton(onClick = viewModel::openFullPreview, enabled = busy == null) {
+                    Icon(painterResource(R.drawable.ic_ui_preview), contentDescription = "Vista previa en pantalla completa")
+                }
                 var sharing by remember { mutableStateOf(false) }
                 if (sharing) ShareDesignDialog(viewModel) { sharing = false }
                 IconButton(onClick = { sharing = true }) { Icon(painterResource(R.drawable.ic_ui_share), contentDescription = "Compartir diseño", tint = Aura.tokens.accent) }
@@ -748,5 +752,29 @@ private fun Modifier.cornerDrag(vm: StudioViewModel, area: IntSize): Modifier = 
             }
         } while (event.changes.any { it.pressed })
         vm.commit()
+    }
+}
+
+/** Vista previa a pantalla completa, a la resolución real, tal como va a quedar el fondo. Se cierra tocándola. */
+@Composable
+private fun FullScreenPreview(vm: StudioViewModel) {
+    val image by vm.fullPreview.collectAsStateWithLifecycle()
+    val img = image ?: return
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = vm::closeFullPreview,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        app.aura.signature.FullScreenDialogWindowPublic()
+        Box(
+            Modifier.fillMaxSize().background(Color.Black).clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null, onClick = vm::closeFullPreview,
+            ),
+        ) {
+            Image(img, contentDescription = "Vista previa en pantalla completa", contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Surface(color = Color(0x88000000), shape = RoundedCornerShape(10.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp)) {
+                Text("Tocá para volver a editar", color = Color.White, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+            }
+        }
     }
 }

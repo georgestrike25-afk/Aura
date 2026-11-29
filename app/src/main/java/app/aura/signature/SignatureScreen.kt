@@ -636,3 +636,7 @@ private fun FullScreenDialogWindow() {
         }
     }
 }
+
+/** La misma ventana a pantalla completa, para otras vistas (la vista previa de Studio). */
+@Composable
+fun FullScreenDialogWindowPublic() = FullScreenDialogWindow()
