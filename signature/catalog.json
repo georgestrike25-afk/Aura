@@ -525,6 +525,36 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-jabali-del-sendero-5ed3f3950a74",
+          "title": "El jabalí del sendero",
+          "image": "photos/f285af968a6503aef5105d4d.webp",
+          "thumb": "photos/f285af968a6503aef5105d4d-thumb.webp",
+          "dhash": "01030f47e24b253c33301f3d3722453e24473f23423622533d2856442b433c234d3b1b52371c5a3a22533a20492f175033153e2b11352510",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pajaro-de-la-corteza-34c37b302387",
+          "title": "El pájaro de la corteza",
+          "image": "photos/9227951f8af435713ffbce3f.webp",
+          "thumb": "photos/9227951f8af435713ffbce3f-thumb.webp",
+          "dhash": "11089c4d2525224254592f585c33595d325c61365457305e5838635f365d60336252255e4d246856296a5a25584d18574817674a1c6c481c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-liebre-de-los-helechos-a3e15e7b5d4e",
+          "title": "La liebre de los helechos",
+          "image": "photos/714c6e66737a5f3cb3b11f41.webp",
+          "thumb": "photos/714c6e66737a5f3cb3b11f41-thumb.webp",
+          "dhash": "1f2f6c5464a71b1961604266644064623e5d5d3c615d3a6457376a5c3a615d396c5029694c2a7a5b3077572a6b481b704e206a4b20684b1e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
