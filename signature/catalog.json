@@ -2748,6 +2748,46 @@
           "dhash": "060e0b27376c191f745f42ad997eb9ab96988f79857962a99985a99a868579656d614879695273634d6559424135205d4c3a493b2c433827",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-fenix-de-la-ceniza-fri-cf974173bc54",
+          "title": "El fénix de la ceniza fría",
+          "image": "photos/5b33ffbe1e39b37a714155f3.webp",
+          "thumb": "photos/5b33ffbe1e39b37a714155f3-thumb.webp",
+          "dhash": "1913c83364e4c2789587a29788a49788a49587a29989a399849a9c85999988a16a4c5459393a6d44416e4c534d363f3d292f3e292d472f37",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-grifo-de-la-turbera-04221c84f0ec",
+          "title": "El grifo de la turbera",
+          "image": "photos/150f9103eab2f107cbe8674f.webp",
+          "thumb": "photos/150f9103eab2f107cbe8674f-thumb.webp",
+          "dhash": "3727dbf3f3e6f4f3949c8e949c8e90998c8d95898c92838285747e827280897c63634f534e3a504e3a55574444422b3937263b3b2b3c3c2d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-hipocampo-de-la-bajama-85bcd50601b9",
+          "title": "El hipocampo de la bajamar",
+          "image": "photos/8dedb61a23752ce397d58146.webp",
+          "thumb": "photos/8dedb61a23752ce397d58146-thumb.webp",
+          "dhash": "13162c1040c0c040a6bde3a8bee3a9bde1a7bbdfbcc6e5bfc8e6c1c9e7c5cbe6bcb0c5bdadbfccbacddac0d18e819196828da691a0be9dab",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-serpiente-de-jade-b14589b89346",
+          "title": "La serpiente de jade",
+          "image": "photos/e06ffb985fee75b438025462.webp",
+          "thumb": "photos/e06ffb985fee75b438025462-thumb.webp",
+          "dhash": "83cf071419130edb3c545f415a644c5e603c4a46435b654860674557543a4843445b64495f65485b5a3f4e4c3e535950656a4d5c5c394340",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
