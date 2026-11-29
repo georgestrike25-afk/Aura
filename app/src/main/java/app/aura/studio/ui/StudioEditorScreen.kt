@@ -277,7 +277,15 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                             busy?.let { Text(it, color = Color.White, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)) }
                         }
                     }
-                    Surface(color = Color(0x88000000), shape = RoundedCornerShape(8.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)) {
+                    // La ayuda de cada pestaña se ve una sola vez: se va sola a los 5 s o al tocarla y no vuelve.
+                    val hints = remember { context.getSharedPreferences("studio_hints", android.content.Context.MODE_PRIVATE) }
+                    var hintVisible by remember(tab) { mutableStateOf(!hints.getBoolean(tab.name, false)) }
+                    fun hideHint() { hintVisible = false; hints.edit().putBoolean(tab.name, true).apply() }
+                    LaunchedEffect(tab, hintVisible) { if (hintVisible) { kotlinx.coroutines.delay(5_000); hideHint() } }
+                    if (hintVisible) Surface(
+                        color = Color(0x88000000), shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp).clickable { hideHint() },
+                    ) {
                         Text(
                             when (tab) {
                                 EditorTab.FRAME -> "Arrastrá y pellizcá para encuadrar la foto"
