@@ -2818,6 +2818,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-pegaso-de-la-costa-gri-3a19955c56a7",
+          "title": "El pegaso de la costa gris",
+          "image": "photos/f83d251273f2b7398fee40f9.webp",
+          "thumb": "photos/f83d251273f2b7398fee40f9-thumb.webp",
+          "dhash": "13172712d0616350abb7d1aebad4aebad4acb8d3a5afc5a6afc6a8b2c8aab3caa0a2af908d939b9ba4ababb787848c7e787c8a878f908f99",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
