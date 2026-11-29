@@ -183,13 +183,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                             viewModel.chooseProposal(choice.proposal)
                             advanced = true
                             tab = EditorTab.EXPORT
-                            viewModel.prepareLive { intent ->
-                                try {
-                                    context.startActivity(intent)
-                                } catch (e: ActivityNotFoundException) {
-                                    viewModel.applyStatic(WallpaperApplier.Target.HOME)
-                                }
-                            }
+                            viewModel.prepareLive { intent -> openLivePicker(context, intent, viewModel) }
                         },
                     ) { Text("Aplicar") }
                     OutlinedButton(enabled = busy == null, onClick = {
@@ -345,13 +339,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                         EditorTab.EFFECTS -> EffectsPanel(viewModel, project)
                         EditorTab.ATMOSPHERE -> AtmospherePanel(viewModel, project)
                         EditorTab.DEPTH -> DepthPanel(viewModel, project, onEditMask)
-                        EditorTab.EXPORT -> ExportPanel(viewModel, onLive = { intent ->
-                            try {
-                                context.startActivity(intent)
-                            } catch (e: ActivityNotFoundException) {
-                                viewModel.applyStatic(WallpaperApplier.Target.HOME)
-                            }
-                        })
+                        EditorTab.EXPORT -> ExportPanel(viewModel, onLive = { intent -> openLivePicker(context, intent, viewModel) })
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -783,4 +771,21 @@ private fun FullScreenPreview(vm: StudioViewModel) {
             }
         }
     }
+}
+
+/**
+ * Abre el selector del fondo animado de Aura. Algunos teléfonos no tienen el selector directo: se prueba con la lista
+ * de fondos animados y después con los ajustes de fondo. Nunca se pone un fondo fijo en su lugar sin avisar
+ * (antes se ponía uno en Inicio y parecía que el fondo de bloqueo «se copiaba» a la pantalla de inicio).
+ */
+private fun openLivePicker(context: android.content.Context, intent: android.content.Intent, vm: StudioViewModel) {
+    val tries = listOf(
+        intent,
+        android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER),
+        android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER),
+    )
+    val opened = tries.any { i ->
+        try { context.startActivity(i); true } catch (e: ActivityNotFoundException) { false }
+    }
+    if (!opened) vm.notify("Tu teléfono no deja elegir fondos animados desde otra app: buscá «Aura» en Ajustes › Fondo de pantalla.")
 }
