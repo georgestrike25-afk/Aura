@@ -2814,6 +2814,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-banco-de-la-segunda-so-05d4e35fde07",
+          "title": "El banco de la segunda sombra",
+          "image": "photos/a11ebeb54b003ec5acb2b994.webp",
+          "thumb": "photos/a11ebeb54b003ec5acb2b994-thumb.webp",
+          "dhash": "114102f30c036b0bc19dbec19dbec19dbec19dbec39fc0c4a0c1c4a0c1c4a0c1987785a9899db698aeb294aa684943745351896463805c5b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-pozo-que-devuelve-estr-d70a646303bb",
+          "title": "El pozo que devuelve estrellas",
+          "image": "photos/58d9cbd98096dafeb3dbfe21.webp",
+          "thumb": "photos/58d9cbd98096dafeb3dbfe21-thumb.webp",
+          "dhash": "1c2d2c16666bdbfea37d68bf9f86b4967db4967d93755ead8f77a689709a7c6180654d7f664f7e68526a553e7c6047604a3453402b4c3926",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-tendero-del-reves-8a4613c64d66",
+          "title": "El tendero del revés",
+          "image": "photos/dae26c947b4d49d0c264f24d.webp",
+          "thumb": "photos/dae26c947b4d49d0c264f24d-thumb.webp",
+          "dhash": "68212131333660646d6d425c4b2e766054a6968b7f7f4f71674077685690817281814e77673d72563b6b553f727142634b288758398e6147",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-flor-que-recuerda-la-l-3b5f5532757b",
+          "title": "La flor que recuerda la lluvia",
+          "image": "photos/524556f1631e6401324e3e83.webp",
+          "thumb": "photos/524556f1631e6401324e3e83-thumb.webp",
+          "dhash": "3f33333d1c17173351697768747b4859642e4a5a3b5565506775435c6b3b576733424b3e56643a525f36465030383b3e45483e464a343c41",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
