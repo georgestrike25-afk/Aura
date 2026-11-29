@@ -181,7 +181,7 @@ class AppScreensTest {
             org.junit.Assert.assertEquals(2, mine.size)
             findDesc(mine[0])!!.longClick()
             assertNotNull("No entró en selección", device.wait(Until.findObject(By.text("1 elegida")), 5_000))
-            device.findObject(By.desc(mine[1]))?.click()
+            (findDesc(mine[1]) ?: error("No aparece la segunda")).click()
             assertNotNull("No sumó la segunda", device.wait(Until.findObject(By.text("2 elegidas")), 5_000))
             shot("signature_select")
             tap("Borrar")
