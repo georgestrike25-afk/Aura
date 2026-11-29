@@ -3,6 +3,52 @@
   "license": "",
   "collections": [
     {
+      "id": "horas-detenidas",
+      "title": "Horas detenidas",
+      "items": [
+        {
+          "id": "el-mar-entre-dos-instante-eaadb96006ab",
+          "title": "El mar entre dos instantes",
+          "image": "photos/9bd36412e6774814d3c1a9f2.webp",
+          "thumb": "photos/9bd36412e6774814d3c1a9f2-thumb.webp",
+          "dhash": "fffffff3f37bd38d5e7486566e824c667b435e757e8f9c6e818f6177875b7588a49f978a8c897a82837984894b453e443f3a3c3b393b3c3a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-gota-del-ultimo-vaiven-8a13a9061eb9",
+          "title": "La gota del último vaivén",
+          "image": "photos/67f1bfededa1f14383427d65.webp",
+          "thumb": "photos/67f1bfededa1f14383427d65-thumb.webp",
+          "dhash": "0809313020224b3e55636d5b69735d6b755e6b745f6d77616c73697479798185636a6e6e6e6b8a8177a295895e53476355476253455e5044",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-hora-que-echo-raices-d20a3aee6f62",
+          "title": "La hora que echó raíces",
+          "image": "photos/300e6706914cb7efcc52b087.webp",
+          "thumb": "photos/300e6706914cb7efcc52b087-thumb.webp",
+          "dhash": "030100674fe1311653606d5965725e6a765f6b77596672656b6e73797c69757f474a45584d387b6c5468665f2d2d173733193b351e3c361f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "las-hojas-que-se-fueron-49680bc5353b",
+          "title": "Las hojas que se fueron",
+          "image": "photos/b3255719d3a48d55772c5199.webp",
+          "thumb": "photos/b3255719d3a48d55772c5199-thumb.webp",
+          "dhash": "718071dcdc763f1d5c696f5a686e5b696e5e6b71737a7b717470646b6b5f6c71aba192a294807c776c60696b86857f83847f737876687071",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        }
+      ]
+    },
+    {
       "id": "la-ciudad-en-pausa",
       "title": "La ciudad en pausa",
       "items": [
