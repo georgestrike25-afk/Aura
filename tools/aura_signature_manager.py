@@ -944,8 +944,28 @@ class ManagerApp:
         win.title("Estadísticas · Aura Signature")
         win.configure(bg=PALETTE["bg"])
         win.transient(self.root)
-        frame = tk.Frame(win, bg=PALETTE["bg"], padx=22, pady=18)
-        frame.pack(fill="both", expand=True)
+        # Contenido con barra para subir y bajar (con muchas colecciones no entraba en la pantalla).
+        footer = tk.Frame(win, bg=PALETTE["bg"], padx=22, pady=12)
+        footer.pack(side="bottom", fill="x")
+        ttk.Button(footer, text="Cerrar", command=win.destroy).pack(side="right")
+        holder = tk.Frame(win, bg=PALETTE["bg"])
+        holder.pack(fill="both", expand=True)
+        canvas = tk.Canvas(holder, bg=PALETTE["bg"], highlightthickness=0)
+        scroll = ttk.Scrollbar(holder, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+        frame = tk.Frame(canvas, bg=PALETTE["bg"], padx=22, pady=18)
+        canvas.create_window((0, 0), window=frame, anchor="nw")
+        self.stats_canvas = canvas
+
+        def wheel(event):
+            step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+            canvas.yview_scroll(step * 3, "units")
+            return "break"
+
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            win.bind(seq, wheel)
         dated = sorted((i.get("added", ""), c["title"], i["title"]) for c, i in items if i.get("added"))
         today = time.strftime("%Y-%m-%d")
         week_ago = time.strftime("%Y-%m-%d", time.localtime(time.time() - 7 * 86400))
@@ -984,7 +1004,12 @@ class ManagerApp:
         if dated and undated:
             label(f"{undated} obras publicadas antes de esta versión no tienen fecha registrada.", 9, PALETTE["muted"],
                   row=row, column=0, columnspan=3, pady=(10, 0))
-        ttk.Button(frame, text="Cerrar", command=win.destroy).grid(row=row + 1, column=2, sticky="e", pady=(16, 0))
+        frame.update_idletasks()
+        canvas.configure(scrollregion=(0, 0, frame.winfo_reqwidth(), frame.winfo_reqheight()))
+        width = frame.winfo_reqwidth() + scroll.winfo_reqwidth()
+        height = min(frame.winfo_reqheight(), int(self.root.winfo_screenheight() * 0.75))
+        canvas.configure(width=frame.winfo_reqwidth(), height=height)
+        win.geometry(f"{width}x{height + footer.winfo_reqheight()}")
 
     def settings(self):
         win = tk.Toplevel(self.root)

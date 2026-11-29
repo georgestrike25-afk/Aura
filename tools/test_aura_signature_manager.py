@@ -99,6 +99,19 @@ class GalleryWindowTest(unittest.TestCase):
             app.select_none()
             self.assertEqual(set(), app.selected_works)
 
+            # Estadísticas con muchas colecciones: se puede bajar hasta el final.
+            many = [{"id": f"c{n}", "title": f"Colección {n}", "items": [dict(items[0], id=f"o{n}")]} for n in range(40)]
+            app.gallery = SimpleNamespace(collections=lambda: many)
+            app.statistics()
+            root.update()
+            first, last = app.stats_canvas.yview()
+            self.assertLess(last, 1.0, "Con 40 colecciones el contenido tiene que desbordar y poder bajarse")
+            app.stats_canvas.yview_moveto(1.0)
+            root.update()
+            self.assertAlmostEqual(1.0, app.stats_canvas.yview()[1], places=2)
+            app.stats_canvas.winfo_toplevel().destroy()
+            app.gallery = SimpleNamespace(collections=lambda: collections)
+
             app.search.set("zorro")
             self.assertEqual(["zorro"], list(app.cards))
             self.assertEqual([], futures)
