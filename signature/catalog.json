@@ -2230,6 +2230,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-armino-de-musgo-f4444528dedf",
+          "title": "El armiño de musgo",
+          "image": "photos/f2d4680200bed11725ff1aa6.webp",
+          "thumb": "photos/f2d4680200bed11725ff1aa6-thumb.webp",
+          "dhash": "2b035e363363260650574c59615859625a555e56646757686a555e6250535b504b4b3343402749452e4644302e2c183230183c361d312d16",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-lince-de-las-hojas-de--9fafdb58be5d",
+          "title": "El lince de las hojas de cobre",
+          "image": "photos/f6739f50f9123a1848282215.webp",
+          "thumb": "photos/f6739f50f9123a1848282215-thumb.webp",
+          "dhash": "010103333347442557667165717e717a88727b894d5b635f646b73717771737c3740424c3e3b58504e4851552a2d2d302f2e373636343739",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-soplo-de-la-escarcha-590ded45b2ce",
+          "title": "El soplo de la escarcha",
+          "image": "photos/0d620f6d34eab8f39efdaa11.webp",
+          "thumb": "photos/0d620f6d34eab8f39efdaa11-thumb.webp",
+          "dhash": "071ffff333332b3a8c9aae8d9cb28999b07f91a89ea3b28b95a57f8da17b8ca28f949e787f8b6674856b7c8f565c6857606c525c674d5965",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-huesped-de-las-setas-09ee8143c49f",
+          "title": "La huésped de las setas",
+          "image": "photos/663585e0ae2d6d1b9c29667c.webp",
+          "thumb": "photos/663585e0ae2d6d1b9c29667c-thumb.webp",
+          "dhash": "0b070d37e3c1c48376401e76401e75401f703e1f8a4c218448208348217a4623884917723b147d44197a461f542e0a4b2a0a59310d62370f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
