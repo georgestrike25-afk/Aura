@@ -321,7 +321,11 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
             }
         }
     }
-    val catalog by vm.catalog.collectAsStateWithLifecycle()
+    val published by vm.catalog.collectAsStateWithLifecycle()
+    // Lo nuevo primero: una fila «Nuevas» arriba con lo publicado en las últimas dos semanas.
+    val catalog = remember(published) {
+        listOfNotNull(app.aura.core.signature.Signature.newest(published, java.time.LocalDate.now())) + published
+    }
     val loading by vm.loading.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     val opening by vm.opening.collectAsStateWithLifecycle()
@@ -348,7 +352,7 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
         )
     }
     if (confirmDeleteSelected) {
-        val chosen = catalog.flatMap { it.items }.filter { it.base + it.work.id in selected }
+        val chosen = catalog.flatMap { it.items }.distinctBy { it.base + it.work.id }.filter { it.base + it.work.id in selected }
         val mine = chosen.count { it.base == Signature.LOCAL_BASE }
         val published = chosen.size - mine
         AlertDialog(
@@ -375,7 +379,7 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
         vm.import(uris)
     }
     // Lo que se ve (todas o solo favoritas), en orden: el visor pasa de una a la siguiente en este orden.
-    val visible: List<GalleryWork> = catalog.flatMap { col -> if (favoritesOnly) col.items.filter { it.work.id in favorites } else col.items }
+    val visible: List<GalleryWork> = catalog.flatMap { col -> if (favoritesOnly) col.items.filter { it.work.id in favorites } else col.items }.distinctBy { it.base + it.work.id }
     val startIndex = visible.indexOfFirst { it.base + it.work.id == previewKey }
     if (startIndex >= 0) {
         PhotoViewer(

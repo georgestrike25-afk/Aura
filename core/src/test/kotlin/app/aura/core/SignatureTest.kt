@@ -58,4 +58,19 @@ class SignatureTest {
         val united = Signature.unite(merged + merged.map { it.copy(id = "mine-x", title = "retratos del mar") })
         assertEquals(1, united.size)
     }
+
+    @Test
+    fun newWorksComeFirst() {
+        fun w(id: String, added: String?) = app.aura.core.signature.GalleryWork(
+            app.aura.core.signature.SignatureWork(id, id, "photos/$id.webp", "photos/$id-t.webp", added = added), "b/")
+        val cols = listOf(
+            app.aura.core.signature.GalleryCollection("a", "Mar", "", listOf(w("viejo", "2026-10-01"), w("sinfecha", null), w("nuevo", "2026-11-28"))),
+            app.aura.core.signature.GalleryCollection("b", "Bosque", "", listOf(w("hoy", "2026-11-29"))),
+        )
+        val united = Signature.unite(cols)
+        assertEquals(listOf("nuevo", "viejo", "sinfecha"), united.first().items.map { it.work.id })
+        val newest = Signature.newest(united, java.time.LocalDate.of(2026, 11, 29))!!
+        assertEquals(listOf("hoy", "nuevo"), newest.items.map { it.work.id })
+        assertNull(Signature.newest(united, java.time.LocalDate.of(2027, 3, 1)))
+    }
 }

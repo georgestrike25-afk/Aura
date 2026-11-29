@@ -39,6 +39,8 @@ data class SignatureWork(
     val height: Int = 3120,
     /** Zona libre sugerida para el reloj (izq., arriba, der., abajo; fracciones). */
     val clockArea: List<Float> = listOf(0.08f, 0.12f, 0.92f, 0.42f),
+    /** Día en que se publicó («2026-11-29»), para mostrar primero lo nuevo. */
+    val added: String? = null,
 )
 
 /** Una obra lista para mostrar, con la carpeta de donde salen sus imágenes. */
@@ -127,7 +129,26 @@ object Signature {
             val prev = out[key]
             out[key] = prev?.copy(items = prev.items + c.items.filter { w -> prev.items.none { it.work.id == w.work.id } }) ?: c
         }
-        return out.values.toList()
+        // Dentro de cada colección, lo más nuevo primero (las obras sin fecha quedan en su orden, al final).
+        return out.values.map { c -> c.copy(items = c.items.sortedByDescending { it.work.added.orEmpty() }) }
+    }
+
+    /** Id de la fila «Nuevas» que la app muestra arriba de todo. */
+    const val NEWEST_ID = "aura-nuevas"
+
+    /**
+     * Las obras publicadas en los últimos [days] días (hasta [max]), de la más nueva a la más vieja, como una
+     * colección «Nuevas» para mostrar primero. null si no hay ninguna.
+     */
+    fun newest(collections: List<GalleryCollection>, today: java.time.LocalDate, days: Long = 14, max: Int = 24): GalleryCollection? {
+        val from = today.minusDays(days).toString()
+        val items = collections.flatMap { it.items }
+            .filter { (it.work.added ?: "") >= from }
+            .distinctBy { it.base + it.work.id }
+            .sortedByDescending { it.work.added }
+            .take(max)
+        if (items.isEmpty()) return null
+        return GalleryCollection(NEWEST_ID, "Nuevas", "Lo último que se sumó a Signature.", items)
     }
 
     fun url(base: String, path: String): String = base + path
