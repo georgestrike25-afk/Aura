@@ -47,10 +47,9 @@ object WallpaperApplier {
             Target.LOCK -> WallpaperManager.FLAG_LOCK
             Target.BOTH -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
         }
-        val homeBefore = runCatching { wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrDefault(-1)
+        // (No se compara el id del fondo de Inicio: Android lo renueva al separar bloqueo e inicio aunque no cambie.)
         wm.setBitmap(bitmap, null, true, flags)
-        val homeAfter = runCatching { wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrDefault(-1)
-        if (target == Target.LOCK && homeBefore >= 0 && homeAfter != homeBefore) Result.HOME_ALSO_CHANGED else Result.APPLIED
+        Result.APPLIED
     }
 
     /**
