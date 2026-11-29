@@ -69,6 +69,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.Dialog
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import android.graphics.BitmapFactory
+import app.aura.studio.wallpaper.WallpaperApplier
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.core.view.WindowCompat
@@ -232,6 +237,62 @@ class SignatureViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Descarga la obra completa y la entrega como Uri para crear un proyecto de Studio. */
+    private val _note = MutableStateFlow<String?>(null)
+    /** Aviso del visor (por ejemplo, «Fondo de bloqueo puesto»). */
+    val note: StateFlow<String?> = _note.asStateFlow()
+
+    /** Pone la obra (sin reloj) como fondo de inicio, de bloqueo o de los dos, recortada a la pantalla. */
+    fun setAsWallpaper(base: String, w: SignatureWork, target: WallpaperApplier.Target) = viewModelScope.launch {
+        if (_opening.value != null) return@launch
+        _error.value = null
+        _note.value = null
+        _opening.value = w.id
+        try {
+            val f = repo.full(base, w)
+            if (f == null) {
+                _error.value = "No se pudo descargar «${w.title}»."
+                return@launch
+            }
+            val ctx = getApplication<Application>()
+            val screen = WallpaperApplier.screenSize(ctx)
+            val bmp = withContext(Dispatchers.Default) { fitToScreen(f, screen.width, screen.height) }
+            if (bmp == null) {
+                _error.value = "No se pudo leer «${w.title}»."
+                return@launch
+            }
+            WallpaperApplier.applyStatic(ctx, bmp, target)
+            bmp.recycle()
+            _note.value = when (target) {
+                WallpaperApplier.Target.HOME -> "Listo: «${w.title}» es tu fondo de inicio."
+                WallpaperApplier.Target.LOCK -> "Listo: «${w.title}» es tu fondo de bloqueo."
+                WallpaperApplier.Target.BOTH -> "Listo: «${w.title}» es tu fondo de inicio y de bloqueo."
+            }
+        } catch (e: Exception) {
+            _error.value = "No se pudo poner el fondo: ${e.message ?: "error desconocido"}"
+        } finally {
+            _opening.value = null
+        }
+    }
+
+    /** Recorta la imagen al centro con la proporción de la pantalla y la lleva a su resolución exacta. */
+    private fun fitToScreen(file: java.io.File, width: Int, height: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= width && bounds.outHeight / (sample * 2) >= height) sample *= 2
+        val src = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        val scale = maxOf(width / src.width.toFloat(), height / src.height.toFloat())
+        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val m = android.graphics.Matrix().apply {
+            postScale(scale, scale)
+            postTranslate((width - src.width * scale) / 2f, (height - src.height * scale) / 2f)
+        }
+        android.graphics.Canvas(out).drawBitmap(src, m, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        src.recycle()
+        return out
+    }
+
     fun open(base: String, w: SignatureWork, onReady: (Uri, java.io.File?) -> Unit) = viewModelScope.launch {
         if (_opening.value != null) return@launch
         _error.value = null
@@ -490,6 +551,23 @@ private fun PhotoViewer(
         val top = with(density) { maxOf(screenTop, WindowInsets.statusBars.getTop(density)).toDp() }
         val bottom = with(density) { maxOf(screenBottom, WindowInsets.navigationBars.getBottom(density)).toDp() }
         val pager = rememberPagerState(initialPage = start) { works.size }
+        val note by vm.note.collectAsStateWithLifecycle()
+        var askWallpaper by remember { mutableStateOf<GalleryWork?>(null) }
+        askWallpaper?.let { gw ->
+            AlertDialog(
+                onDismissRequest = { askWallpaper = null },
+                title = { Text("Usar «${gw.work.title}» de fondo") },
+                text = { Text("La imagen sola, sin reloj, recortada a tu pantalla. Para el reloj en vivo usá «Usar en Studio».") },
+                confirmButton = {
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(onClick = { askWallpaper = null; vm.setAsWallpaper(gw.base, gw.work, WallpaperApplier.Target.LOCK) }) { Text("Pantalla de bloqueo") }
+                        TextButton(onClick = { askWallpaper = null; vm.setAsWallpaper(gw.base, gw.work, WallpaperApplier.Target.HOME) }) { Text("Pantalla de inicio") }
+                        TextButton(onClick = { askWallpaper = null; vm.setAsWallpaper(gw.base, gw.work, WallpaperApplier.Target.BOTH) }) { Text("Las dos") }
+                        TextButton(onClick = { askWallpaper = null }) { Text("Cancelar") }
+                    }
+                },
+            )
+        }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = { works[it].base + works[it].work.id }) { page ->
                 val gw = works[page]
@@ -516,11 +594,13 @@ private fun PhotoViewer(
                     Text(w.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2)
                     Text("${pager.currentPage + 1} de ${works.size} · deslizá para ver otra", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.75f))
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    note?.let { Text(it, color = Color.White, style = MaterialTheme.typography.bodySmall) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { vm.toggleFavorite(w.id) }) {
                             Text(if (w.id in favorites) "★ Favorito" else "☆ Favorito", color = Color.White)
                         }
                         TextButton(enabled = opening == null, onClick = { onDelete(current) }) { Text("Borrar", color = Color.White) }
+                        TextButton(enabled = opening == null, onClick = { askWallpaper = current }) { Text("Fondo", color = Color.White) }
                         Spacer(Modifier.weight(1f))
                         Button(enabled = opening == null, onClick = { onUse(current) }) {
                             if (opening == w.id) CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), strokeWidth = 2.dp)

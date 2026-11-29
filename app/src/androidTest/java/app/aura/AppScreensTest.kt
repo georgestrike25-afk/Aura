@@ -149,6 +149,11 @@ class AppScreensTest {
             tap("☆ Favorito")
             assertNotNull("Favorito no respondió", device.wait(Until.findObject(By.text("★ Favorito")), 5_000))
             tap("★ Favorito")
+            // Usar la obra sola como fondo de bloqueo.
+            tap("Fondo")
+            tap("Pantalla de bloqueo")
+            assertNotNull("No avisó que puso el fondo", device.wait(Until.findObject(By.textContains("fondo de bloqueo")), 20_000))
+            shot("signature_wallpaper")
             device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
             assertNotNull("El visor no pasó a la siguiente", device.wait(Until.findObject(By.textContains("2 de")), 10_000))
             shot("signature_viewer_next")
