@@ -85,6 +85,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-carrete-de-un-solo-ins-1268496f1926",
+          "title": "El carrete de un solo instante",
+          "image": "photos/f3d758049b2d9d4c4d0e3f37.webp",
+          "thumb": "photos/f3d758049b2d9d4c4d0e3f37-thumb.webp",
+          "dhash": "10000040404018407a68468483628491728796777c74547e896b869475899778867e5e7d86688592738896778971518280627f8a6d839072",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-gong-del-eco-inmovil-77c7664ed415",
+          "title": "El gong del eco inmóvil",
+          "image": "photos/d23b97e38051ee8cf28bea9b.webp",
+          "thumb": "photos/d23b97e38051ee8cf28bea9b-thumb.webp",
+          "dhash": "ffffff79f471331fd7bfa4cfb599c5ac8fbba387d7bc9eba9d7ea0876aa28a70a38362815f3c6a4d2d71573d9f7e5d9d7a5788694a7c6045",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-campana-de-la-nieve-qu-45f115566415",
+          "title": "La campana de la nieve quieta",
+          "image": "photos/461d272a3c5b34df972c7343.webp",
+          "thumb": "photos/461d272a3c5b34df972c7343-thumb.webp",
+          "dhash": "000000000000208076608382698a8e72929b7c9a806888917391a4809ab68ca3927993a0829aad8ba1b893a67c6986806d8987728e8d7691",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-ultima-arena-suspendid-a87f81961ed9",
+          "title": "La última arena suspendida",
+          "image": "photos/5f7fdd786bf36a011b7ffac2.webp",
+          "thumb": "photos/5f7fdd786bf36a011b7ffac2-thumb.webp",
+          "dhash": "ffb995df9f91b96f4b6270455b68374c59384d5b5068764f64713f54613b515f5269785267743d53603c5261546b794d62703a4e5c3b505e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
