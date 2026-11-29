@@ -1559,41 +1559,6 @@
       ]
     },
     {
-      "id": "mundos-imposibles",
-      "title": "Mundos imposibles",
-      "items": [
-        {
-          "id": "cielo-abf34674f121",
-          "title": "El paraguas de la lluvia de luz",
-          "image": "photos/f71f0a759ed7a1672a726cda.webp",
-          "thumb": "photos/f71f0a759ed7a1672a726cda-thumb.webp",
-          "dhash": "33230f73450f0f0f1f4751224b5628505b2149532e545f47505a535258294b5549676d7979748d7d706d736d25444a6f6b617b6e5e3e4e4e",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-rio-que-se-levanto-48e34438c580",
-          "title": "El río que se levantó",
-          "image": "photos/734b037d35f6f1354859938c.webp",
-          "thumb": "photos/734b037d35f6f1354859938c-thumb.webp",
-          "dhash": "7f7bdb6533322e592b555a285358244f551f4b525a7e7c5176764f76764f76775a655b566e684f6a645c685f2e3e3a2f464225413e243c37",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "la-grieta-que-guarda-el-c-9e89281d3a0c",
-          "title": "La grieta que guarda el cielo",
-          "image": "photos/bada4ec7f14c2d7fe5d7e9b3.webp",
-          "thumb": "photos/bada4ec7f14c2d7fe5d7e9b3-thumb.webp",
-          "dhash": "300116736261c107b0b2c6b9bacdbbbccfbdbed0b3b6c89fa1b2aeafbfbdbed09094a55d606e828492acadbd5d606b585a6461636e666975",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        }
-      ]
-    },
-    {
       "id": "emociones-humanas",
       "title": "Emociones humanas",
       "items": [
@@ -1674,6 +1639,41 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "mundos-imposibles",
+      "title": "Mundos imposibles",
+      "items": [
+        {
+          "id": "cielo-abf34674f121",
+          "title": "El paraguas de la lluvia de luz",
+          "image": "photos/f71f0a759ed7a1672a726cda.webp",
+          "thumb": "photos/f71f0a759ed7a1672a726cda-thumb.webp",
+          "dhash": "33230f73450f0f0f1f4751224b5628505b2149532e545f47505a535258294b5549676d7979748d7d706d736d25444a6f6b617b6e5e3e4e4e",
+          "width": 1440,
+          "height": 3120
+        },
+        {
+          "id": "el-rio-que-se-levanto-48e34438c580",
+          "title": "El río que se levantó",
+          "image": "photos/734b037d35f6f1354859938c.webp",
+          "thumb": "photos/734b037d35f6f1354859938c-thumb.webp",
+          "dhash": "7f7bdb6533322e592b555a285358244f551f4b525a7e7c5176764f76764f76775a655b566e684f6a645c685f2e3e3a2f464225413e243c37",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-grieta-que-guarda-el-c-9e89281d3a0c",
+          "title": "La grieta que guarda el cielo",
+          "image": "photos/bada4ec7f14c2d7fe5d7e9b3.webp",
+          "thumb": "photos/bada4ec7f14c2d7fe5d7e9b3-thumb.webp",
+          "dhash": "300116736261c107b0b2c6b9bacdbbbccfbdbed0b3b6c89fa1b2aeafbfbdbed09094a55d606e828492acadbd5d606b585a6461636e666975",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
