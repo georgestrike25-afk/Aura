@@ -277,6 +277,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
+        },
+        {
+          "id": "el-fosil-que-guarda-el-ai-8a4be8fe9a82",
+          "title": "El fósil que guarda el aire",
+          "image": "photos/82af3bb7ae83f117c58ee3d2.webp",
+          "thumb": "photos/82af3bb7ae83f117c58ee3d2-thumb.webp",
+          "dhash": "2fbf4f17f2d39fffc5ab8cc5ab8cc1a889bba183d4b999cfb494cbb090c6ac8dc29b70ab8256ad855ba6835db99062ad8357a27b528c6946",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-oido-del-arrecife-bba5aea5740a",
+          "title": "El oído del arrecife",
+          "image": "photos/661e1b477d17637642846b5e.webp",
+          "thumb": "photos/661e1b477d17637642846b5e-thumb.webp",
+          "dhash": "fbf5fcf3d9cfebf39da6958b7f697b62476d59419ea6938b7a6069553a6f6345939d8a928e7590765979654a86907d82826b856f52726449",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-espina-del-rocio-959c1baa9e95",
+          "title": "La espina del rocío",
+          "image": "photos/f53de1d90d7b2c0ddbfb269a.webp",
+          "thumb": "photos/f53de1d90d7b2c0ddbfb269a-thumb.webp",
+          "dhash": "ef4bcb4b4b4b1d192638462a3b4723323e182834273a493a49532d3c471b2c3a263947434f582f3d471c2d3b293c4b3d4a5424323c1a2b38",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-memoria-de-la-fibra-acd04df0a01a",
+          "title": "La memoria de la fibra",
+          "image": "photos/8de92d05ec36500fa7f747d0.webp",
+          "thumb": "photos/8de92d05ec36500fa7f747d0-thumb.webp",
+          "dhash": "1fffffffffffff7f826b757f687278616c705a65957c868e7580846c777b636fac9199a0868f947a8489707a99808691777e866c747d646c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
