@@ -1935,6 +1935,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-espejo-que-junto-nieve-6192ea1e94ce",
+          "title": "El espejo que juntó nieve",
+          "image": "photos/de0d17b9971f6c6d3c8c059b.webp",
+          "thumb": "photos/de0d17b9971f6c6d3c8c059b-thumb.webp",
+          "dhash": "03030711c08e8f78a17f60ac896ab28f70b18e6fa68462ae9074ba9c81c7a689886d5380807e8c8e8ca98f789669489a7b65977a65997052",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-satelite-de-la-cocina-e2ca00cf5a59",
+          "title": "El satélite de la cocina",
+          "image": "photos/1e8c58b30d933ac4d3d2caec.webp",
+          "thumb": "photos/1e8c58b30d933ac4d3d2caec-thumb.webp",
+          "dhash": "00002029291b83722b3f4d2f4352344957394f5e2d4251324755394e5c3c52613348573e5260495c69485c6a495e6c5165725e707c5e707d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-isla-que-dejo-huellas-736ae314ea40",
+          "title": "La isla que dejó huellas",
+          "image": "photos/357de41f40d0f586fdfdf4e7.webp",
+          "thumb": "photos/357de41f40d0f586fdfdf4e7-thumb.webp",
+          "dhash": "00018730f0c010208a748a8a758b8b758b8b758c9a8196957c8f987e8fa186998a707b6f565b816161b28a8d7055587658587e5e5f926f6f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-sombra-que-envejecio-71038cfc954d",
+          "title": "La sombra que envejeció",
+          "image": "photos/c10635d41267ec698de01dc6.webp",
+          "thumb": "photos/c10635d41267ec698de01dc6-thumb.webp",
+          "dhash": "ce4f434c4a54491b7c7450a08965b1815b8e5c367c7450a08963c1936bb5845a8d6d48a47851b47a50c486599b5c38a7623bad683fbe754a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
