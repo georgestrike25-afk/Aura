@@ -19,6 +19,9 @@ import app.aura.core.studio.AutoDesign
 import app.aura.core.studio.ArtisticClock
 import app.aura.core.studio.ClockDesign
 import app.aura.core.studio.ClockInformationLayouts
+import app.aura.core.studio.editInformation
+import app.aura.core.studio.informationStyle
+import app.aura.core.studio.ClockInformationField
 import app.aura.core.studio.ClockInformationMode
 import app.aura.core.studio.ClockInformationSet
 import app.aura.core.studio.selectedInformationMode
@@ -398,6 +401,59 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         designLive { d ->
             d.copy(artistic = moved.copy(digits = moved.digits + slots.associateWith { s -> moved.style(s).copy(offsetX = raw.getValue(s).first + ddx, offsetY = raw.getValue(s).second + ddy).normalized() }))
         }
+    }
+
+    // ---------------------------------------------------------------- mover fecha y clima
+
+    private val _infoSelection = MutableStateFlow<ClockInformationField?>(null)
+    /** Dato de fecha y clima elegido en la vista previa (para moverlo y cambiar su tamaño con los dedos). */
+    val infoSelection: StateFlow<ClockInformationField?> = _infoSelection.asStateFlow()
+    private var infoDragRaw: Pair<Float, Float>? = null
+
+    /** Caja de cada dato de fecha y clima en la vista previa (píxeles de previewSize). */
+    fun infoBounds(): Map<ClockInformationField, android.graphics.RectF> {
+        val p = current ?: return emptyMap()
+        val extras = lastExtras ?: return emptyMap()
+        val (w, h) = previewSize
+        return compositor.clock.informationBounds(w, h, p.design, extras)
+    }
+
+    /** Toque en la vista previa: elige el dato tocado (fecha, ubicación, temperatura…) o limpia la elección. */
+    fun selectInfoAt(fx: Float, fy: Float) {
+        val (w, h) = previewSize
+        val x = fx * w
+        val y = fy * h
+        _infoSelection.value = infoBounds().entries
+            .filter { (_, r) -> android.graphics.RectF(r).apply { inset(-16f, -16f) }.contains(x, y) }
+            .minByOrNull { (_, r) -> kotlin.math.hypot(r.centerX() - x, r.centerY() - y) }?.key
+    }
+
+    /** Arrastrar y pellizcar el dato elegido; se pega al centro horizontal y a la altura de los otros datos. */
+    fun moveInfoLive(dx: Float, dy: Float, zoom: Float) {
+        val field = _infoSelection.value ?: return
+        val p = current ?: return
+        val style = p.design.informationStyle(field)
+        val raw = (infoDragRaw ?: (style.x to style.y)).let { (it.first + dx) to (it.second + dy) }
+        infoDragRaw = raw
+        val others = infoBounds().filterKeys { it != field }.values
+        val (w, h) = previewSize
+        // Solo el texto centrado se pega al centro (en los alineados a un lado, x es su borde).
+        val centered = style.alignment == app.aura.core.style.Alignment.CENTER
+        val (sx, gx) = if (centered) MagneticGuides.snap(raw.first * w, listOf(w / 2f), w * 0.02f) else raw.first * w to null
+        val (sy, gy) = MagneticGuides.snap(raw.second * h, others.map { it.bottom - it.height() * 0.2f }, h * 0.008f)
+        _guides.value = listOfNotNull(gx?.let { true to it }, gy?.let { false to it })
+        designLive { d ->
+            d.editInformation(field, style.copy(
+                x = (sx / w).coerceIn(0f, 1f), y = (sy / h).coerceIn(0.03f, 0.99f),
+                size = (style.size * zoom).coerceIn(0.015f, 0.10f),
+            ))
+        }
+    }
+
+    fun endInfoGesture() {
+        infoDragRaw = null
+        _guides.value = emptyList()
+        commit()
     }
 
     /** Fin de un gesto de dígitos: guarda el paso en el historial y oculta las guías. */

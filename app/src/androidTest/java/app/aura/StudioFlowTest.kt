@@ -26,6 +26,7 @@ import app.aura.core.studio.ClockInformationField
 import app.aura.core.studio.ClockInformationLayouts
 import app.aura.core.studio.ClockInformationMode
 import app.aura.core.studio.ClockInformationSet
+import app.aura.core.studio.informationStyle
 import app.aura.core.studio.fields
 import app.aura.core.studio.selectedInformationMode
 import app.aura.core.weather.Coordinates
@@ -449,6 +450,28 @@ class StudioFlowTest {
             assertEquals(ClockInformationSet.INITIAL, design.informationArrangement!!.set)
             device.waitForIdle()
             device.takeScreenshot(File(out, "studio_fecha_clima_conjuntos.png"))
+
+            // Mover un dato con el dedo: tocarlo lo elige, arrastrarlo cambia su lugar y se puede deshacer.
+            val bounds = withContext(Dispatchers.Main) { model.infoBounds() }
+            assertTrue("Completo muestra datos para mover", bounds.isNotEmpty())
+            val (pw, ph) = model.previewSize
+            val field = bounds.keys.minBy { design.informationStyle(it).size }
+            val box = bounds.getValue(field)
+            withContext(Dispatchers.Main) {
+                model.selectInfoAt(box.centerX() / pw, box.centerY() / ph)
+                assertEquals(field, model.infoSelection.value)
+                model.moveInfoLive(-0.1f, 0.2f, 1.2f)
+                model.endInfoGesture()
+            }
+            val movedStyle = model.current!!.design.informationStyle(field)
+            val before = design.informationStyle(field)
+            assertTrue("El dato bajó", movedStyle.y > before.y + 0.1f)
+            assertTrue("El dato creció", movedStyle.size > before.size)
+            assertEquals(false, model.current!!.design.informationArrangement!!.automatic)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "studio_fecha_clima_movido.png"))
+            withContext(Dispatchers.Main) { model.undo() }
+            assertEquals(design, model.current!!.design)
 
             withContext(Dispatchers.Main) { model.undo() }
             assertTrue(model.current!!.design.informationArrangement!!.automatic)

@@ -13,6 +13,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import app.aura.core.studio.ClockDesign
 import app.aura.core.studio.ClockInformationField
+import app.aura.core.studio.ClockInformationStyle
 import app.aura.core.studio.InformationBounds
 import app.aura.core.style.Alignment
 import app.aura.core.studio.informationStyle
@@ -94,19 +95,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             for ((field, text) in extras.information) {
                 val style = d.informationStyle(field)
                 if (!style.visible) continue
-                val face = style.fontId?.let(fonts) ?: Typeface.create(style.systemFont.androidFamily, Typeface.NORMAL)
-                paint.reset(width * style.size.coerceIn(0.015f, 0.10f), face, 0.01f)
-                val available = width * style.maxWidth.coerceIn(0.10f, 0.94f)
-                val measured = paint.measureText(text)
-                if (measured > available) paint.textSize *= available / measured
-                val textWidth = paint.measureText(text)
-                val anchor = style.x.coerceIn(0f, 1f) * width
-                val left = when (style.alignment) {
-                    Alignment.START -> anchor
-                    Alignment.CENTER -> anchor - textWidth / 2f
-                    Alignment.END -> anchor - textWidth
-                }.coerceIn(0f, (width - textWidth).coerceAtLeast(0f))
-                val baseline = (style.y.coerceIn(0f, 1f) * height).coerceIn(-paint.ascent(), height - paint.descent())
+                val (left, baseline) = placeInformation(width, height, style, text)
                 val alpha = style.opacity.coerceIn(0, 100) * 255 / 100
                 paint.color = withAlpha(style.color ?: d.color, alpha)
                 val shadow = if (Color.luminance(paint.color) < 0.15f) Color.WHITE else Color.BLACK
@@ -337,6 +326,35 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
     private fun fullMatrix(d: ClockDesign, lay: Layout, width: Int, height: Int): android.graphics.Matrix {
         val warp = warpMatrix(d, lay.transform, lay.box, width, height)
         return android.graphics.Matrix(lay.transform).apply { warp?.let { postConcat(it) } }
+    }
+
+    /** Prepara [paint] para un dato de fecha y clima y devuelve dónde se dibuja (izquierda, línea base). */
+    private fun placeInformation(width: Int, height: Int, style: ClockInformationStyle, text: String): Pair<Float, Float> {
+        val face = style.fontId?.let(fonts) ?: Typeface.create(style.systemFont.androidFamily, Typeface.NORMAL)
+        paint.reset(width * style.size.coerceIn(0.015f, 0.10f), face, 0.01f)
+        val available = width * style.maxWidth.coerceIn(0.10f, 0.94f)
+        val measured = paint.measureText(text)
+        if (measured > available) paint.textSize *= available / measured
+        val textWidth = paint.measureText(text)
+        val anchor = style.x.coerceIn(0f, 1f) * width
+        val left = when (style.alignment) {
+            Alignment.START -> anchor
+            Alignment.CENTER -> anchor - textWidth / 2f
+            Alignment.END -> anchor - textWidth
+        }.coerceIn(0f, (width - textWidth).coerceAtLeast(0f))
+        val baseline = (style.y.coerceIn(0f, 1f) * height).coerceIn(-paint.ascent(), height - paint.descent())
+        return left to baseline
+    }
+
+    /** Caja en pantalla (píxeles) de cada dato de fecha y clima visible, para tocarlo y moverlo en el editor. */
+    fun informationBounds(width: Int, height: Int, rawDesign: ClockDesign, extras: ClockExtras): Map<ClockInformationField, RectF> {
+        val d = rawDesign.normalized()
+        return extras.information.mapNotNull { (field, text) ->
+            val style = d.informationStyle(field)
+            if (!style.visible || text.isBlank()) return@mapNotNull null
+            val (left, baseline) = placeInformation(width, height, style, text)
+            field to RectF(left, baseline + paint.ascent(), left + paint.measureText(text), baseline + paint.descent())
+        }.toMap()
     }
 
     /** Rectángulos de los glifos visibles, con la deformación y las posiciones reales del reloj. */

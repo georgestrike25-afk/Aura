@@ -233,6 +233,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                                     EditorTab.DIGITS -> if (project?.design?.artistic?.enabled == true) {
                                         viewModel.moveDigitsLive(pan.x / area.width, pan.y / area.height, zoom, rotation)
                                     }
+                                    EditorTab.INFORMATION -> viewModel.moveInfoLive(pan.x / area.width, pan.y / area.height, zoom)
                                     EditorTab.FRAME -> viewModel.frameLive {
                                         it.copy(zoom = it.zoom * zoom, offsetX = it.offsetX + pan.x / area.width, offsetY = it.offsetY + pan.y / area.height)
                                     }
@@ -247,14 +248,25 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                                     }
                                 }
                             },
-                            onEnd = { if (tab == EditorTab.DIGITS) viewModel.endDigitGesture() else viewModel.commit() },
-                            enabled = tab != EditorTab.WARP && tab != EditorTab.INFORMATION,
-                            onTap = if (tab == EditorTab.DIGITS) { off -> if (area.width > 0) viewModel.selectAt(off.x / area.width, off.y / area.height) } else null,
+                            onEnd = {
+                                when (tab) {
+                                    EditorTab.DIGITS -> viewModel.endDigitGesture()
+                                    EditorTab.INFORMATION -> viewModel.endInfoGesture()
+                                    else -> viewModel.commit()
+                                }
+                            },
+                            enabled = tab != EditorTab.WARP,
+                            onTap = when (tab) {
+                                EditorTab.DIGITS -> { off -> if (area.width > 0) viewModel.selectAt(off.x / area.width, off.y / area.height) }
+                                EditorTab.INFORMATION -> { off -> if (area.width > 0) viewModel.selectInfoAt(off.x / area.width, off.y / area.height) }
+                                else -> null
+                            },
                         ),
                 ) {
                     preview?.let { Image(it, contentDescription = "Vista previa del fondo", modifier = Modifier.fillMaxSize()) }
                     if (tab == EditorTab.WARP && preview != null) WarpHandles(viewModel, area)
                     if (tab == EditorTab.DIGITS && preview != null && project?.design?.artistic?.enabled == true) DigitOverlay(viewModel, area)
+                    if (tab == EditorTab.INFORMATION && preview != null) InfoOverlay(viewModel, area)
                     if (preview != null && project != null) {
                         val atmosphere = project.atmosphere.resolved(weather?.data?.current)
                         if (atmosphere.active) AtmosphereOverlay(atmosphere, area)
@@ -270,7 +282,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                             when (tab) {
                                 EditorTab.FRAME -> "Arrastrá y pellizcá para encuadrar la foto"
                                 EditorTab.ADJUST -> "Dos dedos: mover, escalar y girar el reloj"
-                                EditorTab.INFORMATION -> "Elegí un modo y un conjunto"
+                                EditorTab.INFORMATION -> "Tocá un dato para elegirlo; arrastralo o pellizcá para cambiar su tamaño"
                                 EditorTab.WARP -> "Arrastrá las esquinas doradas para deformar los números"
                                 EditorTab.DIGITS -> "Tocá un número para elegirlo; arrastrá, pellizcá o girá con dos dedos"
                                 else -> "Arrastrá y pellizcá para mover y escalar el reloj"
@@ -457,6 +469,10 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
     }
     if (mode == ClockInformationMode.PURE) {
         Text("Solo el reloj", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
+    } else if (mode == ClockInformationMode.ORIGINAL && arrangement == null) {
+        Text("Para mover cada dato por separado elegí Esencial, Ambiental o Completo (o un conjunto).", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
+    } else {
+        Text("Tocá un dato en la vista previa y arrastralo adonde quieras.", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
     }
     val fields = mode.fields().filter { mode != ClockInformationMode.ORIGINAL || arrangement != null }
     fields.forEach { field ->
