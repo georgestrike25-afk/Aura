@@ -1687,6 +1687,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        },
+        {
+          "id": "el-duelo-que-no-hace-ruid-2177088e18ad",
+          "title": "El duelo que no hace ruido",
+          "image": "photos/c28ea7232cd83d6deb4856b7.webp",
+          "thumb": "photos/c28ea7232cd83d6deb4856b7-thumb.webp",
+          "dhash": "07071333636363218a94a5939dad97a0af949dad8e98a6838b98979ba59fa4b0727e8b3a4551646c757e8892434d522a333a575d65717880",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-alegria-de-estar-aca-2a5eb381f3d5",
+          "title": "La alegría de estar acá",
+          "image": "photos/7e7a7ee4dbae4071de908acf.webp",
+          "thumb": "photos/7e7a7ee4dbae4071de908acf-thumb.webp",
+          "dhash": "031306202346cc6c914d3a9c5541a05a469c594697533e94543ea3654ab176578048317a442e92573b8d5f426637226439247d4a317f5138",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-esperanza-del-otro-lad-7201aafdf80b",
+          "title": "La esperanza del otro lado",
+          "image": "photos/7f446711a47d0ef89d691581.webp",
+          "thumb": "photos/7f446711a47d0ef89d691581-thumb.webp",
+          "dhash": "39070d6161d0c8c96b707f6d72806c727f68707c756d7a6c646b88757797807f60575c353c4155504f8b726b2c30331d282b2c3135584e4f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-ternura-de-lo-pequeno-840814c6b21b",
+          "title": "La ternura de lo pequeño",
+          "image": "photos/d34684c9a4469f3eb3e817ad.webp",
+          "thumb": "photos/d34684c9a4469f3eb3e817ad-thumb.webp",
+          "dhash": "87062561e089c1faa5afb2aab4b6afb8bbadb6b98c9492848684959a989aa3a2454e4645463f5f5f58727971404a404042394c4c44535750",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
