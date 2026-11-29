@@ -1662,6 +1662,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-afinador-del-eco-c599cab1732c",
+          "title": "El afinador del eco",
+          "image": "photos/879ea5aaeb410c749357d473.webp",
+          "thumb": "photos/879ea5aaeb410c749357d473-thumb.webp",
+          "dhash": "ff7b1333aafef66664839f526e8838536d2f4a6357748e566b7f364b5e324d64334b633041532837451f35482a41561e3142283846172a3a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-guardian-de-los-pasos--3c243e0902f1",
+          "title": "El guardián de los pasos borrados",
+          "image": "photos/344108cf25ed6d168fd6c6d6.webp",
+          "thumb": "photos/344108cf25ed6d168fd6c6d6-thumb.webp",
+          "dhash": "00021be7e113234da888baaa89bbab8abcab8abcac8ab3a07da3b995bdbc98c36440545f3a4b976776a274885f3a496b4250794b57794c59",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-custodia-del-papel-int-f4160750354f",
+          "title": "La custodia del papel intacto",
+          "image": "photos/2a0df2a5207418bd60bab5c6.webp",
+          "thumb": "photos/2a0df2a5207418bd60bab5c6-thumb.webp",
+          "dhash": "9909998d251111506657457e725b797d64767d6472553c8471577c7e65797f665f3f2a6b573f766d54787e65502e1c543a2567553e757a61",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-encargada-del-nido-vac-95f24193927f",
+          "title": "La encargada del nido vacío",
+          "image": "photos/1da1655a68bda6a4c0e65652.webp",
+          "thumb": "photos/1da1655a68bda6a4c0e65652-thumb.webp",
+          "dhash": "10463121eece4985ecdecdeddfceeddfceeedfcebda689b2967ab3957bc3af97795e427b5737815b3c71553c4f392472563e816248816247",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
