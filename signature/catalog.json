@@ -1594,6 +1594,46 @@
           "dhash": "7f6f17333333373f847e827d7c83727781646d79aa8a7ea0857797837b9a8986b28873a87f658a706088746e765f517158474338332f2b2b",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-camino-de-la-ultima-cu-9bebfb3df5be",
+          "title": "El camino de la última curva",
+          "image": "photos/9d172cbbaf5674c10dde698f.webp",
+          "thumb": "photos/9d172cbbaf5674c10dde698f-thumb.webp",
+          "dhash": "0f77f96c31353739aaa090a9a08fa59c8c9f988abaac96b4a691a6967fa59a85896f4c917550866a41856b40684f3084633f785a36755833",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-rio-que-se-levanto-48e34438c580",
+          "title": "El río que se levantó",
+          "image": "photos/734b037d35f6f1354859938c.webp",
+          "thumb": "photos/734b037d35f6f1354859938c-thumb.webp",
+          "dhash": "7f7bdb6533322e592b555a285358244f551f4b525a7e7c5176764f76764f76775a655b566e684f6a645c685f2e3e3a2f464225413e243c37",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-grieta-que-guarda-el-c-9e89281d3a0c",
+          "title": "La grieta que guarda el cielo",
+          "image": "photos/bada4ec7f14c2d7fe5d7e9b3.webp",
+          "thumb": "photos/bada4ec7f14c2d7fe5d7e9b3-thumb.webp",
+          "dhash": "300116736261c107b0b2c6b9bacdbbbccfbdbed0b3b6c89fa1b2aeafbfbdbed09094a55d606e828492acadbd5d606b585a6461636e666975",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-ola-de-pasto-9d4a0fa3d7f0",
+          "title": "La ola de pasto",
+          "image": "photos/95ff7321fc3acef9a1b47f01.webp",
+          "thumb": "photos/95ff7321fc3acef9a1b47f01-thumb.webp",
+          "dhash": "1f473870e00e2705a2b1aca0b1ac9cada895a7a3b1b2a4959783959783a7ab9e615c435853376161446b674c433c2a4d4231564a36504632",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
