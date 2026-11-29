@@ -923,6 +923,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-burro-de-la-loma-2fd12d9639ec",
+          "title": "El burro de la loma",
+          "image": "photos/a97564747cc70353ccbc6fa7.webp",
+          "thumb": "photos/a97564747cc70353ccbc6fa7-thumb.webp",
+          "dhash": "00050f7961560621868e768990798a917a8990798a9179868c748b8f77959c83676d525f6244717354797e5f383e223e4324444926434928",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-remendador-del-cerco-5e890f165341",
+          "title": "El remendador del cerco",
+          "image": "photos/a5335b79ba5f53a61e8939da.webp",
+          "thumb": "photos/a5335b79ba5f53a61e8939da-thumb.webp",
+          "dhash": "01001924654160206c747d6e77806f78806f78807e868e74787d848a908b909762666a4b444173706f8585873d3d3731302d3e3c374c4b47",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-ciclista-del-camino-ba-fae44ee06f55",
+          "title": "La ciclista del camino bajo",
+          "image": "photos/986c6213dd14145153b56086.webp",
+          "thumb": "photos/986c6213dd14145153b56086-thumb.webp",
+          "dhash": "01011530717111314866674c696a4f6c6d4f6c6d5672725569685e6c6a747f784957523e4442474a49656e663940393b413d454b48565b54",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-oca-del-vado-5525049577c3",
+          "title": "La oca del vado",
+          "image": "photos/9e61ac6ac899d9bb9db4ba9d.webp",
+          "thumb": "photos/9e61ac6ac899d9bb9db4ba9d-thumb.webp",
+          "dhash": "07070f1333121027818e9b85929e85919e818e9b8a97a297a3ae9da8b39aa6b16d7a8574808a838e9789959f525f6a5c6974616e79636f7a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
