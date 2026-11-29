@@ -3015,6 +3015,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-28"
+        },
+        {
+          "id": "el-farol-del-alquequenje-786f448da1b7",
+          "title": "El farol del alquequenje",
+          "image": "photos/9218cf338128c0148790f868.webp",
+          "thumb": "photos/9218cf338128c0148790f868-thumb.webp",
+          "dhash": "1301014337252323475c674a5f6c4b616e4b606d52606456656b5b686f536873444a464e514e535553415256252a242b2f29363b39313938",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "el-iris-de-la-ribera-3be37fdb7723",
+          "title": "El iris de la ribera",
+          "image": "photos/59029111e7ba175bee124265.webp",
+          "thumb": "photos/59029111e7ba175bee124265-thumb.webp",
+          "dhash": "9b19f3f32b2765016b7b7b6b7b7b697a7a677879838b84777d7c737d7d71807e525e514f5c545663604c5d582b39252d3d2c39473d3d4c46",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-drosera-de-la-primera--fa05a8f4256e",
+          "title": "La drosera de la primera luz",
+          "image": "photos/68eb9f48a8edb92b116dd52d.webp",
+          "thumb": "photos/68eb9f48a8edb92b116dd52d-thumb.webp",
+          "dhash": "010700000b1333247d8675838b7a868e7c858d7b757e698088708a907791987d464d30585d395e643f5b623f2b2e15323519373d1a3a3f1b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
+          "id": "la-protea-del-viento-quie-e9f1a16f428e",
+          "title": "La protea del viento quieto",
+          "image": "photos/908a317541a146316a1066bb.webp",
+          "thumb": "photos/908a317541a146316a1066bb-thumb.webp",
+          "dhash": "00083160c0d74843ab8175ae8377b18579b2877aa87e71a37163b37e6ebe8d7c6e4f406b47348358488d6455583a2a5d3e2c644433634233",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
