@@ -800,16 +800,6 @@
           "height": 3120
         },
         {
-          "id": "el-erizo-de-la-bruma-viol-b0be04b37ad0",
-          "title": "El erizo de la bruma violeta",
-          "image": "photos/79ef28d6b4c62b31d398ae96.webp",
-          "thumb": "photos/79ef28d6b4c62b31d398ae96-thumb.webp",
-          "dhash": "0706000002161346b3a4ccb5a5cbb6a5cab5a3c9c2afd2c7b1d1ceb2cfd1b4cf90848f95879197889097878e60594b615a4d625c4f5e594a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "el-oso-del-primer-deshiel-8ebfe1e35ebf",
           "title": "El oso del primer deshielo",
           "image": "photos/f07e5d9b3bfed9c7665be3e4.webp",
@@ -830,11 +820,21 @@
           "added": "2026-11-29"
         },
         {
+          "id": "el-erizo-de-la-bruma-viol-b0be04b37ad0",
+          "title": "El erizo de la bruma violeta",
+          "image": "photos/bbacb059377a32042597ca7a.webp",
+          "thumb": "photos/bbacb059377a32042597ca7a-thumb.webp",
+          "dhash": "01030307e1c09105b79ec5bca2c9c0a6ccbfa4cbb69ec4b9a1c6c0a6cbbfa6cc8971868069768f7787a188a46b545c6f5563796272896c80",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
+        },
+        {
           "id": "la-marta-del-tronco-caido-871ba9057bbd",
           "title": "La marta del tronco caído",
-          "image": "photos/87c52ebd0048952729693651.webp",
-          "thumb": "photos/87c52ebd0048952729693651-thumb.webp",
-          "dhash": "1114010935e5cd2196a4ba97a5bb97a4bb97a4ba97a4ba98a5bb98a5bb98a5bb8c96a68186918d95a4919aab8a94a58790a18c96a78d96a8",
+          "image": "photos/4b1a69a1649922cf7184a550.webp",
+          "thumb": "photos/4b1a69a1649922cf7184a550-thumb.webp",
+          "dhash": "063444606173732050606c64656470737561737f505f6954504d6162625d6e7b4e5a623f3d3b515559566774474e513f3e3c4d5050566268",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
