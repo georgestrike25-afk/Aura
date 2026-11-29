@@ -515,6 +515,16 @@
           "dhash": "010f0f0f0e9d17c0694c576e505b6e505b6a4c577251548c696a89686a715157674e46866b60755e595943405a413560493f604a41634c44",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-tejon-de-la-lluvia-f127190e459b",
+          "title": "El tejón de la lluvia",
+          "image": "photos/cf70f76a0d10635d16858e64.webp",
+          "thumb": "photos/cf70f76a0d10635d16858e64-thumb.webp",
+          "dhash": "0c358884b1fb0f136b67366f6c3b6f6c3d706b3a504824625a3f6f674872663755411e493a2854422b664a22624a176d4f23654f3063482b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-29"
         }
       ]
     },
