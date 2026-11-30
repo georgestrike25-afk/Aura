@@ -13,7 +13,8 @@ object PhotoLight {
     /** Fuente de luz: dónde está (fracciones de la pantalla), de qué color y cuánto se destaca (0–1). */
     data class Source(val x: Float, val y: Float, val color: Int, val strength: Float)
 
-    fun find(px: IntArray, w: Int, h: Int): Source? {
+    /** [minStrength]: cuánto tiene que destacarse la luz (0 = siempre devuelve la zona más luminosa). */
+    fun find(px: IntArray, w: Int, h: Int, minStrength: Float = 0.18f): Source? {
         require(w > 0 && h > 0 && px.size == w * h)
         val lum = FloatArray(px.size) { i -> luminance(px[i]) }
         val sorted = lum.sorted()
@@ -22,7 +23,7 @@ object PhotoLight {
         val threshold = sorted[((sorted.size - 1) * 0.99f).toInt()]
         val strength = (threshold - mean).coerceIn(0f, 1f)
         // Foto pareja (sin una luz que se destaque): no hay de dónde iluminar.
-        if (strength < 0.18f) return null
+        if (strength < minStrength) return null
         var sx = 0.0
         var sy = 0.0
         var sw = 0.0

@@ -235,6 +235,19 @@ class AutoDesignTest {
     }
 
     @Test
+    fun everyProposalIsLitFromTheLightOfThePhoto() {
+        for (round in 0..5) for (p in AutoDesign.propose(forest, width, height, mask, round, count = 4)) {
+            val d = p.design
+            assertTrue("${p.title}: luz desde un punto", d.lightX >= 0f && d.lightY >= 0f)
+            assertTrue("${p.title}: reflejo y borde visibles", d.reflection >= 30 && d.bevel >= 22 && d.lightGlow >= 25)
+            // La dirección apunta desde la hora hacia la luz.
+            val expected = Math.toDegrees(kotlin.math.atan2(((d.lightY - d.centerY) * height / width.toFloat()).toDouble(), (d.lightX - d.centerX).toDouble()))
+            val diff = abs(((d.lightAngle - expected) % 360 + 540) % 360 - 180)
+            assertTrue("${p.title}: ángulo ${d.lightAngle} vs $expected", diff < 3)
+        }
+    }
+
+    @Test
     fun designsBlendIntoThePhoto() {
         val all = (0 until 10).flatMap { AutoDesign.propose(forest, width, height, null, it, salt = 5) }.map { it.design }
         assertTrue(all.all { it.opacity in 66..88 && it.shadow <= 20 && it.glow == 0 })
