@@ -78,5 +78,11 @@ object FontMetrics {
         "clock_aura_constelacion" to (0.518f to 0.675f),
         "clock_aura_pluma" to (0.532f to 0.722f),
         "clock_aura_grabado" to (0.560f to 0.756f),
+        "clock_aura_eclipse" to (0.667f to 0.792f),
+        "clock_aura_eter" to (0.608f to 0.726f),
+        "clock_aura_fluida" to (0.645f to 0.760f),
+        "clock_aura_monolito" to (0.613f to 0.884f),
+        "clock_aura_origami" to (0.631f to 0.818f),
+        "clock_aura_pliegue" to (0.530f to 0.784f),
     )
 }

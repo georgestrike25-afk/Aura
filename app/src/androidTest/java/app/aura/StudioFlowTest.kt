@@ -307,10 +307,10 @@ class StudioFlowTest {
         val fonts = app.aura.studio.render.StudioFonts
         val painter = app.aura.studio.render.ClockPainter(fonts.resolver(context))
         val mine = fonts.all.filter { it.group == app.aura.studio.render.FontFamilyGroup.AURA }
-        assertEquals(6, mine.size)
+        assertEquals(12, mine.size)
         val w = 1080
         val h = 1500
-        val sheet = Bitmap.createBitmap(w, h / 2 * 3, Bitmap.Config.ARGB_8888)
+        val sheet = Bitmap.createBitmap(w, h / 2 * ((mine.size + 1) / 2), Bitmap.Config.ARGB_8888)
         val sc = Canvas(sheet)
         val info = listOf(
             ClockInformationField.DATE to "Lunes 30 de noviembre",
@@ -318,8 +318,10 @@ class StudioFlowTest {
         )
         mine.forEachIndexed { i, f ->
             var d = app.aura.core.studio.ClockDesign(centerY = 0.36f, size = 0.26f).withMaterial(ClockMaterial.MINIMAL).copy(customFont = f.id)
-            d = d.editInformation(ClockInformationField.DATE, ClockInformationStyle(y = 0.52f, size = 0.07f, fontId = f.id, opacity = 100))
-            d = d.editInformation(ClockInformationField.TEMPERATURE, ClockInformationStyle(y = 0.60f, size = 0.05f, fontId = f.id, opacity = 100))
+            // Pliegue solo trae números: la fecha y el clima van con la fuente del sistema.
+            val letters = f.id.takeIf { it != "clock_aura_pliegue" }
+            d = d.editInformation(ClockInformationField.DATE, ClockInformationStyle(y = 0.52f, size = 0.07f, fontId = letters, opacity = 100))
+            d = d.editInformation(ClockInformationField.TEMPERATURE, ClockInformationStyle(y = 0.60f, size = 0.05f, fontId = letters, opacity = 100))
             val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(tile)
             c.drawPaint(Paint().apply {

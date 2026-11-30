@@ -40,6 +40,13 @@ object StudioFonts {
         e("clock_aura_constelacion", "Aura Constelación", R.font.clock_aura_constelacion, FontFamilyGroup.AURA),
         e("clock_aura_pluma", "Aura Pluma", R.font.clock_aura_pluma, FontFamilyGroup.AURA),
         e("clock_aura_grabado", "Aura Grabado", R.font.clock_aura_grabado, FontFamilyGroup.AURA),
+        // Aura: fuentes propias que trajo el usuario (Pliegue solo tiene números, «:» y a. m./p. m.).
+        e("clock_aura_eclipse", "Aura Eclipse", R.font.clock_aura_eclipse, FontFamilyGroup.AURA),
+        e("clock_aura_eter", "Aura Éter", R.font.clock_aura_eter, FontFamilyGroup.AURA),
+        e("clock_aura_fluida", "Aura Fluida", R.font.clock_aura_fluida, FontFamilyGroup.AURA),
+        e("clock_aura_monolito", "Aura Monolito", R.font.clock_aura_monolito, FontFamilyGroup.AURA),
+        e("clock_aura_origami", "Aura Origami", R.font.clock_aura_origami, FontFamilyGroup.AURA),
+        e("clock_aura_pliegue", "Aura Pliegue", R.font.clock_aura_pliegue, FontFamilyGroup.AURA),
         // Editorial: serif con contraste, revistas y libros.
         e("clock_playfair", "Playfair", R.font.clock_playfair, FontFamilyGroup.EDITORIAL),
         e("clock_abril", "Abril Fatface", R.font.clock_abril, FontFamilyGroup.EDITORIAL),
