@@ -108,6 +108,9 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
     var advanced by rememberSaveable(projectId) { mutableStateOf(!autoDesign) }
     val snackbar = remember { SnackbarHostState() }
     var tab by rememberSaveable { mutableStateOf(EditorTab.CLOCK) }
+    LaunchedEffect(projectId) {
+        viewModel.takeStartTab()?.let { name -> EditorTab.entries.firstOrNull { it.name == name }?.let { tab = it } }
+    }
     var area by remember { mutableStateOf(IntSize.Zero) }
     val context = LocalContext.current
 
@@ -402,6 +405,10 @@ private fun ColumnScope.FramePanel(vm: StudioViewModel, p: StudioProject) {
 @Composable
 private fun ColumnScope.ClockPanel(vm: StudioViewModel, p: StudioProject) {
     val d = p.design
+    LabeledRow("Mostrar reloj, fecha y clima", supporting = "Apagado: solo la foto con el efecto de ambiente") {
+        Switch(p.design.showClock, { v -> vm.design { it.copy(showClock = v) } })
+    }
+    if (!d.showClock) return
     FontPicker(selected = d.customFont, onPick = { id -> vm.design { it.copy(customFont = id) } })
     Text("Fuentes del sistema", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
     Chips(

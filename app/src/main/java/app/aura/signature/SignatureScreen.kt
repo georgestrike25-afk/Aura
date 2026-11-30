@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -318,7 +320,7 @@ class SignatureViewModel(app: Application) : AndroidViewModel(app) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, vm: SignatureViewModel = viewModel()) {
+fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String, Boolean) -> Unit, vm: SignatureViewModel = viewModel()) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, vm) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -402,7 +404,7 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
         PhotoViewer(
             works = visible, start = startIndex, vm = vm, favorites = favorites, opening = opening, error = error,
             onClose = { previewKey = null },
-            onUse = { gw -> vm.open(gw.base, gw.work) { uri, mask -> previewKey = null; onUse(uri, gw.work, mask, gw.base) } },
+            onUse = { gw, clockless -> vm.open(gw.base, gw.work) { uri, mask -> previewKey = null; onUse(uri, gw.work, mask, gw.base, clockless) } },
             onDelete = { gw ->
                 val i = visible.indexOf(gw)
                 val next = visible.getOrNull(i + 1) ?: visible.getOrNull(i - 1)
@@ -574,7 +576,7 @@ fun SignatureScreen(onUse: (Uri, SignatureWork, java.io.File?, String) -> Unit, 
 @Composable
 private fun PhotoViewer(
     works: List<GalleryWork>, start: Int, vm: SignatureViewModel, favorites: Set<String>, opening: String?, error: String?,
-    onClose: () -> Unit, onUse: (GalleryWork) -> Unit, onDelete: (GalleryWork) -> Unit,
+    onClose: () -> Unit, onUse: (GalleryWork, Boolean) -> Unit, onDelete: (GalleryWork) -> Unit,
 ) {
     // Márgenes de las barras del sistema medidos en la pantalla (la ventana del diálogo no siempre los recibe:
     // en algunos Motorola con botones de navegación el visor quedaba corrido y los botones debajo de la barra).
@@ -593,16 +595,19 @@ private fun PhotoViewer(
         val pager = rememberPagerState(initialPage = start) { works.size }
         val note by vm.note.collectAsStateWithLifecycle()
         var askWallpaper by remember { mutableStateOf<GalleryWork?>(null) }
+        // Un toque en la foto oculta o muestra los botones, para verla limpia.
+        var controls by rememberSaveable { mutableStateOf(true) }
         askWallpaper?.let { gw ->
             AlertDialog(
                 onDismissRequest = { askWallpaper = null },
                 title = { Text("Usar «${gw.work.title}» de fondo") },
-                text = { Text("La imagen sola, sin reloj, recortada a tu pantalla. Para el reloj en vivo usá «Usar en Studio».") },
+                text = { Text("La imagen sola, sin reloj, recortada a tu pantalla. «Con efecto de ambiente» la abre en Studio sin reloj para sumarle lluvia, nieve, niebla o luz según la hora.") },
                 confirmButton = {
                     Column(horizontalAlignment = Alignment.End) {
                         TextButton(onClick = { askWallpaper = null; vm.setAsWallpaper(gw.base, gw.work, WallpaperApplier.Target.LOCK) }) { Text("Pantalla de bloqueo") }
                         TextButton(onClick = { askWallpaper = null; vm.setAsWallpaper(gw.base, gw.work, WallpaperApplier.Target.HOME) }) { Text("Pantalla de inicio") }
                         TextButton(onClick = { askWallpaper = null; vm.setAsWallpaper(gw.base, gw.work, WallpaperApplier.Target.BOTH) }) { Text("Las dos") }
+                        TextButton(onClick = { askWallpaper = null; onUse(gw, true) }) { Text("Con efecto de ambiente") }
                         TextButton(onClick = { askWallpaper = null }) { Text("Cancelar") }
                     }
                 },
@@ -613,22 +618,26 @@ private fun PhotoViewer(
                 val gw = works[page]
                 LaunchedEffect(gw.base, gw.work.id) { vm.loadThumb(gw.base, gw.work); vm.loadPreview(gw.base, gw.work) }
                 val img = vm.previews[gw.base + gw.work.image] ?: vm.thumbs[gw.base + gw.work.thumb]
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { controls = !controls },
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (img != null) Image(img, contentDescription = gw.work.title, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
                     else CircularProgressIndicator(color = Aura.tokens.accent)
                 }
             }
             val current = works.getOrNull(pager.currentPage)
-            TextButton(onClick = onClose, enabled = opening == null, modifier = Modifier.align(Alignment.TopEnd).padding(top = top, end = sides.second).padding(8.dp)) {
+            if (controls) TextButton(onClick = onClose, enabled = opening == null, modifier = Modifier.align(Alignment.TopEnd).padding(top = top, end = sides.second).padding(8.dp)) {
                 Text("Cerrar", color = Color.White)
             }
-            if (current != null) {
+            if (current != null && controls) {
                 val w = current.work
                 Column(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .background(Color.Black.copy(alpha = 0.6f))
-                        // El visor se dibuja debajo de la barra de navegación: se deja su alto (y un mínimo).
-                        .padding(bottom = maxOf(bottom, 24.dp), start = sides.first, end = sides.second)
+                        // El visor se dibuja debajo de la barra de navegación: se deja su alto (y un mínimo) y un poco más,
+                        // para que los botones no queden pegados a los de navegación.
+                        .padding(bottom = maxOf(bottom, 24.dp) + 28.dp, start = sides.first, end = sides.second)
                         .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
                 ) {
                     Text(w.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2)
@@ -642,7 +651,7 @@ private fun PhotoViewer(
                         TextButton(enabled = opening == null, onClick = { onDelete(current) }) { Text("Borrar", color = Color.White) }
                         TextButton(enabled = opening == null, onClick = { askWallpaper = current }) { Text("Fondo", color = Color.White) }
                         Spacer(Modifier.weight(1f))
-                        Button(enabled = opening == null, onClick = { onUse(current) }) {
+                        Button(enabled = opening == null, onClick = { onUse(current, false) }) {
                             if (opening == w.id) CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), strokeWidth = 2.dp)
                             else Text("Usar en Studio")
                         }

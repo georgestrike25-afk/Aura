@@ -157,11 +157,18 @@ class AppScreensTest {
             // Los botones del visor se ven enteros y responden (en algunos teléfonos quedaban bajo la barra).
             assertReachable("Usar en Studio", navBar)
             assertReachable("Cerrar", 0)
+            // Un toque en la foto oculta los botones; otro los vuelve a mostrar.
+            device.click(device.displayWidth / 2, device.displayHeight / 3)
+            org.junit.Assert.assertTrue("Los botones no se ocultaron", device.wait(Until.gone(By.text("Usar en Studio")), 5_000))
+            shot("signature_viewer_clean")
+            device.click(device.displayWidth / 2, device.displayHeight / 3)
+            assertNotNull("Los botones no volvieron", device.wait(Until.findObject(By.text("Usar en Studio")), 5_000))
             tap("☆ Favorito")
             assertNotNull("Favorito no respondió", device.wait(Until.findObject(By.text("★ Favorito")), 5_000))
             tap("★ Favorito")
             // Usar la obra sola como fondo de bloqueo.
             tap("Fondo")
+            assertNotNull("Falta la opción con efecto de ambiente", device.wait(Until.findObject(By.text("Con efecto de ambiente")), 5_000))
             tap("Pantalla de bloqueo")
             assertNotNull("No avisó que puso el fondo", device.wait(Until.findObject(By.textContains("fondo de bloqueo")), 20_000))
             shot("signature_wallpaper")

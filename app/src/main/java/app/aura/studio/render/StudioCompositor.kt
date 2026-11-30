@@ -81,6 +81,12 @@ class StudioCompositor(private val painter: ClockPainter) {
      * Cada dígito independiente puede ir delante o detrás por su cuenta.
      */
     fun drawClock(c: Canvas, w: Int, h: Int, design: app.aura.core.studio.ClockDesign, extras: ClockExtras, backdrop: Backdrop?, subject: Bitmap?, phase: Float = 0f, tint: Int = 0) {
+        if (!design.showClock) {
+            // Solo la foto con el ambiente: sin hora, fecha ni clima.
+            subject?.let { c.drawBitmap(it, 0f, 0f, null) }
+            AtmospherePainter.drawTint(c, tint)
+            return
+        }
         if (subject == null) {
             AtmospherePainter.drawTint(c, tint)
             painter.draw(c, w, h, design, extras, backdrop, phase = phase)

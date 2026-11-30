@@ -50,6 +50,7 @@ import app.aura.core.studio.StudioProject
 import app.aura.studio.mask.MaskRenderer
 import app.aura.studio.mask.SubjectSegmenter
 import app.aura.studio.render.AtmospherePainter
+import app.aura.core.studio.AtmosphereEffect
 import app.aura.studio.render.ClockExtrasBuilder
 import app.aura.studio.render.ClockPainter
 import app.aura.studio.render.StudioCompositor
@@ -309,15 +310,31 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun createFromPhoto(uri: Uri, onCreated: (String) -> Unit) = createFromPhoto(uri, null, onCreated = onCreated)
 
+    /** Pestaña con la que abre el editor la próxima vez (se usa una sola vez). */
+    private var startTab: String? = null
+    fun takeStartTab(): String? = startTab.also { startTab = null }
+
     fun createFromPhoto(
         uri: Uri, title: String?, design: ClockDesign? = null, mask: java.io.File? = null,
-        source: SignatureSource? = null, onCreated: (String) -> Unit,
+        source: SignatureSource? = null, clockless: Boolean = false, onCreated: (String) -> Unit,
     ) {
         viewModelScope.launch {
             _busy.value = "Importando foto…"
             try {
                 val name = title ?: ("Diseño " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("d/M HH:mm")))
-                val project = repo.create(uri, name, design, mask, source)
+                var project = repo.create(uri, name, design, mask, source)
+                if (clockless) {
+                    // Foto sola con efecto de ambiente: sin reloj y con el ambiente prendido (polvo luminoso de arranque).
+                    project = project.copy(
+                        design = project.design.copy(showClock = false),
+                        atmosphere = project.atmosphere.copy(
+                            enabled = true,
+                            effect = if (project.atmosphere.effect == AtmosphereEffect.NONE) AtmosphereEffect.DUST else project.atmosphere.effect,
+                        ),
+                    )
+                    repo.save(project)
+                    startTab = "ATMOSPHERE"
+                }
                 unsavedNew += project.id
                 onCreated(project.id)
             } catch (e: CancellationException) {

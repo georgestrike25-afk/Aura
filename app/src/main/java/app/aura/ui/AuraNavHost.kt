@@ -130,13 +130,13 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
                 }
                 composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
                 composable(Routes.SIGNATURE) {
-                    app.aura.signature.SignatureScreen(onUse = { uri, work, mask, base ->
+                    app.aura.signature.SignatureScreen(onUse = { uri, work, mask, base, clockless ->
                         // Las obras publicadas guardan de dónde salieron: así el diseño se puede compartir con un código.
                         val source = base.takeIf { it != app.aura.core.signature.Signature.LOCAL_BASE }?.let {
                             app.aura.core.studio.SignatureSource(it, work.id, work.title, work.image, work.thumb, work.mask)
                         }
-                        studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask, source) { id ->
-                            nav.navigate(Routes.studioEditor(id, work.recommendedDesign == null))
+                        studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask, source, clockless) { id ->
+                            nav.navigate(Routes.studioEditor(id, !clockless && work.recommendedDesign == null))
                         }
                     })
                 }

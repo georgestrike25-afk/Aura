@@ -419,6 +419,9 @@ internal fun AtmosphereOverlay(a: app.aura.core.studio.Atmosphere, area: IntSize
 @Composable
 internal fun ColumnScope.AtmospherePanel(vm: StudioViewModel, p: StudioProject) {
     val a = p.atmosphere
+    LabeledRow("Mostrar reloj, fecha y clima", supporting = "Apagado: solo la foto con el efecto de ambiente") {
+        Switch(p.design.showClock, { v -> vm.design { it.copy(showClock = v) } })
+    }
     LabeledRow("Aura Atmosphere") {
         Switch(a.enabled, { v -> vm.atmosphere { it.copy(enabled = v) } })
     }

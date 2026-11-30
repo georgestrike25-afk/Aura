@@ -27,6 +27,8 @@ enum class ClockLayout { HORIZONTAL, VERTICAL }
  */
 @Serializable
 data class ClockDesign(
+    /** Apagado: el fondo es solo la foto (con el ambiente), sin hora, fecha ni clima. */
+    val showClock: Boolean = true,
     val font: FontChoice = FontChoice.THIN,
     /** Fuente para números incluida en Aura (id de recurso, p. ej. "clock_bebas"); null = fuente del sistema [font]. */
     val customFont: String? = null,
