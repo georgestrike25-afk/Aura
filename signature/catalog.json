@@ -1759,6 +1759,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-hilo-que-se-volvio-rai-e6c23a342ae3",
+          "title": "El hilo que se volvió raíz",
+          "image": "photos/0997981559c6ef5d6337afec.webp",
+          "thumb": "photos/0997981559c6ef5d6337afec-thumb.webp",
+          "dhash": "ffffff3f1f13106d61869d4565792f4b5d223f50597d934f6e8335536526445738586b425866384f5e2d4c5f2843522d424e273c48243f4f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-lengua-de-la-arcilla-ebb2e5acf417",
+          "title": "La lengua de la arcilla",
+          "image": "photos/964fa0164c8b007feb1926e7.webp",
+          "thumb": "photos/964fa0164c8b007feb1926e7-thumb.webp",
+          "dhash": "e0c060101200010782846d7d836b828971868d757d6f5783856c878a72899078673f2787674b878269878d75583a257d6e5580826a7f826b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-roca-que-se-volvio-esp-8c148f615a87",
+          "title": "La roca que se volvió espuma",
+          "image": "photos/f57ea2abdda8e1e0e838e988.webp",
+          "thumb": "photos/f57ea2abdda8e1e0e838e988-thumb.webp",
+          "dhash": "d1e198e7e0f103c3e2d4c5dfd2c4ded1c3ddd1c3e4d2bcd7c8b5e2d3c1e3d4c38b7964796c5d9a8f81b4a99c74634f776a5a8a807392897d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-sal-que-aprendio-a-vol-781054761cde",
+          "title": "La sal que aprendió a volar",
+          "image": "photos/f4dfd692aef1d4c517d6f06b.webp",
+          "thumb": "photos/f4dfd692aef1d4c517d6f06b-thumb.webp",
+          "dhash": "7f5f1fbff7ffed99ac90b4aa8fb3a68bb09f86acb799bab497b8af93b4a68cb0cda8bbc2a0b6b899b1aa8eaaa88894a2828f967b8e91788e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
