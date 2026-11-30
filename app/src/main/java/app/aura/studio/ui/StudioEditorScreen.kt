@@ -886,6 +886,23 @@ private fun ProposalPager(
 ) {
     Column(Modifier.fillMaxSize()) {
         val pager = androidx.compose.foundation.pager.rememberPagerState { proposals.size }
+        // Tocar la propuesta la muestra a pantalla completa, como quedaría de fondo.
+        var fullView by remember { mutableStateOf<StudioViewModel.DesignPreview?>(null) }
+        fullView?.let { shown ->
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { fullView = null },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+            ) {
+                app.aura.signature.FullScreenDialogWindowPublic()
+                Box(
+                    Modifier.fillMaxSize().background(Color.Black).clickable { fullView = null }
+                        .semantics { contentDescription = "Vista previa de la propuesta" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(shown.image, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+            }
+        }
         // Tanda nueva: vuelve a la primera.
         LaunchedEffect(proposals) { pager.scrollToPage(0) }
         // Se desliza hacia arriba y abajo; solo se mueven las imágenes (se asoman la anterior y la siguiente).
@@ -898,7 +915,7 @@ private fun ProposalPager(
                 Image(
                     choice.image, contentDescription = choice.proposal.title,
                     modifier = Modifier.aspectRatio(viewModel.screen.width / viewModel.screen.height.toFloat(), matchHeightConstraintsFirst = true)
-                        .clip(RoundedCornerShape(22.dp)),
+                        .clip(RoundedCornerShape(22.dp)).clickable { fullView = choice },
                 )
             }
         }

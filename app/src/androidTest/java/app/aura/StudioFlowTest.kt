@@ -530,6 +530,13 @@ class StudioFlowTest {
             assertTrue(model.proposals.value.all { it.proposal.design.selectedInformationMode == ClockInformationMode.PURE })
             device.waitForIdle()
             device.takeScreenshot(File(out, "autodesign_pantalla_solo_hora.png"))
+            // Tocar la propuesta la abre a pantalla completa; atrás la cierra.
+            device.findObject(By.desc(model.proposals.value.first().proposal.title))?.click()
+            assertNotNull("vista previa", device.wait(Until.findObject(By.desc("Vista previa de la propuesta")), 10_000))
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_vista_previa.png"))
+            device.pressBack()
+            assertNotNull(device.wait(Until.findObject(By.text("Aplicar")), 10_000))
             // Los botones se ven enteros (también con la barra de tres botones de la segunda pasada).
             val apply = device.findObject(By.text("Aplicar"))
             assertTrue("«Aplicar» entra en pantalla", apply.visibleBounds.bottom <= device.displayHeight && apply.visibleBounds.height() > 0)
