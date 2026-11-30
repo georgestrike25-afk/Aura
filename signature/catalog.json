@@ -45,6 +45,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-30"
+        },
+        {
+          "id": "el-taller-de-las-ruedas-d50626de3397",
+          "title": "El taller de las ruedas",
+          "image": "photos/f809cecc006b9184f4510615.webp",
+          "thumb": "photos/f809cecc006b9184f4510615-thumb.webp",
+          "dhash": "f7e7e3f1ad9d7c4f726f482b40321b4446154042685a423d392c2c433f1c4a4d4d3a2946382b2a36330f3d41664f3a654f3c4d4d442d4341",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-cancha-de-todos-bc8ff3f09a49",
+          "title": "La cancha de todos",
+          "image": "photos/59fe6be2cc1bd70ae14851e0.webp",
+          "thumb": "photos/59fe6be2cc1bd70ae14851e0-thumb.webp",
+          "dhash": "fffffffdfb7f3ea9b396b8af93b5a98fb2a38aafcdaac6c9a7c4c2a2c1bd9ebee0afb6d6a8b6c69dada88599926f72886a727c616a6d565e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-musica-del-patio-8e9ee49d10c2",
+          "title": "La música del patio",
+          "image": "photos/e379858d10fe1b4fb2b46476.webp",
+          "thumb": "photos/e379858d10fe1b4fb2b46476-thumb.webp",
+          "dhash": "fd71f4a92bb2c8ca4f6e82405c6e3651613a5566324b5c29404f3048563a53632036431f34412035422b414f1c313e1427331528341d323f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-ronda-de-los-cuentos-ae4ed049dc5b",
+          "title": "La ronda de los cuentos",
+          "image": "photos/3a6d474b8ad9048eaf48c3cf.webp",
+          "thumb": "photos/3a6d474b8ad9048eaf48c3cf-thumb.webp",
+          "dhash": "8f17ffffbbc8d59abc9368bc9368bb9165b68d61c7a075c0986cb78f64b28a609374548465447757377f5e415f442f5b3e28573d24523d25",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
