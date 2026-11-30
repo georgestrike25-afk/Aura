@@ -185,14 +185,20 @@ class AppScreensTest {
             // Un toque mientras la lista todavía se desliza solo la frena: se espera y se reintenta.
             val added = (0 until 3).any {
                 var second = findDesc(mine[1]) ?: error("No aparece la segunda")
-                if (second.visibleBounds.centerY() > device.displayHeight / 2) {
-                    device.swipe(device.displayWidth / 2, second.visibleBounds.centerY(), device.displayWidth / 2, device.displayHeight / 3, 40)
+                // El deslizamiento empieza por encima de la barra (si empieza sobre ella, la lista no se mueve).
+                var tries = 0
+                while (second.visibleBounds.top > device.displayHeight / 2 && tries++ < 4) {
+                    device.swipe(device.displayWidth / 2, device.displayHeight / 2, device.displayWidth / 2, device.displayHeight / 4, 40)
+                    Thread.sleep(800)
+                    second = findDesc(mine[1]) ?: error("No aparece la segunda")
                 }
                 Thread.sleep(1500)
                 second = findDesc(mine[1]) ?: error("No aparece la segunda")
-                second.click()
+                val b = second.visibleBounds
+                device.click(b.centerX(), b.top + minOf(b.height() / 2, 60))
                 device.wait(Until.hasObject(By.text("2 elegidas")), 3_000)
             }
+            if (!added) shot("signature_select_fallo")
             org.junit.Assert.assertTrue("No sumó la segunda", added)
             shot("signature_select")
             tap("Borrar")
