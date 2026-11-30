@@ -512,7 +512,7 @@ class StudioFlowTest {
 
     /** AutoDesign: 4 propuestas grandes que se deslizan, solo la hora o con fecha y clima, y composición a mano. */
     @Test
-    fun autoDesignShowsFourProposalsWithOrWithoutDateAndWeather() = runBlocking {
+    fun autoDesignShowsFourProposalsWithOrWithoutDateAndWeather(): Unit = runBlocking {
         val repo = context.aura.studio
         val project = repo.create(syntheticPhoto(), "AutoDesign de prueba")
         val device = UiDevice.getInstance(instrumentation)
