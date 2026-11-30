@@ -73,6 +73,16 @@ data class ClockDesign(
     val material: ClockMaterial = ClockMaterial.METAL,
     /** Dirección desde la que llega la luz, en grados (0 = derecha, 90 = abajo; 225 = arriba a la izquierda). */
     val lightAngle: Int = 225,
+    /** Color de la luz: tiñe el reflejo, el borde iluminado y el baño de luz (blanco = luz neutra). */
+    val lightColor: Int = Brand.WHITE,
+    /**
+     * Punto de la pantalla de donde sale la luz (fracciones; −1 = sin punto, se usa [lightAngle]). Con punto,
+     * cada número se ilumina del lado que lo mira y su sombra cae del otro lado.
+     */
+    val lightX: Float = -1f,
+    val lightY: Float = -1f,
+    /** 0–100: cuánto se nota el baño de luz de color sobre los números, más fuerte cerca de la luz. */
+    val lightGlow: Int = 0,
     /** Intensidades 0–100. */
     val shadow: Int = 55,
     val depth: Int = 40,
@@ -114,6 +124,9 @@ data class ClockDesign(
         spread = spread.coerceIn(0f, 1f),
         warp = if (warp.size == 8 && warp.any { it != 0f }) warp.map { it.coerceIn(-1f, 1f) } else emptyList(),
         lightAngle = Math.floorMod(lightAngle, 360),
+        lightX = if (lightX < 0f || lightY < 0f) -1f else lightX.coerceIn(0f, 1f),
+        lightY = if (lightX < 0f || lightY < 0f) -1f else lightY.coerceIn(0f, 1f),
+        lightGlow = lightGlow.coerceIn(0, 100),
         shadow = shadow.coerceIn(0, 100),
         depth = depth.coerceIn(0, 100),
         bevel = bevel.coerceIn(0, 100),

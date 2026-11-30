@@ -465,6 +465,51 @@ class StudioFlowTest {
         repo.delete(project.id)
     }
 
+    /** Luz de la foto: el reloj se ilumina desde la fuente de luz (un zorro de brasas) y con su color naranja. */
+    @Test
+    fun theClockTakesTheLightOfThePhoto() {
+        val w = 540
+        val h = 1170
+        val photo = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(photo).apply {
+            drawColor(0xFF0E1A2E.toInt())
+            drawCircle(150f, 640f, 90f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.RadialGradient(150f, 640f, 90f, 0xFFFFB25A.toInt(), 0xFFE0601A.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            })
+        }
+        val small = Bitmap.createScaledBitmap(photo, 72, 156, true)
+        val px = IntArray(72 * 156).also { small.getPixels(it, 0, 72, 0, 0, 72, 156) }
+        val source = app.aura.core.studio.PhotoLight.find(px, 72, 156)
+        assertNotNull("encuentra la luz", source)
+        val painter = ClockPainter(StudioFonts.resolver(context))
+        val base = app.aura.core.studio.ClockDesign(centerX = 0.72f, centerY = 0.5f, size = 0.28f, layout = app.aura.core.studio.ClockLayout.VERTICAL)
+            .withMaterial(ClockMaterial.METAL).copy(customFont = "clock_anton")
+        val lit = base.copy(
+            lightAngle = app.aura.core.studio.PhotoLight.angleFrom(base.centerX, base.centerY, source!!, h / w.toFloat()),
+            lightColor = source.color, lightX = source.x, lightY = source.y, lightGlow = 45,
+        )
+        fun render(d: app.aura.core.studio.ClockDesign) = photo.copy(Bitmap.Config.ARGB_8888, true).also {
+            painter.draw(Canvas(it), w, h, d, ClockExtras("01", ":51", null))
+        }
+        val before = render(base)
+        val after = render(lit)
+        // Lado del reloj que mira a la luz (izquierda): más cálido con la luz de la foto.
+        fun warmth(b: Bitmap): Double {
+            var sum = 0.0
+            var n = 0
+            for (y in 380 until 790 step 3) for (x in 300 until 390 step 3) {
+                val c = b.getPixel(x, y)
+                if (Color.alpha(c) > 0 && c != 0xFF0E1A2E.toInt()) { sum += Color.red(c) - Color.blue(c); n++ }
+            }
+            return if (n == 0) 0.0 else sum / n
+        }
+        assertTrue("el lado de la luz toma su color: ${warmth(before)} → ${warmth(after)}", warmth(after) > warmth(before) + 10)
+        val sheet = Bitmap.createBitmap(w * 2 + 20, h, Bitmap.Config.ARGB_8888)
+        Canvas(sheet).apply { drawColor(Color.BLACK); drawBitmap(before, 0f, 0f, null); drawBitmap(after, w + 20f, 0f, null) }
+        save("studio_luz_de_la_foto", sheet)
+        listOf(photo, small, before, after, sheet).forEach { it.recycle() }
+    }
+
     /** AutoDesign: 4 propuestas grandes que se deslizan, solo la hora o con fecha y clima, y composición a mano. */
     @Test
     fun autoDesignShowsFourProposalsWithOrWithoutDateAndWeather() = runBlocking {

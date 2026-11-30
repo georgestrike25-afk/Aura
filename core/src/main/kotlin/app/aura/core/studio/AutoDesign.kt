@@ -5,6 +5,7 @@ import app.aura.core.time.HourFormat
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
@@ -260,6 +261,8 @@ object AutoDesign {
     ) {
         val aspect = h / w.toFloat()
         val traits = Fusion.analyze(px, w, h, floatArrayOf(0f, 0f, 1f, 1f))
+        /** La luz de la foto (el zorro de brasas, una vela, el sol), si hay una que se destaque. */
+        val light: PhotoLight.Source? by lazy { PhotoLight.find(px, w, h) }
     }
 
     private fun pick(pool: List<String>, rnd: Random, used: Set<String>): Pair<String, Pair<Float, Float>> {
@@ -430,6 +433,13 @@ object AutoDesign {
             artistic = ArtisticClock(enabled = true),
         ).withMaterial(material)
         if (material.isElement) d = d.copy(elementIntensity = rnd.nextInt(30, 56), textureScale = rnd.nextInt(30, 70))
+        // Con una luz en la foto, el reloj se ilumina desde ahí y con su color; la sombra cae del otro lado.
+        c.light?.let { l ->
+            d = d.copy(
+                lightAngle = PhotoLight.angleFrom(x, y, l, c.aspect), lightColor = l.color, lightX = l.x, lightY = l.y,
+                lightGlow = (l.strength * 90f).roundToInt().coerceIn(18, 50),
+            )
+        }
         // Integrado a la foto: camaleón casi siempre (las cifras toman la textura y el color de lo que tienen
         // detrás, con un «lift» suave para que se sigan leyendo), transparencia y sombras mínimas. Sin brillos.
         if (!material.isElement && rnd.nextInt(20) < 17) {

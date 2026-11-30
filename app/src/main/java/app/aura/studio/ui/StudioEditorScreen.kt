@@ -592,7 +592,32 @@ private fun ColumnScope.EffectsPanel(vm: StudioViewModel, p: StudioProject) {
         Text(if (d.material == ClockMaterial.NEON) "Color del neón" else "Tinte", style = MaterialTheme.typography.bodyMedium)
         ColorSwatches(INKS.map { Color(it) }, Color(d.accentColor), { c -> vm.design { it.copy(accentColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
     }
-    StudioSlider("Dirección de la luz", d.lightAngle.toFloat(), 0f..359f, "${d.lightAngle}°", { v -> vm.designLive { it.copy(lightAngle = v.roundToInt()) } }, vm::commit)
+    // Luz: desde la foto (dónde está y de qué color) o a mano.
+    Button(
+        onClick = { vm.lightFromPhoto() },
+        colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
+        modifier = Modifier.padding(top = 6.dp),
+    ) { Text("Tomar la luz de la foto") }
+    if (d.lightX >= 0f) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "La luz sale de un punto de la foto: cada número se ilumina de su lado.",
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { vm.design { it.copy(lightX = -1f, lightY = -1f) } }) { Text("Quitar") }
+        }
+    }
+    StudioSlider(
+        "Dirección de la luz", d.lightAngle.toFloat(), 0f..359f, "${d.lightAngle}°",
+        // Moverla a mano deja de usar el punto de la foto.
+        { v -> vm.designLive { it.copy(lightAngle = v.roundToInt(), lightX = -1f, lightY = -1f) } }, vm::commit,
+    )
+    Text("Color de la luz", style = MaterialTheme.typography.bodyMedium)
+    val harmony by vm.harmony.collectAsStateWithLifecycle()
+    val lightChoices = (listOf(Color.White, Color(0xFFFFB061), Color(0xFFFF7A3D), Color(0xFFFFD98A), Color(0xFF9CC8FF), Color(0xFFC9A2FF)) +
+        harmony?.first?.palette.orEmpty().map { Color(it) }).distinct()
+    ColorSwatches(lightChoices, Color(d.lightColor), { c -> vm.design { it.copy(lightColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+    StudioSlider("Baño de luz", d.lightGlow.toFloat(), 0f..100f, "${d.lightGlow}", { v -> vm.designLive { it.copy(lightGlow = v.roundToInt()) } }, vm::commit)
     StudioSlider("Sombra", d.shadow.toFloat(), 0f..100f, "${d.shadow}", { v -> vm.designLive { it.copy(shadow = v.roundToInt()) } }, vm::commit)
     StudioSlider("Profundidad (relieve)", d.depth.toFloat(), 0f..100f, "${d.depth}", { v -> vm.designLive { it.copy(depth = v.roundToInt()) } }, vm::commit)
     StudioSlider("Bisel", d.bevel.toFloat(), 0f..100f, "${d.bevel}", { v -> vm.designLive { it.copy(bevel = v.roundToInt()) } }, vm::commit)

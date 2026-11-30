@@ -51,6 +51,7 @@ import app.aura.studio.mask.MaskRenderer
 import app.aura.studio.mask.SubjectSegmenter
 import app.aura.studio.render.AtmospherePainter
 import app.aura.core.studio.AtmosphereEffect
+import app.aura.core.studio.PhotoLight
 import app.aura.studio.render.ClockExtrasBuilder
 import app.aura.studio.render.ClockPainter
 import app.aura.studio.render.StudioCompositor
@@ -790,6 +791,40 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             }
             val traits = Fusion.analyze(px, w, h, region)
             _harmony.value = traits to Fusion.harmonize(traits)
+        }
+    }
+
+    /**
+     * Busca la luz de la foto (lo más luminoso: un zorro de brasas, una vela, el sol) y hace que el reloj se ilumine
+     * desde ahí y con su color: reflejo y borde del lado de la luz, sombra del otro lado.
+     */
+    fun lightFromPhoto() {
+        val p = current ?: return
+        val src = previewPhoto ?: return
+        viewModelScope.launch {
+            val source = withContext(Dispatchers.Default) {
+                val (pw, ph) = previewSize
+                val w = 72
+                val h = (w * ph / pw.toFloat()).roundToInt().coerceAtLeast(1)
+                val small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                renderLock.withLock { compositor.drawPhoto(android.graphics.Canvas(small), w, h, src, p) }
+                val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+                small.recycle()
+                PhotoLight.find(px, w, h)
+            }
+            if (source == null) {
+                _message.value = "No encontré una luz que se destaque en la foto. Podés elegir la dirección y el color a mano."
+                return@launch
+            }
+            val aspect = previewSize.let { it.second / it.first.toFloat() }
+            design {
+                it.copy(
+                    lightAngle = PhotoLight.angleFrom(it.centerX, it.centerY, source, aspect),
+                    lightColor = source.color, lightX = source.x, lightY = source.y,
+                    lightGlow = it.lightGlow.takeIf { g -> g > 0 } ?: 35,
+                    reflection = it.reflection.coerceAtLeast(30), bevel = it.bevel.coerceAtLeast(25),
+                )
+            }
         }
     }
 
