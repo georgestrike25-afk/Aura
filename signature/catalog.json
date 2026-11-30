@@ -3397,6 +3397,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-30"
+        },
+        {
+          "id": "el-baku-de-la-madrugada-ab85a4a52157",
+          "title": "El baku de la madrugada",
+          "image": "photos/7cfa049f38e305b726b69f4d.webp",
+          "thumb": "photos/7cfa049f38e305b726b69f4d-thumb.webp",
+          "dhash": "07070749c9464405e0cdb7ead9c5eddbc7e9d7c2aa8f6dc3aa8cd3bca0cfb99e644e307156368e6f4b94795a49381f5b45297258386e583c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-barometz-de-la-tierra--8eb0b64dd409",
+          "title": "El barometz de la tierra roja",
+          "image": "photos/a7ef74a670335c8d521b5740.webp",
+          "thumb": "photos/a7ef74a670335c8d521b5740-thumb.webp",
+          "dhash": "0403154c69f1fcf87d846c82886f8c8b72978a707d846b848569867d5e92816374795f6c6a4d6f67498474555e634c56553c564a2f5f4c2f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-caladrius-de-la-piedra-b352fac672f5",
+          "title": "El caladrius de la piedra blanca",
+          "image": "photos/d5af33b5a1484a7f41b772b4.webp",
+          "thumb": "photos/d5af33b5a1484a7f41b772b4-thumb.webp",
+          "dhash": "ff7f6f4f1d33357c55788c4f728841657c32566e537b915f82964e7187385d75537a8f728a96567384446b8463879b68808b496678446981",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-tortuga-del-horizonte-93adf20d43a0",
+          "title": "La tortuga del horizonte",
+          "image": "photos/4578012e3e8eae35a0c9b237.webp",
+          "thumb": "photos/4578012e3e8eae35a0c9b237-thumb.webp",
+          "dhash": "fffffffff3f8f8f7ae8baca788aba084a99880a6cea0b6c098b3b492b0aa8dadcfa0a7a6838a8f7583987d949d7985735e6a605363685a70",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
