@@ -84,5 +84,13 @@ object FontMetrics {
         "clock_aura_monolito" to (0.613f to 0.884f),
         "clock_aura_origami" to (0.631f to 0.818f),
         "clock_aura_pliegue" to (0.530f to 0.784f),
+        "clock_aura_avant" to (0.400f to 0.892f),
+        "clock_aura_fragment" to (0.638f to 0.798f),
+        "clock_aura_kinetic" to (0.724f to 0.768f),
+        "clock_aura_noir" to (0.570f to 0.760f),
+        "clock_aura_orbit" to (0.795f to 0.692f),
+        "clock_aura_renaissance" to (0.649f to 0.726f),
+        "clock_aura_silhouette" to (0.601f to 0.722f),
+        "clock_aura_velvet" to (0.607f to 0.718f),
     )
 }

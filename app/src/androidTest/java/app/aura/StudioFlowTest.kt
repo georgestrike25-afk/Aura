@@ -307,7 +307,7 @@ class StudioFlowTest {
         val fonts = app.aura.studio.render.StudioFonts
         val painter = app.aura.studio.render.ClockPainter(fonts.resolver(context))
         val mine = fonts.all.filter { it.group == app.aura.studio.render.FontFamilyGroup.AURA }
-        assertEquals(12, mine.size)
+        assertTrue("faltan fuentes Aura", mine.size >= 20)
         val w = 1080
         val h = 1500
         val sheet = Bitmap.createBitmap(w, h / 2 * ((mine.size + 1) / 2), Bitmap.Config.ARGB_8888)
