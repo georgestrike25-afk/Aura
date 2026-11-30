@@ -3303,16 +3303,6 @@
           "height": 3120
         },
         {
-          "id": "el-unicornio-del-salitral-4e87690396f0",
-          "title": "El unicornio del salitral",
-          "image": "photos/792335f20e7d4bbd3fc808de.webp",
-          "thumb": "photos/792335f20e7d4bbd3fc808de-thumb.webp",
-          "dhash": "0f071b3373c3c3432224303834423234441a25355141494e41473739462931426e504c45373340393e48424e684d474a3b3856484a56494d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-26"
-        },
-        {
           "id": "el-kitsune-de-las-hojas-q-729881fa74bf",
           "title": "El kitsune de las hojas quietas",
           "image": "photos/3abcd821fe58363d4c4a27a5.webp",
@@ -3321,15 +3311,6 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
-        },
-        {
-          "id": "la-salamandra-de-las-bras-c5c4a4843fae",
-          "title": "La salamandra de las brasas",
-          "image": "photos/95153661f69087778cc429bc.webp",
-          "thumb": "photos/95153661f69087778cc429bc-thumb.webp",
-          "dhash": "63850d0e3378623b1f14191d131921161e21151d21161c2b1a202e1c2426192039242a341e22321e23362026362227311e222d1c202d1b1f",
-          "width": 1440,
-          "height": 3120
         },
         {
           "id": "el-fenix-de-la-ceniza-fri-cf974173bc54",
@@ -3357,16 +3338,6 @@
           "image": "photos/e06ffb985fee75b438025462.webp",
           "thumb": "photos/e06ffb985fee75b438025462-thumb.webp",
           "dhash": "83cf071419130edb3c545f415a644c5e603c4a46435b654860674557543a4843445b64495f65485b5a3f4e4c3e535950656a4d5c5c394340",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-pegaso-de-la-bajamar-8a87daed52fb",
-          "title": "El pegaso de la bajamar",
-          "image": "photos/8461ac76360dd52a6b625a9a.webp",
-          "thumb": "photos/8461ac76360dd52a6b625a9a-thumb.webp",
-          "dhash": "0714240878606920aac1edacc1edadc2ebadc1ecbfc9edc1caeec2caebc9cdeec8b9d4c1afc0c5b2c2ddc4d89d8ea4a08b99af94a3c5a4b6",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
