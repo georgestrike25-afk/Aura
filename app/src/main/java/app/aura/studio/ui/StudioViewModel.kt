@@ -393,6 +393,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         proposalSalt = System.nanoTime()
         _autoComposition.value = null
         _autoReading.value = null
+        _autoSubjectSide.value = null
         _preview.value = null
         _maskOverlay.value = null
         gestureBase = null
@@ -668,6 +669,16 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         generateProposals()
     }
 
+    /** Lado del sujeto indicado a mano en «Lateral» (−1 izquierda, 1 derecha; null = el que se lee de la foto). */
+    private val _autoSubjectSide = MutableStateFlow<Int?>(null)
+    val autoSubjectSide = _autoSubjectSide.asStateFlow()
+
+    fun setAutoSubjectSide(side: Int) {
+        if (_busy.value != null) return
+        _autoSubjectSide.value = side
+        generateProposals()
+    }
+
     fun setAutoWithInfo(on: Boolean) {
         if (_busy.value != null || _autoWithInfo.value == on) return
         _autoWithInfo.value = on
@@ -739,6 +750,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                             pixels, analysisWidth, analysisHeight, subject, round, reference, themedFonts,
                             salt = proposalSalt, avoidFonts = recentFonts.toSet(), recentStyles = recentStyles,
                             count = 4, composition = _autoComposition.value, withInformation = _autoWithInfo.value,
+                            subjectSide = _autoSubjectSide.value,
                         )
                     }
                 }

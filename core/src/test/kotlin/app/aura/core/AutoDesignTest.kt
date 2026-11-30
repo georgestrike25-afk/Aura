@@ -218,6 +218,12 @@ class AutoDesignTest {
         // Composición elegida a mano: todas las propuestas son de esa composición.
         val forced = AutoDesign.propose(forest, width, height, side, 0, count = 6, composition = AutoDesign.Composition.GIANT)
         assertTrue(forced.all { pr -> AutoDesign.Style.entries.first { it.title == pr.title } in AutoDesign.Composition.GIANT.styles })
+        // Sin máscara, el lado indicado a mano: sujeto a la derecha → columna a la izquierda.
+        val manual = AutoDesign.propose(forest, width, height, null, 0, count = 4, composition = AutoDesign.Composition.SIDE, subjectSide = 1)
+        val columns = manual.filter { it.title == AutoDesign.Style.COLUMN.title || it.title == AutoDesign.Style.LATERAL.title }
+        assertTrue(columns.isNotEmpty() && columns.all { it.design.centerX < 0.5f })
+        val left = AutoDesign.propose(forest, width, height, null, 0, count = 4, composition = AutoDesign.Composition.SIDE, subjectSide = -1)
+        assertTrue(left.filter { it.title == AutoDesign.Style.COLUMN.title || it.title == AutoDesign.Style.LATERAL.title }.all { it.design.centerX > 0.5f })
         // Sin sujeto: igual da 6.
         assertEquals(6, AutoDesign.propose(forest, width, height, null, 0, count = 6).size)
     }

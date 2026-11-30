@@ -556,6 +556,19 @@ class StudioFlowTest {
             device.wait(Until.findObject(By.text("Aplicar")), 30_000)
             device.waitForIdle()
             device.takeScreenshot(File(out, "autodesign_pantalla_gigante.png"))
+
+            // «Lateral» sin sujeto detectado: se indica a mano de qué lado está y el reloj va del otro.
+            device.findObject(By.text("Lateral")).click()
+            assertNotNull("elegir el lado", device.wait(Until.findObject(By.text("Derecha")), 30_000))
+            withTimeout(60_000) { while (model.autoComposition.value != AutoDesign.Composition.SIDE || model.busy.value != null) delay(50) }
+            device.findObject(By.text("Derecha")).click()
+            withTimeout(60_000) {
+                while (model.autoSubjectSide.value != 1 || model.busy.value != null || model.proposals.value.isEmpty() ||
+                    model.proposals.value.filter { it.proposal.title == AutoDesign.Style.COLUMN.title }.any { it.proposal.design.centerX > 0.5f }) delay(50)
+            }
+            device.wait(Until.findObject(By.text("Aplicar")), 30_000)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_lateral_derecha.png"))
         } finally {
             scenario.close()
             repo.delete(project.id)

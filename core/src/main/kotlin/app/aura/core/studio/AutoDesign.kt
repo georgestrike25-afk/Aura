@@ -91,7 +91,11 @@ object AutoDesign {
         Scene.read(subject, width, height)?.let { Reading(it.composition, it.freeSide) }
 
     /** Explicación corta para la pantalla: qué vio en la foto y dónde va el reloj. */
-    fun explain(composition: Composition, reading: Reading?): String {
+    fun explain(composition: Composition, reading: Reading?, subjectSide: Int? = null): String {
+        if (subjectSide != null && composition == Composition.SIDE) {
+            return if (subjectSide < 0) "El sujeto está a la izquierda: el reloj va en columna a la derecha."
+            else "El sujeto está a la derecha: el reloj va en columna a la izquierda."
+        }
         if (reading == null) return "No se detectó un sujeto en la foto: elegí una composición (o creá la máscara desde Capas)."
         val subjectSide = if (reading.freeSide > 0) "izquierda" else "derecha"
         val clockSide = if (reading.freeSide > 0) "derecha" else "izquierda"
@@ -160,10 +164,12 @@ object AutoDesign {
         composition: Composition? = null,
         /** Con fecha y clima armados en la misma composición que el reloj. */
         withInformation: Boolean = false,
+        /** Lado del sujeto indicado a mano (−1 izquierda, 1 derecha): el reloj va del otro lado. */
+        subjectSide: Int? = null,
     ): List<Proposal> {
         require(width > 0 && height > 0 && pixels.size == width * height)
         require(subject == null || subject.size == pixels.size)
-        val ctx = Context(pixels, width, height, Scene.read(subject, width, height), reference?.hourFormat ?: HourFormat.SYSTEM)
+        val ctx = Context(pixels, width, height, Scene.read(subject, width, height), reference?.hourFormat ?: HourFormat.SYSTEM, subjectSide?.let { -it.coerceIn(-1, 1) })
         // Misma foto y misma vuelta → mismas propuestas; otra vuelta → otras.
         val rnd = Random(fingerprint(pixels) * 31L + round + salt * 7919L)
         // Al azar, pero primero los estilos que no se vieron hace poco.
@@ -258,7 +264,10 @@ object AutoDesign {
 
     private class Context(
         val px: IntArray, val w: Int, val h: Int, val scene: Scene?, val hourFormat: HourFormat,
+        /** Lado libre indicado a mano (manda sobre el que se lee de la máscara). */
+        val forcedFree: Int? = null,
     ) {
+        fun freeSide(rnd: Random): Int = forcedFree ?: scene?.freeSide ?: if (rnd.nextBoolean()) -1 else 1
         val aspect = h / w.toFloat()
         val traits = Fusion.analyze(px, w, h, floatArrayOf(0f, 0f, 1f, 1f))
         /** La luz de la foto (el zorro de brasas, una vela, el sol), si hay una que se destaque. */
@@ -320,7 +329,7 @@ object AutoDesign {
             }
             Style.STACKED -> {
                 val (font, m) = choose(stacked)
-                val side = scene?.freeSide ?: if (rnd.nextBoolean()) -1 else 1
+                val side = c.freeSide(rnd)
                 // Protagonista alto y fino en el centro: las dos líneas van detrás de él, centradas.
                 val x = if (scene?.composition == Composition.STACKED) 0.5f else 0.5f + side * rnd.range(0.12f, 0.2f)
                 val size = fit(m.first, 2, rnd.range(0.44f, 0.54f), 1f, max = 0.46f)
@@ -361,7 +370,7 @@ object AutoDesign {
             }
             Style.LATERAL -> {
                 val (font, m) = choose(condensed)
-                val side = scene?.freeSide ?: if (rnd.nextBoolean()) -1 else 1
+                val side = c.freeSide(rnd)
                 val x = 0.5f + side * 0.27f
                 val size = fit(m.first, 2, 0.30f, 1f, max = 0.34f)
                 val stretchY = rnd.range(1.2f, 1.6f)
@@ -375,7 +384,7 @@ object AutoDesign {
             Style.COLUMN -> {
                 // Columna alta pegada al costado libre; el protagonista queda del otro lado.
                 val (font, m) = choose(condensed)
-                val side = scene?.freeSide ?: if (rnd.nextBoolean()) -1 else 1
+                val side = c.freeSide(rnd)
                 val x = 0.5f + side * 0.29f
                 val size = fit(m.first, 2, 0.36f, 1f, max = 0.40f)
                 val stretchY = rnd.range(1.6f, 2.1f).coerceAtMost(ClockDesign.MAX_STRETCH)

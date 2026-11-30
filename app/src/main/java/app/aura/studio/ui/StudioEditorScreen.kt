@@ -803,6 +803,7 @@ private fun AutoDesignScreen(
     val reading by viewModel.autoReading.collectAsStateWithLifecycle()
     val chosen by viewModel.autoComposition.collectAsStateWithLifecycle()
     val withInfo by viewModel.autoWithInfo.collectAsStateWithLifecycle()
+    val manualSide by viewModel.autoSubjectSide.collectAsStateWithLifecycle()
     val composition = chosen ?: reading?.composition
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars),
@@ -813,7 +814,7 @@ private fun AutoDesignScreen(
             Text("AutoDesign", style = MaterialTheme.typography.titleLarge)
         }
         Text(
-            composition?.let { (it.chip + " · ") + app.aura.core.studio.AutoDesign.explain(it, reading) }
+            composition?.let { (it.chip + " · ") + app.aura.core.studio.AutoDesign.explain(it, reading, manualSide) }
                 ?: app.aura.core.studio.AutoDesign.explain(app.aura.core.studio.AutoDesign.Composition.CENTER, null),
             style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, maxLines = 2,
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -828,6 +829,16 @@ private fun AutoDesignScreen(
                     onClick = { viewModel.setAutoComposition(if (c == reading?.composition) null else c) },
                     label = { Text(c.chip) },
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+                )
+            }
+        }
+        // «Lateral»: se puede indicar de qué lado está el sujeto (si no se detectó, o para cambiarlo).
+        if (composition == app.aura.core.studio.AutoDesign.Composition.SIDE) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("El sujeto está a la", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 10.dp))
+                app.aura.ui.components.Segmented(
+                    listOf(-1 to "Izquierda", 1 to "Derecha"), manualSide ?: reading?.let { -it.freeSide },
+                    { viewModel.setAutoSubjectSide(it ?: return@Segmented) }, Modifier.weight(1f), enabled = busy == null,
                 )
             }
         }
