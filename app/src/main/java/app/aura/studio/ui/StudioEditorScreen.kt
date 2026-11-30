@@ -914,11 +914,13 @@ private fun ProposalPager(
             Button(enabled = busy == null, onClick = { onApply(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Aplicar") }
             OutlinedButton(enabled = busy == null, onClick = { onEdit(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Editar") }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            TextButton(enabled = busy == null, onClick = viewModel::generateProposals) {
-                Text(if (busy != null) "Componiendo…" else "↻ Otras ${proposals.size} opciones")
-            }
-            TextButton(enabled = busy == null, onClick = onAdvanced) { Text("Ajustes avanzados") }
+        // «Nuevas ideas»: bien visible, con el dorado de Aura; trae otra tanda (todas las veces que se quiera).
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                enabled = busy == null, onClick = viewModel::generateProposals, modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
+            ) { Text(if (busy != null) "Componiendo…" else "✦ Nuevas ideas", fontWeight = FontWeight.SemiBold) }
+            TextButton(enabled = busy == null, onClick = onAdvanced) { Text("Avanzado") }
         }
     }
 }
