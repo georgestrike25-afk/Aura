@@ -3,6 +3,52 @@
   "license": "",
   "collections": [
     {
+      "id": "comunidad",
+      "title": "Comunidad",
+      "items": [
+        {
+          "id": "el-puente-de-las-manos-7c358b509e58",
+          "title": "El puente de las manos",
+          "image": "photos/96273da272db0bef9179a141.webp",
+          "thumb": "photos/96273da272db0bef9179a141-thumb.webp",
+          "dhash": "3d0f01030f8626368b91c18d93c38b91c2898ebf9a98c5a09bc8a29dc9a09bc8817d9b8c88a7918cac8984a45c56575d565b635c6a58515d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-huerta-que-compartimos-6070c7cd6277",
+          "title": "La huerta que compartimos",
+          "image": "photos/d1d4545394f5b29b5ada697b.webp",
+          "thumb": "photos/d1d4545394f5b29b5ada697b-thumb.webp",
+          "dhash": "17060f97978f1140929d7d949f7e939b7574764a8f9878979f809ea3858782685c57416e674a756a4b624d343531234c422d5a4c2d665432",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-mesa-que-hace-lugar-cfa3a71d4f50",
+          "title": "La mesa que hace lugar",
+          "image": "photos/ae08b178a4465df44657b0bf.webp",
+          "thumb": "photos/ae08b178a4465df44657b0bf-thumb.webp",
+          "dhash": "7fffff7d9fab2dc9dcc4abd8c0a6d2b99ecdb397e3cdb4dfc8afd8c0a6d3baa0c1a68dccb298cbb096bca28a8e6d529373579575588f725b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-puntada-de-encuentro-fddbd910f86c",
+          "title": "La puntada de encuentro",
+          "image": "photos/8df7bd898cebe75e554e3862.webp",
+          "thumb": "photos/8df7bd898cebe75e554e3862-thumb.webp",
+          "dhash": "070f0f49cd8490f8304660384f6939506a344a64334a633c516840556b3a526b21354c25354a2a3a4d2a3d5317293f16273c15253a192b41",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        }
+      ]
+    },
+    {
       "id": "horas-detenidas",
       "title": "Horas detenidas",
       "items": [
