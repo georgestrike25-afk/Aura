@@ -3812,15 +3812,6 @@
       "title": "Lo que el tiempo guarda",
       "items": [
         {
-          "id": "el-ciervo-de-papel-ed5208c75f8c",
-          "title": "El ciervo de papel",
-          "image": "photos/9a22d72d67c69f3662516182.webp",
-          "thumb": "photos/9a22d72d67c69f3662516182-thumb.webp",
-          "dhash": "fcf9706c0d1b0e63462b412e1d2f26182a27182d492e44432d3e3a28372f1d343421345d454a45313d2b1c2f36263c3d2b3e39283c342439",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "la-casa-que-espera-4bcec57df1a6",
           "title": "La casa que espera",
           "image": "photos/c2ffe28bd68e8318be9dea35.webp",
@@ -3828,16 +3819,6 @@
           "dhash": "170b125273f373335d34376036385f35385b333772424272423c6c3f3c6f414299584b9155488b52478b514bae644ca860499f5b489c5848",
           "width": 1440,
           "height": 3120
-        },
-        {
-          "id": "el-peine-del-mediodia-9ce7cf411b6c",
-          "title": "El peine del mediodía",
-          "image": "photos/48ef1564d054302b7f6831d9.webp",
-          "thumb": "photos/48ef1564d054302b7f6831d9-thumb.webp",
-          "dhash": "2f1f0f591d25371f361e1945241f351c1d241316211413311c172a17141f13133d2115482312391c102c181261331868321251250e36190d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-27"
         },
         {
           "id": "la-baranda-de-las-manos-580a7838d284",
@@ -3855,16 +3836,6 @@
           "image": "photos/74228807f94074396d4b2a2f.webp",
           "thumb": "photos/74228807f94074396d4b2a2f-thumb.webp",
           "dhash": "01030929373313882c3b3c2d404034434337424339434341464242494744484a55554e5d5347594c414c4944332c2746362b4a392d453930",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-fuelle-de-los-invierno-f0179b9f4920",
-          "title": "El fuelle de los inviernos",
-          "image": "photos/6db8863f50e1a652b3b54a9c.webp",
-          "thumb": "photos/6db8863f50e1a652b3b54a9c-thumb.webp",
-          "dhash": "7f3f0fdbf8379307431e14401d1438191130150d603321572b1d4a2217411d14693e2760311f4924164224153c1e13522b1957301b522e1a",
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
