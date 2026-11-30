@@ -182,14 +182,18 @@ class AppScreensTest {
             findDesc(mine[0])!!.longClick()
             assertNotNull("No entró en selección", device.wait(Until.findObject(By.text("1 elegida")), 5_000))
             // La barra de selección aparece abajo y puede tapar la obra: se sube a la mitad de la pantalla antes de tocarla.
-            var second = findDesc(mine[1]) ?: error("No aparece la segunda")
-            if (second.visibleBounds.centerY() > device.displayHeight / 2) {
-                device.swipe(device.displayWidth / 2, second.visibleBounds.centerY(), device.displayWidth / 2, device.displayHeight / 3, 40)
-                device.waitForIdle()
+            // Un toque mientras la lista todavía se desliza solo la frena: se espera y se reintenta.
+            val added = (0 until 3).any {
+                var second = findDesc(mine[1]) ?: error("No aparece la segunda")
+                if (second.visibleBounds.centerY() > device.displayHeight / 2) {
+                    device.swipe(device.displayWidth / 2, second.visibleBounds.centerY(), device.displayWidth / 2, device.displayHeight / 3, 40)
+                }
+                Thread.sleep(1500)
                 second = findDesc(mine[1]) ?: error("No aparece la segunda")
+                second.click()
+                device.wait(Until.hasObject(By.text("2 elegidas")), 3_000)
             }
-            second.click()
-            assertNotNull("No sumó la segunda", device.wait(Until.findObject(By.text("2 elegidas")), 5_000))
+            org.junit.Assert.assertTrue("No sumó la segunda", added)
             shot("signature_select")
             tap("Borrar")
             assertNotNull("Falta la confirmación", device.wait(Until.findObject(By.text("¿Borrar 2 obras?")), 5_000))
