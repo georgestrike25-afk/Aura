@@ -1918,6 +1918,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-ciervo-de-los-siglos-db97d9886b2e",
+          "title": "El ciervo de los siglos",
+          "image": "photos/e9e027f5e297cf800fdc20ae.webp",
+          "thumb": "photos/e9e027f5e297cf800fdc20ae-thumb.webp",
+          "dhash": "61551ddfff3b19cfb99cbdb79bbcb59abcb49abccaaac6c7a8c6c1a5c4bca2c2c4a2b5c19fb4b395aead92af78596b7e61707f6678755e71",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-eterno-del-arrecife-fd7d74970055",
+          "title": "El eterno del arrecife",
+          "image": "photos/44c47f5bf55785670cd7c111.webp",
+          "thumb": "photos/44c47f5bf55785670cd7c111-thumb.webp",
+          "dhash": "7f6b1325333b3969406a9648698e3158801c4b78285784395b7e2d567e1d507e1945712645681b3e65133f6b1f416f223b61183256163862",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-memoria-bajo-la-cal-968a5e4d5ab3",
+          "title": "La memoria bajo la cal",
+          "image": "photos/d9a5fc7916dfacbb8fabe7c0.webp",
+          "thumb": "photos/d9a5fc7916dfacbb8fabe7c0-thumb.webp",
+          "dhash": "211631e4f471401beadccae9dac8e9dac8eadbcadfcab1af967bb49d84d9c6b1d0b5989777549e8264ccb69e8e755a90765b947c629e876d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-mujer-de-las-edades-403d9f854ae1",
+          "title": "La mujer de las edades",
+          "image": "photos/7ed12d937d3dac128d415f8a.webp",
+          "thumb": "photos/7ed12d937d3dac128d415f8a-thumb.webp",
+          "dhash": "130f2f138e1cbc89838c6a848c6a817a5b594533848d6c878e6c8b805f745238888b689087648761436e3f287b5a408051357b43297b4026",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
