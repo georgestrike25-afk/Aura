@@ -1820,26 +1820,6 @@
       "title": "Guardianes del tiempo",
       "items": [
         {
-          "id": "el-custodio-de-las-cartas-2f505549bf06",
-          "title": "El custodio de las cartas dormidas",
-          "image": "photos/327dd225deb62d8aa07b062a.webp",
-          "thumb": "photos/327dd225deb62d8aa07b062a-thumb.webp",
-          "dhash": "7000cc69ecd4f2e861302f6431306734336936367b47376637306c3a35733d3a6d4a3d492b23502b2464352f674d414e372c473028593a31",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
-          "id": "el-que-vela-la-sombra-b1450b45e5aa",
-          "title": "El que vela la sombra",
-          "image": "photos/420ac8bb1820908f556918c4.webp",
-          "thumb": "photos/420ac8bb1820908f556918c4-thumb.webp",
-          "dhash": "00001432f34c461fab8062b08364b58767b88a69b3835faf815eba8a65cf9c726240255637206642278057396d452873492b774c2d744b2d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-guardiana-de-la-primer-5767b0f1763c",
           "title": "La guardiana de la primera huella",
           "image": "photos/abee9dfb343ebd1db8f932c3.webp",
