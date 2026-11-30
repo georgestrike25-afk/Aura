@@ -668,6 +668,9 @@ class StudioFlowTest {
             }
             device.waitForIdle()
             device.takeScreenshot(File(out, "studio_fecha_clima_todo_junto.png"))
+            // Deshacer vuelve a como estaba antes de mover todo junto (un solo paso).
+            withContext(Dispatchers.Main) { model.undo() }
+            assertEquals(group, model.current!!.design)
             withContext(Dispatchers.Main) { model.undo() }
             assertEquals(design, model.current!!.design)
 
