@@ -1,6 +1,7 @@
 package app.aura.studio.ui
 
 import android.content.ActivityNotFoundException
+import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.Image
@@ -887,19 +888,37 @@ private fun ProposalPager(
     Column(Modifier.fillMaxSize()) {
         val pager = androidx.compose.foundation.pager.rememberPagerState { proposals.size }
         // Tocar la propuesta la muestra a pantalla completa, como quedaría de fondo.
-        var fullView by remember { mutableStateOf<StudioViewModel.DesignPreview?>(null) }
-        fullView?.let { shown ->
+        // A pantalla completa se pasa de una propuesta a otra deslizando a los costados; al cerrar, AutoDesign
+        // queda en la última que se vio.
+        var fullView by remember { mutableStateOf<Int?>(null) }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        fullView?.let { start ->
+            val fullPager = androidx.compose.foundation.pager.rememberPagerState(initialPage = start) { proposals.size }
+            val close = {
+                val page = fullPager.currentPage
+                fullView = null
+                scope.launch { pager.scrollToPage(page) }
+                Unit
+            }
             androidx.compose.ui.window.Dialog(
-                onDismissRequest = { fullView = null },
+                onDismissRequest = close,
                 properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
             ) {
                 app.aura.signature.FullScreenDialogWindowPublic()
-                Box(
-                    Modifier.fillMaxSize().background(Color.Black).clickable { fullView = null }
-                        .semantics { contentDescription = "Vista previa de la propuesta" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(shown.image, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = "Vista previa de la propuesta" }) {
+                    androidx.compose.foundation.pager.HorizontalPager(fullPager, Modifier.fillMaxSize()) { page ->
+                        Image(
+                            proposals[page].image, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clickable { close() },
+                        )
+                    }
+                    Text(
+                        "${fullPager.currentPage + 1} de ${proposals.size}",
+                        color = Color.White, style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 16.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.45f))
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
                 }
             }
         }
@@ -915,7 +934,7 @@ private fun ProposalPager(
                 Image(
                     choice.image, contentDescription = choice.proposal.title,
                     modifier = Modifier.aspectRatio(viewModel.screen.width / viewModel.screen.height.toFloat(), matchHeightConstraintsFirst = true)
-                        .clip(RoundedCornerShape(22.dp)).clickable { fullView = choice },
+                        .clip(RoundedCornerShape(22.dp)).clickable { fullView = page },
                 )
             }
         }

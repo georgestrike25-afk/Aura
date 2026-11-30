@@ -535,6 +535,9 @@ class StudioFlowTest {
             assertNotNull("vista previa", device.wait(Until.findObject(By.desc("Vista previa de la propuesta")), 10_000))
             device.waitForIdle()
             device.takeScreenshot(File(out, "autodesign_vista_previa.png"))
+            // En la vista previa se pasa a la siguiente deslizando a los costados.
+            device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
+            assertNotNull("vista previa: 2 de 4", device.wait(Until.findObject(By.text("2 de 4")), 10_000))
             device.pressBack()
             assertNotNull(device.wait(Until.findObject(By.text("Aplicar")), 10_000))
             // Los botones se ven enteros (también con la barra de tres botones de la segunda pasada).
