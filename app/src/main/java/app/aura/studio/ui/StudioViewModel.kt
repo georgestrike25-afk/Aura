@@ -52,6 +52,7 @@ import app.aura.studio.mask.SubjectSegmenter
 import app.aura.studio.render.AtmospherePainter
 import app.aura.core.studio.AtmosphereEffect
 import app.aura.core.studio.PhotoLight
+import app.aura.core.studio.ClockInformationStyle
 import app.aura.studio.render.ClockExtrasBuilder
 import app.aura.studio.render.ClockPainter
 import app.aura.studio.render.StudioCompositor
@@ -589,6 +590,16 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     val infoSelection: StateFlow<ClockInformationField?> = _infoSelection.asStateFlow()
     private var infoDragRaw: Pair<Float, Float>? = null
 
+    /** «Mover todo junto»: arrastrar y pellizcar mueve y agranda todos los datos a la vez (conservan su armado). */
+    private val _infoTogether = MutableStateFlow(false)
+    val infoTogether: StateFlow<Boolean> = _infoTogether.asStateFlow()
+    private var infoGroupBase: Map<ClockInformationField, ClockInformationStyle>? = null
+    private var infoGroupZoom = 1f
+
+    fun setInfoTogether(on: Boolean) {
+        _infoTogether.value = on
+    }
+
     /** Caja de cada dato de fecha y clima en la vista previa (píxeles de previewSize). */
     fun infoBounds(): Map<ClockInformationField, android.graphics.RectF> {
         val p = current ?: return emptyMap()
@@ -609,8 +620,25 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     /** Arrastrar y pellizcar el dato elegido; se pega al centro horizontal y a la altura de los otros datos. */
     fun moveInfoLive(dx: Float, dy: Float, zoom: Float) {
-        val field = _infoSelection.value ?: return
         val p = current ?: return
+        if (_infoTogether.value) {
+            // Todo junto: cada dato se corre lo mismo y cambia de tamaño en la misma proporción.
+            val base = infoGroupBase ?: infoBounds().keys.associateWith { p.design.informationStyle(it) }.also { infoGroupBase = it }
+            if (base.isEmpty()) return
+            val off = (infoDragRaw ?: (0f to 0f)).let { (it.first + dx) to (it.second + dy) }
+            infoDragRaw = off
+            infoGroupZoom = (infoGroupZoom * zoom).coerceIn(0.3f, 3f)
+            designLive { d ->
+                base.entries.fold(d) { acc, (f, st) ->
+                    acc.editInformation(f, st.copy(
+                        x = (st.x + off.first).coerceIn(0f, 1f), y = (st.y + off.second).coerceIn(0.03f, 0.99f),
+                        size = (st.size * infoGroupZoom).coerceIn(0.015f, 0.10f),
+                    ))
+                }
+            }
+            return
+        }
+        val field = _infoSelection.value ?: return
         val style = p.design.informationStyle(field)
         val raw = (infoDragRaw ?: (style.x to style.y)).let { (it.first + dx) to (it.second + dy) }
         infoDragRaw = raw
@@ -631,6 +659,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun endInfoGesture() {
         infoDragRaw = null
+        infoGroupBase = null
+        infoGroupZoom = 1f
         _guides.value = emptyList()
         commit()
     }

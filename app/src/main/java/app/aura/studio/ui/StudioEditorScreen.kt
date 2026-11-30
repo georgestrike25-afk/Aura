@@ -406,6 +406,12 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
     val d = project.design
     val mode = d.selectedInformationMode
     val arrangement = d.informationArrangement
+    if (mode != ClockInformationMode.PURE) {
+        val together by vm.infoTogether.collectAsStateWithLifecycle()
+        LabeledRow("Mover todo junto", supporting = "Arrastrá para reubicar la fecha y el clima completos; pellizcá para agrandarlos") {
+            Switch(together, { vm.setInfoTogether(it) })
+        }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ClockInformationMode.entries.forEach { choice ->
             FilterChip(

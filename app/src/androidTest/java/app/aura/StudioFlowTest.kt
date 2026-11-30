@@ -651,6 +651,23 @@ class StudioFlowTest {
             assertEquals(false, model.current!!.design.informationArrangement!!.automatic)
             device.waitForIdle()
             device.takeScreenshot(File(out, "studio_fecha_clima_movido.png"))
+            // «Mover todo junto»: todos los datos se corren lo mismo.
+            val group = model.current!!.design
+            val fieldsShown = model.infoBounds().keys
+            withContext(Dispatchers.Main) {
+                model.setInfoTogether(true)
+                model.moveInfoLive(0f, -0.1f, 1f)
+                model.endInfoGesture()
+                model.setInfoTogether(false)
+            }
+            for (f in fieldsShown) {
+                val a = group.informationStyle(f)
+                val b = model.current!!.design.informationStyle(f)
+                if (a.y - 0.1f >= 0.03f) assertEquals("$f subió con el resto", a.y - 0.1f, b.y, 0.002f)
+                assertEquals(a.x, b.x, 0.002f)
+            }
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "studio_fecha_clima_todo_junto.png"))
             withContext(Dispatchers.Main) { model.undo() }
             assertEquals(design, model.current!!.design)
 

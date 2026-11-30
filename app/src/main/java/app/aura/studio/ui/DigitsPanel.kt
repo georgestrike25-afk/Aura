@@ -95,6 +95,7 @@ internal fun DigitOverlay(vm: StudioViewModel, area: IntSize) {
 @Composable
 internal fun InfoOverlay(vm: StudioViewModel, area: IntSize) {
     val chosen by vm.infoSelection.collectAsStateWithLifecycle()
+    val together by vm.infoTogether.collectAsStateWithLifecycle()
     val guides by vm.guides.collectAsStateWithLifecycle()
     vm.history.collectAsStateWithLifecycle().value // redibujar al cambiar el diseño
     val bounds = vm.infoBounds()
@@ -106,7 +107,7 @@ internal fun InfoOverlay(vm: StudioViewModel, area: IntSize) {
         val sy = size.height / ph
         val pad = 3.dp.toPx()
         bounds.forEach { (field, r) ->
-            val on = field == chosen
+            val on = field == chosen || together
             drawRect(
                 color = if (on) gold else Color.White.copy(alpha = 0.35f),
                 topLeft = Offset(r.left * sx - pad, r.top * sy - pad),
