@@ -877,9 +877,10 @@ private fun ProposalPager(
         val pager = androidx.compose.foundation.pager.rememberPagerState { proposals.size }
         // Tanda nueva: vuelve a la primera.
         LaunchedEffect(proposals) { pager.scrollToPage(0) }
-        androidx.compose.foundation.pager.HorizontalPager(
+        // Se desliza hacia arriba y abajo; solo se mueven las imágenes (se asoman la anterior y la siguiente).
+        androidx.compose.foundation.pager.VerticalPager(
             pager, Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 44.dp), pageSpacing = 12.dp,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 28.dp), pageSpacing = 12.dp,
         ) { page ->
             val choice = proposals[page]
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -906,21 +907,22 @@ private fun ProposalPager(
             }
         }
         Text(
-            "Deslizá para ver las otras · ${pager.currentPage + 1} de ${proposals.size}",
+            "Deslizá hacia arriba para ver las otras · ${pager.currentPage + 1} de ${proposals.size}",
             style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp),
         )
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(enabled = busy == null, onClick = { onApply(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Aplicar") }
-            OutlinedButton(enabled = busy == null, onClick = { onEdit(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Editar") }
-        }
-        // «Nuevas ideas»: bien visible, con el dorado de Aura; trae otra tanda (todas las veces que se quiera).
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Arriba: «Sorpréndeme» (dorado, trae otra tanda todas las veces que se quiera) y «Editar»;
+        // abajo: «Aplicar» y «Avanzado».
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 enabled = busy == null, onClick = viewModel::generateProposals, modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
-            ) { Text(if (busy != null) "Componiendo…" else "✦ Nuevas ideas", fontWeight = FontWeight.SemiBold) }
-            TextButton(enabled = busy == null, onClick = onAdvanced) { Text("Avanzado") }
+            ) { Text(if (busy != null) "Componiendo…" else "✦ Sorpréndeme", fontWeight = FontWeight.SemiBold) }
+            OutlinedButton(enabled = busy == null, onClick = { onEdit(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Editar") }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(enabled = busy == null, onClick = { onApply(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Aplicar") }
+            OutlinedButton(enabled = busy == null, onClick = onAdvanced, modifier = Modifier.weight(1f)) { Text("Avanzado") }
         }
     }
 }

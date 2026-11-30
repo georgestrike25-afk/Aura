@@ -543,8 +543,8 @@ class StudioFlowTest {
             device.waitForIdle()
             device.takeScreenshot(File(out, "autodesign_pantalla_con_fecha.png"))
 
-            // Deslizar pasa a la siguiente propuesta.
-            device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
+            // Deslizar hacia arriba pasa a la siguiente propuesta.
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 5, device.displayWidth / 2, device.displayHeight / 4, 20)
             assertNotNull("pasó a la 2", device.wait(Until.findObject(By.textContains("2 de 4")), 10_000))
 
             // Composición elegida a mano: todas las propuestas de esa composición.
