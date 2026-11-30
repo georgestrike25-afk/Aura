@@ -2661,6 +2661,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-abanico-de-mica-8dc393ce4ab2",
+          "title": "El abanico de mica",
+          "image": "photos/5f674c66baa67fd1ff16fdf0.webp",
+          "thumb": "photos/5f674c66baa67fd1ff16fdf0-thumb.webp",
+          "dhash": "04000c335c5890e0eadccceaddcdeaddcdeadccce8dacae9dac9eadac8ebdccac6af97cfb69dc9aa8adcbe9c99795ca38062b39273caaa8a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-silencio-de-la-piedra--75fd93fe056b",
+          "title": "El silencio de la piedra pómez",
+          "image": "photos/dcff69a4a9cccde0836c2a95.webp",
+          "thumb": "photos/dcff69a4a9cccde0836c2a95-thumb.webp",
+          "dhash": "ffffffffff73338f92627782546a70455c613a51a171838e5e737a4d636a4258af7c8a9c6b7b825569764d639062718b5d6d784d5f6e475a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-aleta-de-alabastro-37783a9f87a3",
+          "title": "La aleta de alabastro",
+          "image": "photos/efaaea1d53a862daab48e5fe.webp",
+          "thumb": "photos/efaaea1d53a862daab48e5fe-thumb.webp",
+          "dhash": "0000030f2f0d0d0f475e78576f8a7088a18ba2b85c748e7e95ac8da3ba7f97b1677f9a849ab07890a95a7491607994758ca46e87a15a7491",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-piel-de-la-sal-f3c08630770b",
+          "title": "La piel de la sal",
+          "image": "photos/7263e17403d2f6378f117f23.webp",
+          "thumb": "photos/7263e17403d2f6378f117f23-thumb.webp",
+          "dhash": "b3e79703c3c36160b28c6d9387678c926f8e9573aa6b489c8460949a76949b78a4603b8966428f926f949b78a974539456348c75518d926f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
