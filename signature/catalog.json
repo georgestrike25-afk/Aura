@@ -3341,6 +3341,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-kelpie-del-agua-turbia-4b2538b92556",
+          "title": "El kelpie del agua turbia",
+          "image": "photos/815d7a64284a8390cafb4315.webp",
+          "thumb": "photos/815d7a64284a8390cafb4315-thumb.webp",
+          "dhash": "0f0f41c3c7c1d1c65e7e9567889f6c8ca367889f4e6b80435d6f698aa06c8ea527404f233b4a55758b61859d26425125405040617650758d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-simurgh-del-viento-roj-c6186bda64e6",
+          "title": "El simurgh del viento rojo",
+          "image": "photos/31229bcd514b10db0974c307.webp",
+          "thumb": "photos/31229bcd514b10db0974c307-thumb.webp",
+          "dhash": "060c0c0f7e3df7fb89917a8d947e8f8e76928b73909881969a839177587b62488f957e8d8d747a684a69462a85876e766c507057375c462b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-yacare-de-las-aguas-pr-ce9973c33edf",
+          "title": "El yacaré de las aguas primeras",
+          "image": "photos/81d0bd79eaccab6c7f5e8583.webp",
+          "thumb": "photos/81d0bd79eaccab6c7f5e8583-thumb.webp",
+          "dhash": "1f3ffffffffff91da588b6a387b59d82b0977dacbe9fc9b699c4ae91bda388b5caa9c9b899bda88cb29b83aa856b817a61766d5769705e74",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-esfinge-de-la-arena-mu-51ee4f9089ae",
+          "title": "La esfinge de la arena muda",
+          "image": "photos/74fd3ff8b6423a4e8e8ab0cf.webp",
+          "thumb": "photos/74fd3ff8b6423a4e8e8ab0cf-thumb.webp",
+          "dhash": "00089270618398c8e7d6c5ead9c9ecdccbeeddccdac6b2c4af9ccfb7a0e4d0bb7b624e73563e8a6547aa8666755740856144815e42a8805d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
