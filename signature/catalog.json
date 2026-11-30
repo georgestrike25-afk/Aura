@@ -3899,6 +3899,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-29"
+        },
+        {
+          "id": "el-boton-del-ultimo-abrig-79c7144292b1",
+          "title": "El botón del último abrigo",
+          "image": "photos/73fd3076293375500a5a756c.webp",
+          "thumb": "photos/73fd3076293375500a5a756c-thumb.webp",
+          "dhash": "ffffff7ffff7b71f90646b885e667f565f714b56996c7193676e875e6678525ca3747794686d865e64755058865c61865b607b54596a464d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-llave-de-las-vueltas-a45f14766c41",
+          "title": "La llave de las vueltas",
+          "image": "photos/6b3c69bbd9382e1889bfe0cf.webp",
+          "thumb": "photos/6b3c69bbd9382e1889bfe0cf-thumb.webp",
+          "dhash": "ffff3d1919190f075d6d764959632f414b233641495c6851606a32424d2a3d492f43503a4c582d3e4a293d4a233744293d4a283c49253946",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-maleta-de-los-regresos-e7b0f016731a",
+          "title": "La maleta de los regresos",
+          "image": "photos/52394e1ef8cfc92f06a0b1dd.webp",
+          "thumb": "photos/52394e1ef8cfc92f06a0b1dd-thumb.webp",
+          "dhash": "02c1391982299974a88667a08164a38569a48669b08e6dba9a7ab19477b1967a593d2a64453169493477543c6b4e385f4431482e1d543622",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-plancha-de-los-domingo-c54ab98833fa",
+          "title": "La plancha de los domingos",
+          "image": "photos/16262ab7d4df89aa17558e9d.webp",
+          "thumb": "photos/16262ab7d4df89aa17558e9d-thumb.webp",
+          "dhash": "141130715a30604c6463476663466b6244826c4969684c6a65487462428c6a4366614660573d5f4d346f5338746149725e457a634b876e55",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
