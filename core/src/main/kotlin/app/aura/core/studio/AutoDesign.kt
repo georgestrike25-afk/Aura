@@ -95,12 +95,14 @@ object AutoDesign {
         "clock_anton", "clock_bebas", "clock_oswald", "clock_fjallaone", "clock_archivoblack", "clock_bowlbyone",
         "clock_russo", "clock_righteous", "clock_bungee", "clock_abril", "clock_alfaslabone", "clock_dmserifdisplay",
         "clock_playfair", "clock_cinzel", "clock_limelight", "clock_orbitron", "clock_audiowide", "clock_yesevaone",
+        "clock_aura_deco", "clock_aura_grabado",
     )
     private val editorial = listOf(
         "clock_playfair", "clock_bodonimoda", "clock_dmserifdisplay", "clock_italiana", "clock_marcellus",
         "clock_cinzel", "clock_yesevaone", "clock_abril", "clock_poiret", "clock_juliussansone", "clock_gruppo",
         "clock_quicksand", "clock_comfortaa", "clock_parisienne", "clock_allura", "clock_greatvibes",
         "clock_lobster", "clock_monoton", "clock_limelight",
+        "clock_aura_hilo", "clock_aura_pluma", "clock_aura_neon", "clock_aura_constelacion",
     )
     private val wide = listOf(
         "clock_michroma", "clock_orbitron", "clock_zendots", "clock_audiowide", "clock_chakrapetch", "clock_sharetech",

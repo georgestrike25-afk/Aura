@@ -71,5 +71,12 @@ object FontMetrics {
         "clock_rubikburned" to (0.682f to 0.746f),
         "clock_rubikwetpaint" to (0.682f to 0.710f),
         "clock_rubikpuddles" to (0.682f to 0.797f),
+        // Fuentes propias de Aura (tools/aura_fonts.py).
+        "clock_aura_hilo" to (0.476f to 0.680f),
+        "clock_aura_neon" to (0.546f to 0.748f),
+        "clock_aura_deco" to (0.560f to 0.756f),
+        "clock_aura_constelacion" to (0.518f to 0.675f),
+        "clock_aura_pluma" to (0.532f to 0.722f),
+        "clock_aura_grabado" to (0.560f to 0.756f),
     )
 }

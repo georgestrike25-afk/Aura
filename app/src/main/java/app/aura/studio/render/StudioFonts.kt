@@ -10,6 +10,7 @@ import java.io.File
 
 /** Familias de Aura Fonts: agrupan las tipografías por carácter. */
 enum class FontFamilyGroup(val label: String) {
+    AURA("Aura"),
     EDITORIAL("Editorial"),
     MONUMENT("Monument"),
     ZEN("Zen"),
@@ -32,6 +33,13 @@ object StudioFonts {
     private fun e(id: String, label: String, res: Int, g: FontFamilyGroup) = Entry(id, label, res, g)
 
     val all = listOf(
+        // Aura: fuentes propias (diseño original, generadas con tools/aura_fonts.py), con números y letras.
+        e("clock_aura_hilo", "Aura Hilo", R.font.clock_aura_hilo, FontFamilyGroup.AURA),
+        e("clock_aura_neon", "Aura Neón", R.font.clock_aura_neon, FontFamilyGroup.AURA),
+        e("clock_aura_deco", "Aura Deco", R.font.clock_aura_deco, FontFamilyGroup.AURA),
+        e("clock_aura_constelacion", "Aura Constelación", R.font.clock_aura_constelacion, FontFamilyGroup.AURA),
+        e("clock_aura_pluma", "Aura Pluma", R.font.clock_aura_pluma, FontFamilyGroup.AURA),
+        e("clock_aura_grabado", "Aura Grabado", R.font.clock_aura_grabado, FontFamilyGroup.AURA),
         // Editorial: serif con contraste, revistas y libros.
         e("clock_playfair", "Playfair", R.font.clock_playfair, FontFamilyGroup.EDITORIAL),
         e("clock_abril", "Abril Fatface", R.font.clock_abril, FontFamilyGroup.EDITORIAL),

@@ -23,6 +23,8 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import app.aura.core.settings.AppSettings
 import app.aura.core.studio.ClockInformationField
+import app.aura.core.studio.ClockInformationStyle
+import app.aura.core.studio.editInformation
 import app.aura.core.studio.ClockInformationLayouts
 import app.aura.core.studio.ClockInformationMode
 import app.aura.core.studio.ClockInformationSet
@@ -297,6 +299,42 @@ class StudioFlowTest {
         assertEquals("las cifras no se mueven", a.indexOfFirst { it }, b.indexOfFirst { it })
         assertEquals(a.indexOfLast { it }, b.indexOfLast { it })
         listOf(with, without).forEach { it.recycle() }
+    }
+
+    /** Fuentes propias de Aura: dibujan el reloj y también las letras de la fecha y el clima (con tildes y °). */
+    @Test
+    fun auraFontsDrawTheClockAndTheLetters() {
+        val fonts = app.aura.studio.render.StudioFonts
+        val painter = app.aura.studio.render.ClockPainter(fonts.resolver(context))
+        val mine = fonts.all.filter { it.group == app.aura.studio.render.FontFamilyGroup.AURA }
+        assertEquals(6, mine.size)
+        val w = 1080
+        val h = 1500
+        val sheet = Bitmap.createBitmap(w, h / 2 * 3, Bitmap.Config.ARGB_8888)
+        val sc = Canvas(sheet)
+        val info = listOf(
+            ClockInformationField.DATE to "Lunes 30 de noviembre",
+            ClockInformationField.TEMPERATURE to "24° · Soleado · Córdoba",
+        )
+        mine.forEachIndexed { i, f ->
+            var d = app.aura.core.studio.ClockDesign(centerY = 0.36f, size = 0.26f).withMaterial(ClockMaterial.MINIMAL).copy(customFont = f.id)
+            d = d.editInformation(ClockInformationField.DATE, ClockInformationStyle(y = 0.52f, size = 0.07f, fontId = f.id, opacity = 100))
+            d = d.editInformation(ClockInformationField.TEMPERATURE, ClockInformationStyle(y = 0.60f, size = 0.05f, fontId = f.id, opacity = 100))
+            val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(tile)
+            c.drawPaint(Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF2B3A55.toInt(), 0xFFB0705A.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            })
+            painter.draw(c, w, h, d, ClockExtras("09", ":50", null, info))
+            assertTrue("${f.id} no dibuja la hora", inkColumns(tile, 300, 700).count { it } > 50)
+            c.drawText(f.label, 40f, h - 60f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 56f })
+            val x = (i % 2) * w / 2
+            val y = (i / 2) * h / 2
+            sc.drawBitmap(tile, null, android.graphics.Rect(x, y, x + w / 2, y + h / 2), null)
+            tile.recycle()
+        }
+        save("studio_fuentes_aura", sheet)
+        sheet.recycle()
     }
 
     @Test
