@@ -246,3 +246,10 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
   del editor y de los cinco conjuntos en docs/capturas, commit 5f5f166. El
   [APK de prueba](https://github.com/georgestrike25-afk/Aura/releases/download/aura-studio-fecha-clima-test/Aura.apk)
   conserva app.aura y la firma original. Queda pendiente el Galaxy S24+ físico.
+
+## Aura Signature · Galería y Studio en Windows
+
+- Rama `aura-signature-studio` desde la versión de prueba de fecha y clima.
+- El propietario aprobó integrar el editor completo dentro del gestor existente de Windows, mantener un
+  solo ejecutable y ofrecer en Android «Con reloj» (principal) y «Solo fondo».
+- [Contexto para Claude Code, alcance y maquetas](docs/SIGNATURE_STUDIO.md).
