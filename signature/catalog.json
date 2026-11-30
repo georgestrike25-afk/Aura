@@ -973,6 +973,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-27"
+        },
+        {
+          "id": "el-globo-de-las-nubes-alt-bf7271a7fdd3",
+          "title": "El globo de las nubes altas",
+          "image": "photos/2940fbacc607a0039fd8bd2a.webp",
+          "thumb": "photos/2940fbacc607a0039fd8bd2a-thumb.webp",
+          "dhash": "fffdfdefffffffffa58099927694806688735c80b487989b79948c6e8c806587b58ba3ac85a1a27e9d977798cb8c97c58896ba8193ae798f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-refugio-del-lado-oscur-7ed18e13a125",
+          "title": "El refugio del lado oscuro",
+          "image": "photos/b19a0e194900eb67a729799f.webp",
+          "thumb": "photos/b19a0e194900eb67a729799f-thumb.webp",
+          "dhash": "dffdd8a768f80306dfd0c1dccdbedacbbcd8cabbe2d3c3dbccbcdbcbbcdccdbed1b9a3a78f7b8e7b6b9d8c7c7e6957846d5a88705d826d5b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-antena-del-primer-sile-ce819f50c760",
+          "title": "La antena del primer silencio",
+          "image": "photos/c749966d0b8347de7e560a01.webp",
+          "thumb": "photos/c749966d0b8347de7e560a01-thumb.webp",
+          "dhash": "7f7f7f7f2f2f3f1c2e45522b4350273e4a203743344d5a324a572b4451233b482d45532d455329414e2239472036422238441d333f192e3a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-mecanica-del-vacio-ed7a0a2a104d",
+          "title": "La mecánica del vacío",
+          "image": "photos/835f3e9c524c7b22569f0cd2.webp",
+          "thumb": "photos/835f3e9c524c7b22569f0cd2-thumb.webp",
+          "dhash": "000c0f26684563680b25201a312a293229373328142d2727352b3533253526171b2e2728271b3c2c1c58331c0e231e161a13302113412614",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
