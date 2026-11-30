@@ -199,8 +199,12 @@ object AutoDesign {
         // En una de cada cuatro tandas (la primera incluida), para que no se repita la fuente temática.
         val themed = theme?.takeIf { round % 4 == 0 }?.let { th -> (userFonts.filter { it.theme == th }.shuffled(rnd) + builtInThemed.filter { it.theme == th }.shuffled(rnd)).firstOrNull() }
         if (themed != null && styles.first() !in THEMED_STYLES) {
-            val s0 = THEMED_STYLES.filter { it !in styles }.random(rnd)
-            styles = listOf(s0) + styles.drop(1)
+            // Con una composición (leída o elegida) se respeta: el estilo temático solo si es de esa composición.
+            val s0 = if (preferred.isNotEmpty()) preferred.firstOrNull { it in THEMED_STYLES }
+            else THEMED_STYLES.filter { it !in styles }.random(rnd)
+            if (s0 != null) styles = listOf(s0) + styles.drop(1).filter { preferred.isEmpty() || it != s0 }.let { rest ->
+                if (preferred.isEmpty()) rest else List(count - 1) { i -> rest.getOrElse(i) { preferred[i % preferred.size] } }
+            }
         }
         return styles.mapIndexed { i, style ->
             val forced = if (i == 0 && themed != null) themed else null

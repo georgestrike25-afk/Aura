@@ -224,6 +224,12 @@ class AutoDesignTest {
         assertTrue(columns.isNotEmpty() && columns.all { it.design.centerX < 0.5f })
         val left = AutoDesign.propose(forest, width, height, null, 0, count = 4, composition = AutoDesign.Composition.SIDE, subjectSide = -1)
         assertTrue(left.filter { it.title == AutoDesign.Style.COLUMN.title || it.title == AutoDesign.Style.LATERAL.title }.all { it.design.centerX > 0.5f })
+        // Foto de fuego (estilo temático): igual todas las propuestas respetan la composición elegida.
+        for (round in 0..7) {
+            val fireSide = AutoDesign.propose(fire, width, height, null, round, count = 4, composition = AutoDesign.Composition.SIDE, subjectSide = 1)
+            assertTrue("$round: ${fireSide.map { it.title }}", fireSide.all { pr -> AutoDesign.Style.entries.first { it.title == pr.title } in AutoDesign.Composition.SIDE.styles })
+            assertEquals(4, fireSide.size)
+        }
         // Sin sujeto: igual da 6.
         assertEquals(6, AutoDesign.propose(forest, width, height, null, 0, count = 6).size)
     }
