@@ -2212,6 +2212,46 @@
           "dhash": "213133294d392363173025163024163024173327213c2d233d2e213b2d1d392b3f5839465e3f3f593c38553a415a354a6239526b414f663d",
           "width": 1440,
           "height": 3120
+        },
+        {
+          "id": "el-caracol-de-la-luz-obli-3ec6f406231a",
+          "title": "El caracol de la luz oblicua",
+          "image": "photos/1bc54c7b6b6a7ecb175ebba9.webp",
+          "thumb": "photos/1bc54c7b6b6a7ecb175ebba9-thumb.webp",
+          "dhash": "ffffff7be7f7feb78e9c7e7a886865705255593d89987a7f8c6a857b538466368590717c7d5b84683e774c1d7880616b6c4f675331563d1e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "el-ibis-de-vidrio-azul-7ffd0fe97dba",
+          "title": "El ibis de vidrio azul",
+          "image": "photos/8b2c18d16b3337dbc5ccdca2.webp",
+          "thumb": "photos/8b2c18d16b3337dbc5ccdca2-thumb.webp",
+          "dhash": "0b171d67532d06c435475b3f51653f5166394a5f3a4c614354684a5b6f4052673b4e643c526a42566b3d4f652f40553343563b4c5f3b4d64",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-canica-del-claro-vacio-e3c8fe1d879c",
+          "title": "La canica del claro vacío",
+          "image": "photos/eaddc254c1963803a1d9b137.webp",
+          "thumb": "photos/eaddc254c1963803a1d9b137-thumb.webp",
+          "dhash": "ffffffffdff7f61fb190a8a888a29d7f9a917591b594adad8da7a385a0997c98bc99b0b291a9aa89a29e7f99b18ca0ad879ca6819795738b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
+        },
+        {
+          "id": "la-mantarraya-de-cuarzo-57d880af6595",
+          "title": "La mantarraya de cuarzo",
+          "image": "photos/12dcfe6b333a8dc9c2ec0ef6.webp",
+          "thumb": "photos/12dcfe6b333a8dc9c2ec0ef6-thumb.webp",
+          "dhash": "fffff7d1f8f9f1ffebcfb5dfc5add8bea6d1b69fe4c4a5d7b799cdad90d1b297cda67fb68d66a9815cba9673bf9770a6805d947153957559",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-11-30"
         }
       ]
     },
