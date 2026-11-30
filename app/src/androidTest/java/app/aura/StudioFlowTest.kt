@@ -465,6 +465,58 @@ class StudioFlowTest {
         repo.delete(project.id)
     }
 
+    /** AutoDesign: 4 propuestas grandes que se deslizan, solo la hora o con fecha y clima, y composición a mano. */
+    @Test
+    fun autoDesignShowsFourProposalsWithOrWithoutDateAndWeather() = runBlocking {
+        val repo = context.aura.studio
+        val project = repo.create(syntheticPhoto(), "AutoDesign de prueba")
+        val device = UiDevice.getInstance(instrumentation)
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        try {
+            lateinit var model: StudioViewModel
+            scenario.onActivity { activity ->
+                model = ViewModelProvider(activity)[StudioViewModel::class.java]
+                activity.setContentView(ComposeView(activity).apply {
+                    setContent { AuraTheme { StudioEditorScreen(model, project.id, true, {}, {}) } }
+                })
+            }
+            assertNotNull("propuestas", device.wait(Until.findObject(By.text("Aplicar")), 60_000))
+            assertEquals(4, model.proposals.value.size)
+            assertTrue(model.proposals.value.all { it.proposal.design.selectedInformationMode == ClockInformationMode.PURE })
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_solo_hora.png"))
+            // Los botones se ven enteros (también con la barra de tres botones de la segunda pasada).
+            val apply = device.findObject(By.text("Aplicar"))
+            assertTrue("«Aplicar» entra en pantalla", apply.visibleBounds.bottom <= device.displayHeight && apply.visibleBounds.height() > 0)
+            assertNotNull(device.findObject(By.text("Editar")))
+
+            device.findObject(By.text("Con fecha y clima")).click()
+            withTimeout(60_000) {
+                while (model.proposals.value.isEmpty() || model.proposals.value.any { it.proposal.design.selectedInformationMode != ClockInformationMode.ESSENTIAL }) delay(50)
+            }
+            device.wait(Until.findObject(By.text("Aplicar")), 30_000)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_con_fecha.png"))
+
+            // Deslizar pasa a la siguiente propuesta.
+            device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
+            assertNotNull("pasó a la 2", device.wait(Until.findObject(By.textContains("2 de 4")), 10_000))
+
+            // Composición elegida a mano: todas las propuestas de esa composición.
+            device.findObject(By.text("Gigante")).click()
+            withTimeout(60_000) {
+                while (model.autoComposition.value != AutoDesign.Composition.GIANT || model.proposals.value.isEmpty() ||
+                    model.proposals.value.any { p -> AutoDesign.Style.entries.first { it.title == p.proposal.title } !in AutoDesign.Composition.GIANT.styles }) delay(50)
+            }
+            device.wait(Until.findObject(By.text("Aplicar")), 30_000)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_gigante.png"))
+        } finally {
+            scenario.close()
+            repo.delete(project.id)
+        }
+    }
+
     @Test
     fun openingDateAndWeatherSuggestsASetAndAllowsManualChoice() = runBlocking {
         val repo = context.aura.studio

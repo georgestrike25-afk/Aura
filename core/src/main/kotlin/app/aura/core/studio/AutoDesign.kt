@@ -1,5 +1,6 @@
 package app.aura.core.studio
 
+import app.aura.core.style.Alignment
 import app.aura.core.time.HourFormat
 import kotlin.math.abs
 import kotlin.math.max
@@ -68,28 +69,52 @@ object AutoDesign {
      * Cómo está compuesta la foto (dónde quedó el protagonista), para elegir los estilos de reloj que mejor le
      * quedan. Son las composiciones de `AGENTS.md` (sección 4).
      */
-    enum class Composition(val title: String, val styles: List<Style>) {
-        CENTER("Separador central", listOf(Style.SEPARATED, Style.STACKED, Style.MONUMENT)),
-        BEHIND("Monumento detrás", listOf(Style.MONUMENT, Style.GIANT, Style.EDITORIAL)),
-        STACKED("Apilado vertical", listOf(Style.STACKED, Style.SEPARATED, Style.GIANT)),
-        SIDE("Columna lateral", listOf(Style.COLUMN, Style.LATERAL, Style.STACKED)),
-        GIANT("Gigante condensado", listOf(Style.GIANT, Style.MONUMENT, Style.EDITORIAL)),
-        ABOVE("Sobre el reloj", listOf(Style.ABOVE, Style.MONUMENT, Style.SEPARATED)),
-        SCALE("Escala", listOf(Style.GIANT, Style.MONUMENT, Style.ABOVE)),
+    enum class Composition(val title: String, val chip: String, val styles: List<Style>) {
+        CENTER("Separador central", "Central", listOf(Style.SEPARATED, Style.STACKED, Style.MONUMENT)),
+        BEHIND("Monumento detrás", "Detrás", listOf(Style.MONUMENT, Style.GIANT, Style.EDITORIAL)),
+        STACKED("Apilado vertical", "Apilado", listOf(Style.STACKED, Style.SEPARATED, Style.GIANT)),
+        SIDE("Columna lateral", "Lateral", listOf(Style.COLUMN, Style.LATERAL, Style.STACKED)),
+        GIANT("Gigante condensado", "Gigante", listOf(Style.GIANT, Style.MONUMENT, Style.EDITORIAL)),
+        ABOVE("Sobre el reloj", "Sobre", listOf(Style.ABOVE, Style.MONUMENT, Style.SEPARATED)),
+        SCALE("Escala", "Escala", listOf(Style.GIANT, Style.MONUMENT, Style.ABOVE)),
     }
 
     /** Composición de la foto según la máscara del sujeto (null si no hay sujeto). */
     fun composition(subject: IntArray?, width: Int, height: Int): Composition? =
         Scene.read(subject, width, height)?.composition
 
+    /** Lo que AutoDesign leyó de la foto: la composición y de qué lado quedó el lugar libre (−1 izquierda, 1 derecha). */
+    data class Reading(val composition: Composition, val freeSide: Int)
+
+    fun read(subject: IntArray?, width: Int, height: Int): Reading? =
+        Scene.read(subject, width, height)?.let { Reading(it.composition, it.freeSide) }
+
+    /** Explicación corta para la pantalla: qué vio en la foto y dónde va el reloj. */
+    fun explain(composition: Composition, reading: Reading?): String {
+        if (reading == null) return "No se detectó un sujeto en la foto: elegí una composición (o creá la máscara desde Capas)."
+        val subjectSide = if (reading.freeSide > 0) "izquierda" else "derecha"
+        val clockSide = if (reading.freeSide > 0) "derecha" else "izquierda"
+        return when (composition) {
+            Composition.SIDE -> "El sujeto está a la $subjectSide: el reloj va en columna a la $clockSide."
+            Composition.CENTER -> "El sujeto está en el centro: horas y minutos se abren a sus costados."
+            Composition.BEHIND -> "El sujeto es grande: el reloj va detrás, como un monumento."
+            Composition.STACKED -> "El sujeto es alto y fino: horas y minutos se apilan detrás de él."
+            Composition.GIANT -> "El sujeto está abajo: arriba queda lugar para un reloj gigante."
+            Composition.ABOVE -> "El sujeto está arriba: el reloj va debajo, como si se apoyara en él."
+            Composition.SCALE -> "El sujeto es chico: un reloj grande le da escala."
+        }
+    }
+
     // Fuentes que quedan bien en cada estilo (todas con medidas en FontMetrics).
     private val condensed = listOf(
         "clock_anton", "clock_bebas", "clock_fjallaone", "clock_oswald", "clock_staatliches", "clock_teko",
         "clock_russo", "clock_bodonimoda", "clock_dmserifdisplay", "clock_abril", "clock_cinzel",
+        "clock_aura_avant", "clock_aura_monolito", "clock_aura_noir", "clock_aura_pliegue", "clock_aura_deco", "clock_aura_renaissance",
     )
     private val giant = listOf(
         "clock_anton", "clock_bebas", "clock_oswald", "clock_teko", "clock_sixcaps", "clock_fjallaone",
         "clock_bodonimoda", "clock_staatliches", "clock_italiana", "clock_poiret",
+        "clock_aura_avant", "clock_aura_hilo", "clock_aura_silhouette", "clock_aura_velvet",
     )
     private val stacked = listOf(
         "clock_anton", "clock_bebas", "clock_oswald", "clock_fjallaone", "clock_archivoblack", "clock_bowlbyone",
@@ -110,6 +135,7 @@ object AutoDesign {
         "clock_michroma", "clock_orbitron", "clock_zendots", "clock_audiowide", "clock_chakrapetch", "clock_sharetech",
         "clock_unicaone", "clock_nixieone", "clock_oswald", "clock_anton", "clock_bebas", "clock_cinzel",
         "clock_playfair", "clock_righteous", "clock_megrim",
+        "clock_aura_orbit", "clock_aura_kinetic", "clock_aura_fragment", "clock_aura_eclipse", "clock_aura_origami",
     )
 
     private val AUTO_EXCLUDED = setOf(ClockMaterial.AQUA, ClockMaterial.IGNIS)
@@ -127,6 +153,12 @@ object AutoDesign {
         /** Fuentes y estilos mostrados hace poco: se evitan para no repetir. */
         avoidFonts: Set<String> = emptySet(),
         recentStyles: Set<Style> = emptySet(),
+        /** Cuántas propuestas (la app muestra 6). */
+        count: Int = 3,
+        /** Composición elegida a mano (null = la que se lee de la foto). */
+        composition: Composition? = null,
+        /** Con fecha y clima armados en la misma composición que el reloj. */
+        withInformation: Boolean = false,
     ): List<Proposal> {
         require(width > 0 && height > 0 && pixels.size == width * height)
         require(subject == null || subject.size == pixels.size)
@@ -136,17 +168,25 @@ object AutoDesign {
         // Al azar, pero primero los estilos que no se vieron hace poco.
         val shuffled = Style.entries.shuffled(rnd).sortedBy { it in recentStyles }
         // Con sujeto: primero los estilos que mejor van con la composición de la foto; el tercero, otro para variar.
-        val preferred = ctx.scene?.composition?.styles.orEmpty()
-        var styles = if (preferred.isEmpty()) shuffled.take(3) else {
-            val fresh = shuffled.filter { it !in recentStyles }.ifEmpty { shuffled }
-            val fits = preferred.filter { it in fresh }.ifEmpty { preferred }.take(2)
-            fits + (shuffled.firstOrNull { it !in fits && it !in preferred } ?: shuffled.first { it !in fits })
+        val preferred = (composition ?: ctx.scene?.composition)?.styles.orEmpty()
+        var styles = when {
+            preferred.isEmpty() -> List(count) { shuffled[it % shuffled.size] }
+            // Más de tres: todas dentro de la composición (cada estilo de la composición, con otra fuente y otro acabado).
+            count > 3 -> {
+                val order = preferred.sortedBy { it in recentStyles }
+                List(count) { order[it % order.size] }
+            }
+            else -> {
+                val fresh = shuffled.filter { it !in recentStyles }.ifEmpty { shuffled }
+                val fits = preferred.filter { it in fresh }.ifEmpty { preferred }.take(2)
+                fits + (shuffled.firstOrNull { it !in fits && it !in preferred } ?: shuffled.first { it !in fits })
+            }
         }
         val usedFonts = avoidFonts.toMutableSet()
         // Tono sobre tono es lo más común; el acento de la foto, lo menos (es lo que más resalta).
         val weighted = listOf(Scheme.TONAL, Scheme.TONAL, Scheme.TONAL, Scheme.TONAL, Scheme.TINT, Scheme.TINT, Scheme.TINT,
             Scheme.MONO, Scheme.MONO, Scheme.ACCENT)
-        val schemes = List(3) { weighted.random(rnd) }
+        val schemes = List(max(3, count)) { weighted.random(rnd) }
         // Escena de fuego o agua: la primera propuesta lleva la fuente temática (primero las de la persona) y su material.
         val theme = themeOf(ctx.traits)
         // En una de cada cuatro tandas (la primera incluida), para que no se repita la fuente temática.
@@ -157,10 +197,60 @@ object AutoDesign {
         }
         return styles.mapIndexed { i, style ->
             val forced = if (i == 0 && themed != null) themed else null
-            val design = build(style, ctx, rnd, schemes[i % schemes.size], usedFonts, forced).copy(hourFormat = ctx.hourFormat)
+            var design = build(style, ctx, rnd, schemes[i % schemes.size], usedFonts, forced).copy(hourFormat = ctx.hourFormat)
+            if (withInformation) design = withInformation(design, ctx)
             usedFonts += design.customFont.orEmpty()
             Proposal(style.title, design)
         }
+    }
+
+    // ------------------------------------------------------------------ fecha y clima
+
+    /** Fuentes que traen letras (las propias de Aura; las demás vienen recortadas a los números del reloj). */
+    private fun hasLetters(font: String?) = font != null && font.startsWith("clock_aura_") && font != "clock_aura_pliegue"
+
+    /**
+     * Suma fecha y temperatura en la misma composición que el reloj: debajo (o arriba si no entra), alineadas
+     * con el borde del reloj que mira al centro, con su fuente si tiene letras y su color.
+     */
+    private fun withInformation(d0: ClockDesign, c: Context): ClockDesign {
+        val m = FontMetrics.digits[d0.customFont] ?: (0.6f to 0.72f)
+        // Con fecha y clima el reloj cede un poco de lugar.
+        val d = d0.copy(size = d0.size * 0.9f)
+        val lines = if (d.layout == ClockLayout.VERTICAL) 0.86f + m.second else m.second
+        val bandH = lines * d.size * d.stretchY / c.aspect
+        val digits = if (d.layout == ClockLayout.VERTICAL) 2 else 4
+        val halfW = (m.first * digits * d.size * d.stretchX / 2f).coerceAtMost(0.47f)
+        val (x, align) = when {
+            d.centerX < 0.42f -> (d.centerX - halfW).coerceAtLeast(0.05f) to Alignment.START
+            d.centerX > 0.58f -> (d.centerX + halfW).coerceAtMost(0.95f) to Alignment.END
+            else -> d.centerX to Alignment.CENTER
+        }
+        val dateSize = 0.052f
+        val tempSize = 0.04f
+        val dateH = dateSize / c.aspect
+        val tempH = tempSize / c.aspect
+        var dateY = d.centerY + bandH / 2f + 0.022f + dateH
+        var tempY = dateY + tempH * 1.5f
+        if (tempY > 0.93f) {
+            // No entra debajo: va arriba del reloj.
+            tempY = d.centerY - bandH / 2f - 0.02f
+            dateY = tempY - tempH * 1.5f
+        }
+        val font = d.customFont.takeIf(::hasLetters)
+        val maxW = if (align == Alignment.CENTER) 0.8f else 0.6f
+        fun style(y: Float, size: Float) = ClockInformationStyle(
+            x = x, y = y.coerceIn(0.06f, 0.95f), size = size, fontId = font, color = d.color,
+            opacity = 92, alignment = align, maxWidth = maxW,
+        )
+        return d.copy(
+            informationMode = ClockInformationMode.ESSENTIAL,
+            informationArrangement = null,
+            informationStyles = mapOf(
+                ClockInformationField.DATE to style(dateY, dateSize),
+                ClockInformationField.TEMPERATURE to style(tempY, tempSize),
+            ),
+        )
     }
 
     // ------------------------------------------------------------------ estilos

@@ -146,61 +146,20 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
 
     val project = history?.current
     if (!advanced) {
-        val proposalScroll = rememberScrollState()
-        LaunchedEffect(proposals) {
-            if (proposals.isNotEmpty()) proposalScroll.scrollTo(0)
-        }
-        Column(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .verticalScroll(proposalScroll).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            app.aura.ui.components.ScreenHeader("Aura AutoDesign", onBack = leave)
-            if (busy != null) {
-                CircularProgressIndicator()
-                Text(busy.orEmpty())
-            }
-            if (proposals.isEmpty() && busy == null) {
-                if (project?.id == projectId) {
-                    OutlinedButton(onClick = viewModel::generateProposals) { Text("Crear propuestas") }
-                } else {
-                    OutlinedButton(onClick = { viewModel.open(projectId, autoDesign) }) { Text("Volver a intentar") }
-                }
-            }
-            if (proposals.isNotEmpty() && project?.hasMask == false) {
-                Text("Podés crear una máscara de profundidad desde Capas.", style = MaterialTheme.typography.bodySmall)
-            }
-            proposals.forEach { choice ->
-                Text(choice.proposal.title, style = MaterialTheme.typography.titleLarge)
-                Image(
-                    choice.image, contentDescription = choice.proposal.title,
-                    modifier = Modifier.fillMaxWidth(0.65f).align(Alignment.CenterHorizontally)
-                        .aspectRatio(viewModel.screen.width / viewModel.screen.height.toFloat())
-                        .clip(RoundedCornerShape(18.dp)),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        enabled = busy == null,
-                        onClick = {
-                            viewModel.chooseProposal(choice.proposal)
-                            advanced = true
-                            tab = EditorTab.EXPORT
-                            viewModel.prepareLive { intent -> openLivePicker(context, intent, viewModel) }
-                        },
-                    ) { Text("Aplicar") }
-                    OutlinedButton(enabled = busy == null, onClick = {
-                        viewModel.chooseProposal(choice.proposal)
-                        advanced = true
-                    }) { Text("Editar") }
-                }
-            }
-            if (proposals.isNotEmpty()) {
-                OutlinedButton(enabled = busy == null, onClick = viewModel::generateProposals) { Text("Generar alternativas") }
-            }
-            TextButton(enabled = busy == null && project != null, onClick = { advanced = true }) { Text("Ajustes avanzados") }
-            SnackbarHost(snackbar)
-        }
+        AutoDesignScreen(
+            viewModel, projectId, autoDesign, busy, proposals, project, snackbar, leave,
+            onApply = { proposal ->
+                viewModel.chooseProposal(proposal)
+                advanced = true
+                tab = EditorTab.EXPORT
+                viewModel.prepareLive { intent -> openLivePicker(context, intent, viewModel) }
+            },
+            onEdit = { proposal ->
+                viewModel.chooseProposal(proposal)
+                advanced = true
+            },
+            onAdvanced = { advanced = true },
+        )
         return
     }
     Box(Modifier.fillMaxSize()) {
@@ -801,4 +760,129 @@ private fun openLivePicker(context: android.content.Context, intent: android.con
         try { context.startActivity(i); true } catch (e: ActivityNotFoundException) { false }
     }
     if (!opened) vm.notify("Tu teléfono no deja elegir fondos animados desde otra app: buscá «Aura» en Ajustes › Fondo de pantalla.")
+}
+
+
+/**
+ * Aura AutoDesign: lee la composición de la foto (se puede cambiar a mano), propone 4 diseños dentro de esa
+ * composición, con solo la hora o con fecha y clima, y se ven de a uno, grandes, deslizando a los costados.
+ * El que está a la vista es el que se aplica o se edita.
+ */
+@Composable
+private fun AutoDesignScreen(
+    viewModel: StudioViewModel, projectId: String, autoDesign: Boolean, busy: String?,
+    proposals: List<StudioViewModel.DesignPreview>, project: StudioProject?, snackbar: SnackbarHostState,
+    leave: () -> Unit, onApply: (app.aura.core.studio.AutoDesign.Proposal) -> Unit,
+    onEdit: (app.aura.core.studio.AutoDesign.Proposal) -> Unit, onAdvanced: () -> Unit,
+) {
+    val reading by viewModel.autoReading.collectAsStateWithLifecycle()
+    val chosen by viewModel.autoComposition.collectAsStateWithLifecycle()
+    val withInfo by viewModel.autoWithInfo.collectAsStateWithLifecycle()
+    val composition = chosen ?: reading?.composition
+    Column(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars),
+    ) {
+        // Encabezado compacto: volver, título y qué leyó de la foto en una línea.
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
+            Text("AutoDesign", style = MaterialTheme.typography.titleLarge)
+        }
+        Text(
+            composition?.let { (it.chip + " · ") + app.aura.core.studio.AutoDesign.explain(it, reading) }
+                ?: app.aura.core.studio.AutoDesign.explain(app.aura.core.studio.AutoDesign.Composition.CENTER, null),
+            style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, maxLines = 2,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            app.aura.core.studio.AutoDesign.Composition.entries.forEach { c ->
+                FilterChip(
+                    selected = c == composition, enabled = busy == null,
+                    onClick = { viewModel.setAutoComposition(if (c == reading?.composition) null else c) },
+                    label = { Text(c.chip) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+                )
+            }
+        }
+        app.aura.ui.components.Segmented(
+            listOf(false to "Solo la hora", true to "Con fecha y clima"), withInfo, { viewModel.setAutoWithInfo(it) },
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp), enabled = busy == null,
+        )
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            when {
+                proposals.isNotEmpty() -> ProposalPager(viewModel, proposals, busy, onApply, onEdit, onAdvanced)
+                busy != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Text(busy, Modifier.padding(top = 8.dp))
+                }
+                project?.id == projectId -> OutlinedButton(onClick = viewModel::generateProposals) { Text("Crear propuestas") }
+                else -> OutlinedButton(onClick = { viewModel.open(projectId, autoDesign) }) { Text("Volver a intentar") }
+            }
+        }
+        if (proposals.isNotEmpty() && project?.hasMask == false) {
+            Text(
+                "Para ubicar el reloj según el sujeto, creá la máscara desde Capas.",
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        SnackbarHost(snackbar)
+    }
+}
+
+@Composable
+private fun ProposalPager(
+    viewModel: StudioViewModel, proposals: List<StudioViewModel.DesignPreview>, busy: String?,
+    onApply: (app.aura.core.studio.AutoDesign.Proposal) -> Unit, onEdit: (app.aura.core.studio.AutoDesign.Proposal) -> Unit,
+    onAdvanced: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        val pager = androidx.compose.foundation.pager.rememberPagerState { proposals.size }
+        // Tanda nueva: vuelve a la primera.
+        LaunchedEffect(proposals) { pager.scrollToPage(0) }
+        androidx.compose.foundation.pager.HorizontalPager(
+            pager, Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 44.dp), pageSpacing = 12.dp,
+        ) { page ->
+            val choice = proposals[page]
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Image(
+                    choice.image, contentDescription = choice.proposal.title,
+                    modifier = Modifier.aspectRatio(viewModel.screen.width / viewModel.screen.height.toFloat(), matchHeightConstraintsFirst = true)
+                        .clip(RoundedCornerShape(22.dp)),
+                )
+            }
+        }
+        val current = proposals.getOrNull(pager.currentPage) ?: proposals.first()
+        val fontLabel = current.proposal.design.customFont?.let { id -> app.aura.studio.render.StudioFonts.all.firstOrNull { it.id == id }?.label }
+        Text(
+            listOfNotNull(current.proposal.title, fontLabel).joinToString(" · "),
+            style = MaterialTheme.typography.titleSmall, maxLines = 1,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp),
+        )
+        Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            proposals.indices.forEach { i ->
+                Box(
+                    Modifier.size(8.dp).clip(RoundedCornerShape(4.dp))
+                        .background(if (i == pager.currentPage) MaterialTheme.colorScheme.onSurface else Aura.tokens.mutedText.copy(alpha = 0.4f)),
+                )
+            }
+        }
+        Text(
+            "Deslizá para ver las otras · ${pager.currentPage + 1} de ${proposals.size}",
+            style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp),
+        )
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(enabled = busy == null, onClick = { onApply(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Aplicar") }
+            OutlinedButton(enabled = busy == null, onClick = { onEdit(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Editar") }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = busy == null, onClick = viewModel::generateProposals) {
+                Text(if (busy != null) "Componiendo…" else "↻ Otras ${proposals.size} opciones")
+            }
+            TextButton(enabled = busy == null, onClick = onAdvanced) { Text("Ajustes avanzados") }
+        }
+    }
 }

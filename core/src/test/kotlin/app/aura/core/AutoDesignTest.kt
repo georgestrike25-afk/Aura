@@ -192,6 +192,37 @@ class AutoDesignTest {
     }
 
     @Test
+    fun sixProposalsInsideTheCompositionWithOrWithoutDateAndWeather() {
+        val side = box(0.05f, 0.30f, 0.45f, 1f)
+        val reading = AutoDesign.read(side, width, height)!!
+        assertEquals(AutoDesign.Composition.SIDE, reading.composition)
+        assertEquals(1, reading.freeSide)
+        assertTrue(AutoDesign.explain(reading.composition, reading).contains("izquierda"))
+        for (round in 0..4) {
+            val only = AutoDesign.propose(forest, width, height, side, round, count = 6)
+            assertEquals(6, only.size)
+            assertTrue(only.all { pr -> AutoDesign.Style.entries.first { it.title == pr.title } in AutoDesign.Composition.SIDE.styles })
+            assertTrue("fuentes distintas", only.map { it.design.customFont }.distinct().size == 6)
+            assertTrue("solo la hora", only.all { it.design.informationMode == ClockInformationMode.PURE })
+            val info = AutoDesign.propose(forest, width, height, side, round, count = 6, withInformation = true)
+            for (pr in info) {
+                val d = pr.design
+                assertEquals(ClockInformationMode.ESSENTIAL, d.informationMode)
+                val date = d.informationStyles.getValue(app.aura.core.studio.ClockInformationField.DATE)
+                val temp = d.informationStyles.getValue(app.aura.core.studio.ClockInformationField.TEMPERATURE)
+                assertTrue("dentro de la pantalla", date.y in 0.06f..0.95f && temp.y in 0.06f..0.95f)
+                // En la columna de la derecha, alineados a la derecha (lejos del sujeto).
+                if (d.centerX > 0.58f) assertEquals(app.aura.core.style.Alignment.END, date.alignment)
+            }
+        }
+        // Composición elegida a mano: todas las propuestas son de esa composición.
+        val forced = AutoDesign.propose(forest, width, height, side, 0, count = 6, composition = AutoDesign.Composition.GIANT)
+        assertTrue(forced.all { pr -> AutoDesign.Style.entries.first { it.title == pr.title } in AutoDesign.Composition.GIANT.styles })
+        // Sin sujeto: igual da 6.
+        assertEquals(6, AutoDesign.propose(forest, width, height, null, 0, count = 6).size)
+    }
+
+    @Test
     fun designsBlendIntoThePhoto() {
         val all = (0 until 10).flatMap { AutoDesign.propose(forest, width, height, null, it, salt = 5) }.map { it.design }
         assertTrue(all.all { it.opacity in 66..88 && it.shadow <= 20 && it.glow == 0 })

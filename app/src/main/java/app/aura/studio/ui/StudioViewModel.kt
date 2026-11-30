@@ -390,6 +390,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         _proposals.value = emptyList()
         proposalRound = 0
         proposalSalt = System.nanoTime()
+        _autoComposition.value = null
+        _autoReading.value = null
         _preview.value = null
         _maskOverlay.value = null
         gestureBase = null
@@ -649,6 +651,28 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val recentFonts = ArrayDeque<String>()
     private var recentStyles = emptySet<AutoDesign.Style>()
 
+    /** Composición elegida a mano en AutoDesign (null = la que se lee de la foto). */
+    private val _autoComposition = MutableStateFlow<AutoDesign.Composition?>(null)
+    val autoComposition = _autoComposition.asStateFlow()
+    /** «Con fecha y clima» en AutoDesign (si no, solo la hora). */
+    private val _autoWithInfo = MutableStateFlow(false)
+    val autoWithInfo = _autoWithInfo.asStateFlow()
+    /** Lo que AutoDesign leyó de la foto (composición y lado libre); null si no hay sujeto. */
+    private val _autoReading = MutableStateFlow<AutoDesign.Reading?>(null)
+    val autoReading = _autoReading.asStateFlow()
+
+    fun setAutoComposition(c: AutoDesign.Composition?) {
+        if (_busy.value != null) return
+        _autoComposition.value = c
+        generateProposals()
+    }
+
+    fun setAutoWithInfo(on: Boolean) {
+        if (_busy.value != null || _autoWithInfo.value == on) return
+        _autoWithInfo.value = on
+        generateProposals()
+    }
+
     fun suggestInformationLayout(projectId: String) {
         val p = current ?: return
         val arrangement = p.design.informationArrangement
@@ -709,9 +733,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 val designs = withContext(Dispatchers.Default) {
                     renderLock.withLock {
                         val (pixels, subject) = samplePhoto(project, analysisWidth, analysisHeight)
+                        _autoReading.value = AutoDesign.read(subject, analysisWidth, analysisHeight)
                         AutoDesign.propose(
                             pixels, analysisWidth, analysisHeight, subject, round, reference, themedFonts,
                             salt = proposalSalt, avoidFonts = recentFonts.toSet(), recentStyles = recentStyles,
+                            count = 4, composition = _autoComposition.value, withInformation = _autoWithInfo.value,
                         )
                     }
                 }
@@ -721,7 +747,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 if (current?.id == project.id) _proposals.value = previews
                 designs.mapNotNull { it.design.customFont }.forEach { recentFonts.addLast(it) }
-                while (recentFonts.size > 12) recentFonts.removeFirst()
+                while (recentFonts.size > 16) recentFonts.removeFirst()
                 recentStyles = designs.mapNotNull { d -> AutoDesign.Style.entries.firstOrNull { it.title == d.title } }.toSet()
             } catch (e: CancellationException) {
                 throw e
