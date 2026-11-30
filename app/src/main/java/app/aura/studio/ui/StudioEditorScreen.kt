@@ -808,44 +808,55 @@ private fun AutoDesignScreen(
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars),
     ) {
-        // Encabezado compacto: volver, título y qué leyó de la foto en una línea.
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Encabezado compacto: volver, título y un resumen plegable con las opciones (así la propuesta se ve grande).
+        var options by rememberSaveable { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
-            Text("AutoDesign", style = MaterialTheme.typography.titleLarge)
+            Text("AutoDesign", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.weight(1f))
+            val side = manualSide ?: reading?.let { -it.freeSide }
+            val summary = listOfNotNull(
+                composition?.chip ?: "Elegí composición",
+                side?.takeIf { composition == app.aura.core.studio.AutoDesign.Composition.SIDE }?.let { if (it < 0) "sujeto a la izq." else "sujeto a la der." },
+                if (withInfo) "con fecha" else "solo hora",
+            ).joinToString(" · ")
+            TextButton(onClick = { options = !options }) { Text(summary + if (options) "  ▴" else "  ▾", maxLines = 1) }
         }
-        Text(
-            composition?.let { (it.chip + " · ") + app.aura.core.studio.AutoDesign.explain(it, reading, manualSide) }
-                ?: app.aura.core.studio.AutoDesign.explain(app.aura.core.studio.AutoDesign.Composition.CENTER, null),
-            style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, maxLines = 2,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            app.aura.core.studio.AutoDesign.Composition.entries.forEach { c ->
-                FilterChip(
-                    selected = c == composition, enabled = busy == null,
-                    onClick = { viewModel.setAutoComposition(if (c == reading?.composition) null else c) },
-                    label = { Text(c.chip) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
-                )
+        if (options) {
+            Text(
+                composition?.let { app.aura.core.studio.AutoDesign.explain(it, reading, manualSide) }
+                    ?: app.aura.core.studio.AutoDesign.explain(app.aura.core.studio.AutoDesign.Composition.CENTER, null),
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, maxLines = 2,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                app.aura.core.studio.AutoDesign.Composition.entries.forEach { c ->
+                    FilterChip(
+                        selected = c == composition, enabled = busy == null,
+                        onClick = { viewModel.setAutoComposition(if (c == reading?.composition) null else c) },
+                        label = { Text(c.chip) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+                    )
+                }
             }
-        }
-        // «Lateral»: se puede indicar de qué lado está el sujeto (si no se detectó, o para cambiarlo).
-        if (composition == app.aura.core.studio.AutoDesign.Composition.SIDE) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("El sujeto está a la", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 10.dp))
-                app.aura.ui.components.Segmented(
-                    listOf(-1 to "Izquierda", 1 to "Derecha"), manualSide ?: reading?.let { -it.freeSide },
-                    { viewModel.setAutoSubjectSide(it ?: return@Segmented) }, Modifier.weight(1f), enabled = busy == null,
-                )
+            // «Lateral»: se puede indicar de qué lado está el sujeto (si no se detectó, o para cambiarlo).
+            if (composition == app.aura.core.studio.AutoDesign.Composition.SIDE) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("El sujeto está a la", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 10.dp))
+                    app.aura.ui.components.Segmented(
+                        listOf(-1 to "Izquierda", 1 to "Derecha"), manualSide ?: reading?.let { -it.freeSide },
+                        { viewModel.setAutoSubjectSide(it ?: return@Segmented) }, Modifier.weight(1f), enabled = busy == null,
+                    )
+                }
             }
+            app.aura.ui.components.Segmented(
+                listOf(false to "Solo la hora", true to "Con fecha y clima"), withInfo, { viewModel.setAutoWithInfo(it) },
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), enabled = busy == null,
+            )
         }
-        app.aura.ui.components.Segmented(
-            listOf(false to "Solo la hora", true to "Con fecha y clima"), withInfo, { viewModel.setAutoWithInfo(it) },
-            Modifier.padding(horizontal = 16.dp, vertical = 4.dp), enabled = busy == null,
-        )
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             when {
                 proposals.isNotEmpty() -> ProposalPager(viewModel, proposals, busy, onApply, onEdit, onAdvanced)
@@ -879,8 +890,8 @@ private fun ProposalPager(
         LaunchedEffect(proposals) { pager.scrollToPage(0) }
         // Se desliza hacia arriba y abajo; solo se mueven las imágenes (se asoman la anterior y la siguiente).
         androidx.compose.foundation.pager.VerticalPager(
-            pager, Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 28.dp), pageSpacing = 12.dp,
+            pager, Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp), pageSpacing = 10.dp,
         ) { page ->
             val choice = proposals[page]
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -893,22 +904,10 @@ private fun ProposalPager(
         }
         val current = proposals.getOrNull(pager.currentPage) ?: proposals.first()
         val fontLabel = current.proposal.design.customFont?.let { id -> app.aura.studio.render.StudioFonts.all.firstOrNull { it.id == id }?.label }
+        // Una sola línea: qué propuesta es y cuál de las 4 (deslizando hacia arriba se ven las otras).
         Text(
-            listOfNotNull(current.proposal.title, fontLabel).joinToString(" · "),
+            listOfNotNull(current.proposal.title, fontLabel).joinToString(" · ") + "   ${pager.currentPage + 1} de ${proposals.size} ↕",
             style = MaterialTheme.typography.titleSmall, maxLines = 1,
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp),
-        )
-        Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            proposals.indices.forEach { i ->
-                Box(
-                    Modifier.size(8.dp).clip(RoundedCornerShape(4.dp))
-                        .background(if (i == pager.currentPage) MaterialTheme.colorScheme.onSurface else Aura.tokens.mutedText.copy(alpha = 0.4f)),
-                )
-            }
-        }
-        Text(
-            "Deslizá hacia arriba para ver las otras · ${pager.currentPage + 1} de ${proposals.size}",
-            style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp),
         )
         // Arriba: «Sorpréndeme» (dorado, trae otra tanda todas las veces que se quiera) y «Editar»;

@@ -535,6 +535,9 @@ class StudioFlowTest {
             assertTrue("«Aplicar» entra en pantalla", apply.visibleBounds.bottom <= device.displayHeight && apply.visibleBounds.height() > 0)
             assertNotNull(device.findObject(By.text("Editar")))
 
+            // Las opciones van plegadas en una línea (así la propuesta se ve grande): se abren tocándola.
+            device.findObject(By.textContains("▾")).click()
+            assertNotNull("opciones abiertas", device.wait(Until.findObject(By.text("Con fecha y clima")), 10_000))
             device.findObject(By.text("Con fecha y clima")).click()
             withTimeout(60_000) {
                 while (model.proposals.value.isEmpty() || model.proposals.value.any { it.proposal.design.selectedInformationMode != ClockInformationMode.ESSENTIAL }) delay(50)
