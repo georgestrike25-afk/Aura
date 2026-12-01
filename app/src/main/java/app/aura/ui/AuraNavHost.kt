@@ -1,5 +1,6 @@
 package app.aura.ui
 
+import android.content.ActivityNotFoundException
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -26,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.aura.R
 import app.aura.core.widget.WidgetType
+import app.aura.core.signature.SignatureSection
 import app.aura.ui.screens.CustomizeRoute
 import app.aura.ui.screens.ForecastScreen
 import app.aura.ui.screens.LocationScreen
@@ -35,6 +38,7 @@ import app.aura.studio.ui.MaskEditorScreen
 import app.aura.studio.ui.StudioEditorScreen
 import app.aura.studio.ui.StudioHomeScreen
 import app.aura.studio.ui.StudioViewModel
+import app.aura.studio.wallpaper.WallpaperApplier
 import app.aura.ui.theme.Aura
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -69,6 +73,7 @@ private val tabs = listOf(
 @Composable
 fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationConsumed: () -> Unit) {
     val nav = rememberNavController()
+    val context = LocalContext.current
     // Ámbito de la actividad: el editor, la máscara y la lista comparten el proyecto abierto.
     val studio: StudioViewModel = viewModel()
     val backStack by nav.currentBackStackEntryAsState()
@@ -111,9 +116,18 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
             }
             composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
             composable(Routes.SIGNATURE) {
-                app.aura.signature.SignatureScreen(onUse = { uri, work, mask ->
-                    studio.createFromPhoto(uri, work.title, work.recommendedDesign, mask) { id ->
-                        nav.navigate(Routes.studioEditor(id, work.recommendedDesign == null))
+                app.aura.signature.SignatureScreen(onUse = { uri, work, mask, section, apply, onError ->
+                    val preset = work.preset().takeIf { section == SignatureSection.CLOCK }
+                    studio.createFromPhoto(uri, work.title, preset, mask, autoApply = apply, onError = onError) { id ->
+                        if (apply) {
+                            try {
+                                context.startActivity(WallpaperApplier.liveWallpaperIntent(context))
+                            } catch (_: ActivityNotFoundException) {
+                                nav.navigate(Routes.studioEditor(id))
+                            }
+                        } else {
+                            nav.navigate(Routes.studioEditor(id, preset == null))
+                        }
                     }
                 })
             }

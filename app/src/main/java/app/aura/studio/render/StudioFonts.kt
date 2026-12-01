@@ -3,10 +3,12 @@ package app.aura.studio.render
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
+import android.util.AtomicFile
 import androidx.annotation.FontRes
 import androidx.core.content.res.ResourcesCompat
 import app.aura.R
 import java.io.File
+import java.security.MessageDigest
 
 /** Familias de Aura Fonts: agrupan las tipografías por carácter. */
 enum class FontFamilyGroup(val label: String) {
@@ -110,7 +112,9 @@ object StudioFonts {
 
     /** Fuentes importadas por la persona: (id, nombre visible, archivo). */
     fun userFonts(context: Context): List<Triple<String, String, File>> =
-        userDir(context).listFiles { f -> f.extension.lowercase() in setOf("ttf", "otf") }.orEmpty()
+        userDir(context).listFiles { f ->
+            f.extension.lowercase() in setOf("ttf", "otf") && !f.resolveSibling(f.nameWithoutExtension + ".txt").isFile
+        }.orEmpty()
             .sortedBy { it.lastModified() }
             .map { Triple(USER_PREFIX + it.name, it.nameWithoutExtension.substringAfter('_').replace('-', ' '), it) }
 
@@ -144,6 +148,39 @@ object StudioFonts {
         val name = id.removePrefix(USER_PREFIX)
         val file = File(userDir(context), name)
         return file.takeIf { it.name == name && it.extension.lowercase() in setOf("ttf", "otf") && it.isFile }
+    }
+
+    fun hasPublished(context: Context, id: String): Boolean {
+        val file = userFontFile(context, id) ?: return false
+        return file.resolveSibling(file.nameWithoutExtension + ".txt").isFile
+    }
+
+    fun installPublished(context: Context, id: String, bytes: ByteArray, license: ByteArray) {
+        val name = id.removePrefix(USER_PREFIX)
+        require(name.matches(Regex("[a-f0-9]{32}\\.(ttf|otf)")))
+        require(bytes.size.toLong() in 1..MAX_IMPORT_BYTES && license.size in 1..64 * 1024)
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).take(16)
+            .joinToString("") { "%02x".format(it) }
+        require(digest == name.substringBeforeLast('.'))
+        val dir = userDir(context)
+        val target = File(dir, name)
+        val temp = File.createTempFile("signature-", ".tmp", dir)
+        try {
+            temp.writeBytes(bytes)
+            Typeface.createFromFile(temp)
+            check(temp.renameTo(target))
+            val notice = AtomicFile(target.resolveSibling(target.nameWithoutExtension + ".txt"))
+            val stream = notice.startWrite()
+            try {
+                stream.write(license)
+                notice.finishWrite(stream)
+            } catch (e: Exception) {
+                notice.failWrite(stream)
+                throw e
+            }
+        } finally {
+            temp.delete()
+        }
     }
 
     fun remove(context: Context, id: String) {

@@ -10,7 +10,11 @@ import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import android.util.AtomicFile
+import app.aura.core.signature.SignatureDesign
 import app.aura.core.studio.ClockDesign
+import app.aura.core.studio.Atmosphere
+import app.aura.core.studio.MaskSettings
+import app.aura.core.studio.PhotoFrame
 import app.aura.core.studio.StudioProject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,12 +56,16 @@ class ProjectRepository(context: Context) {
     fun thumbFile(id: String) = File(dir(id), THUMB)
 
     /** Importa la foto elegida con el selector del sistema: la copia reducida es la de trabajo. */
-    suspend fun create(uri: Uri, name: String, design: ClockDesign? = null, mask: File? = null): StudioProject = withContext(Dispatchers.IO) {
+    suspend fun create(uri: Uri, name: String, design: SignatureDesign? = null, mask: File? = null): StudioProject = withContext(Dispatchers.IO) {
         val bitmap = decodeScaled(uri, MAX_PHOTO_SIDE) ?: error("No se pudo leer la imagen")
         val now = System.currentTimeMillis()
         val project = StudioProject(
             id = UUID.randomUUID().toString(), name = name, createdAt = now, updatedAt = now,
-            design = design?.normalized() ?: ClockDesign(), hasMask = mask != null, autoMask = mask != null,
+            design = design?.clock?.normalized() ?: ClockDesign(),
+            frame = design?.frame ?: PhotoFrame(),
+            atmosphere = design?.atmosphere ?: Atmosphere(),
+            mask = design?.maskSettings ?: MaskSettings(),
+            hasMask = mask != null, autoMask = mask != null,
         )
         val folder = dir(project.id).apply { mkdirs() }
         try {

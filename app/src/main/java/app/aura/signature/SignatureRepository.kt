@@ -11,6 +11,7 @@ import android.os.Build
 import android.util.AtomicFile
 import android.media.ExifInterface
 import app.aura.BuildConfig
+import app.aura.aura
 import app.aura.core.signature.ContentNames
 import app.aura.studio.mask.SubjectSegmenter
 import app.aura.core.signature.GalleryCollection
@@ -19,6 +20,13 @@ import app.aura.core.signature.Signature
 import app.aura.core.signature.SignatureCatalog
 import app.aura.core.signature.SignatureCollection
 import app.aura.core.signature.SignatureWork
+import app.aura.core.studio.StudioProject
+import app.aura.studio.render.AtmospherePainter
+import app.aura.studio.render.ClockExtrasBuilder
+import app.aura.studio.render.ClockPainter
+import app.aura.studio.render.StudioCompositor
+import app.aura.studio.render.StudioFonts
+import app.aura.studio.wallpaper.WallpaperApplier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -27,6 +35,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.time.LocalDateTime
+import kotlin.math.roundToInt
 
 /**
  * Galería de Aura Signature: junta las obras publicadas en el repositorio (main y la rama de trabajo,
@@ -413,6 +423,77 @@ class SignatureRepository(context: Context) {
         if (base == Signature.LOCAL_BASE) null else w.mask?.let { fetch(base, it, W to H) }
     }
 
+    suspend fun installFonts(base: String, w: SignatureWork) = withContext(Dispatchers.IO) {
+        w.preset()?.fonts.orEmpty().distinctBy { it.id }.forEach { font ->
+            if (!StudioFonts.hasPublished(app, font.id)) {
+                val bytes = get(Signature.url(base, font.file), 8 * 1024 * 1024)
+                val license = get(Signature.url(base, font.license), 64 * 1024)
+                StudioFonts.installPublished(app, font.id, bytes, license)
+            }
+        }
+    }
+
+    suspend fun applyPhoto(base: String, work: SignatureWork, target: WallpaperApplier.Target) = withContext(Dispatchers.IO) {
+        val file = full(base, work) ?: throw IOException("No se pudo descargar la foto.")
+        val image = BitmapFactory.decodeFile(file.path) ?: throw IOException("No se pudo leer la foto.")
+        try {
+            WallpaperApplier.applyStatic(app, image, target)
+        } finally {
+            image.recycle()
+        }
+    }
+
+    /** Usa el mismo compositor que Studio y el fondo animado, también para las miniaturas. */
+    suspend fun renderDesign(base: String, work: SignatureWork, small: Boolean): Bitmap? {
+        val preset = work.preset() ?: return null
+        val photo = if (small) thumb(base, work) else preview(base, work)
+        if (photo == null) return null
+        try {
+            installFonts(base, work)
+            val maskImage = withContext(Dispatchers.IO) {
+                mask(base, work)?.let { file ->
+                    val options = BitmapFactory.Options().apply { inSampleSize = if (small) 4 else 2 }
+                    BitmapFactory.decodeFile(file.path, options)?.let { bitmap ->
+                        bitmap.extractAlpha().also { bitmap.recycle() }
+                    }
+                }
+            }
+            try {
+                return withContext(Dispatchers.Default) {
+                    val now = LocalDateTime.now()
+                    val snapshot = app.aura.weather.cached()
+                    val project = StudioProject(
+                        work.id, work.title, 0L, 0L, preset.clock, preset.frame,
+                        preset.maskSettings, hasMask = maskImage != null,
+                        atmosphere = preset.atmosphere.resolved(snapshot?.data?.current),
+                    )
+                    val width = if (small) 256 else 640
+                    val height = (width * work.height / work.width.toFloat()).roundToInt()
+                    val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                    val compositor = StudioCompositor(ClockPainter(StudioFonts.resolver(app)))
+                    val subject = compositor.subjectLayer(width, height, photo, maskImage, project)
+                    val extras = ClockExtrasBuilder.build(app, preset.clock, app.aura.settings.current(), snapshot, now)
+                    try {
+                        compositor.render(
+                            output, photo, maskImage, project, extras, subject,
+                            tint = AtmospherePainter.tintFor(project.atmosphere, now, snapshot),
+                        )
+                        output
+                    } catch (e: Exception) {
+                        output.recycle()
+                        throw e
+                    } finally {
+                        subject?.recycle()
+                    }
+                }
+            } finally {
+                maskImage?.recycle()
+            }
+        } finally {
+            photo.recycle()
+        }
+    }
+
     private fun fetch(base: String, path: String, expectedSize: Pair<Int, Int>? = null): File? {
         val f = File(dir, sha(base + path))
         if (f.exists() && f.length() > 0) return f
@@ -448,7 +529,7 @@ class SignatureRepository(context: Context) {
     private fun sha(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
         .joinToString("") { "%02x".format(it) }
 
-    private fun get(url: String): ByteArray {
+    private fun get(url: String, limit: Int = MAX_BYTES): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 10_000
@@ -464,7 +545,7 @@ class SignatureRepository(context: Context) {
                     val n = input.read(buf)
                     if (n < 0) break
                     total += n
-                    if (total > MAX_BYTES) throw IOException("Archivo demasiado grande")
+                    if (total > limit) throw IOException("Archivo demasiado grande")
                     out.write(buf, 0, n)
                 }
                 out.toByteArray()

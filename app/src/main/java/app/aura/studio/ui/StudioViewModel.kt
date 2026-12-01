@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.aura.aura
+import app.aura.core.signature.SignatureDesign
 import app.aura.core.studio.AutoDesign
 import app.aura.core.studio.ArtisticClock
 import app.aura.core.studio.ClockDesign
@@ -130,18 +131,21 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun createFromPhoto(uri: Uri, onCreated: (String) -> Unit) = createFromPhoto(uri, null, onCreated = onCreated)
 
     fun createFromPhoto(
-        uri: Uri, title: String?, design: ClockDesign? = null, mask: java.io.File? = null, onCreated: (String) -> Unit,
+        uri: Uri, title: String?, design: SignatureDesign? = null, mask: java.io.File? = null,
+        autoApply: Boolean = false, onError: (() -> Unit)? = null, onCreated: (String) -> Unit,
     ) {
         viewModelScope.launch {
             _busy.value = "Importando foto…"
             try {
                 val name = title ?: ("Diseño " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("d/M HH:mm")))
                 val project = repo.create(uri, name, design, mask)
+                if (autoApply) repo.setActive(project.id)
                 onCreated(project.id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _message.value = "No se pudo abrir la imagen. Probá con otra foto."
+                onError?.invoke()
             } finally {
                 _busy.value = null
             }

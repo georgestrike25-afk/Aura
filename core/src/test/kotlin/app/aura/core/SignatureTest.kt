@@ -1,6 +1,9 @@
 package app.aura.core
 
 import app.aura.core.signature.Signature
+import app.aura.core.signature.SignatureSection
+import app.aura.core.studio.ClockLayout
+import app.aura.core.studio.AtmosphereEffect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -37,5 +40,28 @@ class SignatureTest {
         assertEquals(1, merged.size)
         assertEquals(listOf("a" to "main/", "b" to "main/", "c" to "rama/"), merged[0].items.map { it.work.id to it.base })
         assertNotNull(Signature.parse("""{"version":2,"collections":[]}"""))
+    }
+
+    @Test
+    fun `each work appears in its published sections and legacy photos stay visible`() {
+        val parsed = Signature.parse("""
+            {"version":2,"collections":[{"id":"mar","title":"Mar","items":[
+              {"id":"original","title":"Original","image":"a.webp","thumb":"a-thumb.webp"},
+              {"id":"both","title":"Ambos","image":"b.webp","thumb":"b-thumb.webp",
+                "studioDesign":{"clock":{"layout":"VERTICAL"},"frame":{"zoom":1.4},
+                  "atmosphere":{"effect":"FOG"},"maskSettings":{"grow":5}}},
+              {"id":"clock","title":"Reloj","image":"c.webp","thumb":"c-thumb.webp",
+                "includePhoto":false,"recommendedDesign":{"showColon":false}},
+              {"id":"hidden","title":"Oculto","image":"d.webp","thumb":"d-thumb.webp","includePhoto":false}
+            ]}]}
+        """.trimIndent())!!
+        val works = parsed.collections.single().items
+        assertEquals(listOf("original", "both"), works.filter(SignatureSection.PHOTO::includes).map { it.id })
+        assertEquals(listOf("both", "clock"), works.filter(SignatureSection.CLOCK::includes).map { it.id })
+        val preset = works[1].preset()!!
+        assertEquals(ClockLayout.VERTICAL, preset.clock.layout)
+        assertEquals(1.4f, preset.frame.zoom)
+        assertEquals(AtmosphereEffect.FOG, preset.atmosphere.effect)
+        assertEquals(5, preset.maskSettings.grow)
     }
 }

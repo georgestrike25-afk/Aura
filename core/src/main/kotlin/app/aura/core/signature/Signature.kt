@@ -1,6 +1,9 @@
 package app.aura.core.signature
 
 import app.aura.core.studio.ClockDesign
+import app.aura.core.studio.Atmosphere
+import app.aura.core.studio.MaskSettings
+import app.aura.core.studio.PhotoFrame
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -39,7 +42,40 @@ data class SignatureWork(
     val height: Int = 3120,
     /** Zona libre sugerida para el reloj (izq., arriba, der., abajo; fracciones). */
     val clockArea: List<Float> = listOf(0.08f, 0.12f, 0.92f, 0.42f),
+    /** Un catálogo anterior siempre ofrece la fotografía original. */
+    val includePhoto: Boolean = true,
+    val studioDesign: SignatureDesign? = null,
+) {
+    fun preset(): SignatureDesign? = studioDesign ?: recommendedDesign?.let { SignatureDesign(it) }
+}
+
+/** Ajustes de autor que se copian a Studio y se renderizan con el motor de Android. */
+@Serializable
+data class SignatureDesign(
+    val clock: ClockDesign,
+    val frame: PhotoFrame = PhotoFrame(),
+    val atmosphere: Atmosphere = Atmosphere(),
+    val maskSettings: MaskSettings = MaskSettings(),
+    val fonts: List<SignatureFont> = emptyList(),
 )
+
+@Serializable
+data class SignatureFont(val file: String, val license: String) {
+    val id: String get() = "user:" + file.substringAfterLast('/')
+
+    fun valid(): Boolean =
+        file.matches(Regex("fonts/[a-f0-9]{32}\\.(ttf|otf)")) &&
+            license == file.substringBeforeLast('.') + ".txt"
+}
+
+enum class SignatureSection(val label: String) {
+    CLOCK("Con reloj"), PHOTO("Solo fondo");
+
+    fun includes(work: SignatureWork): Boolean = when (this) {
+        CLOCK -> work.preset() != null
+        PHOTO -> work.includePhoto
+    }
+}
 
 /** Una obra lista para mostrar, con la carpeta de donde salen sus imágenes. */
 data class GalleryWork(val work: SignatureWork, val base: String)
@@ -104,6 +140,8 @@ object Signature {
     private fun SignatureWork.isValid(): Boolean =
         id.isSafeId() && image.isSafePath() && thumb.isSafePath() &&
             (mask == null || (mask.endsWith(".png") && mask.isSafePath())) &&
+            (includePhoto || preset() != null) &&
+            (studioDesign == null || studioDesign.fonts.size <= 12 && studioDesign.fonts.all { it.valid() }) &&
             width == 1440 && height == 3120
 
     // El catálogo es contenido remoto. Las rutas siempre son relativas al catálogo.
