@@ -28,6 +28,15 @@ IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
 DEFAULT_COLLECTION = "Creaciones"
 
 
+def design_files(work: dict) -> set[str]:
+    design = work.get("studioDesign") or {}
+    return {font[key] for font in design.get("fonts", []) for key in ("file", "license") if font.get(key)}
+
+
+def work_files(work: dict) -> set[str]:
+    return {work[key] for key in ("image", "thumb", "mask") if work.get(key)} | design_files(work)
+
+
 class GitHubError(Exception):
     def __init__(self, status: int, message: str):
         super().__init__(f"GitHub {status}: {message}")
@@ -261,6 +270,7 @@ class Gallery:
                 item = next((w for w in works if w["id"] == work_id), None)
                 if item is None:
                     raise ValueError("La obra ya no figura en Signature.")
+            previous_assets = work_files(item)
             item["title"] = title
             item["includePhoto"] = include_photo
             item.pop("studioDesign", None)
@@ -277,8 +287,9 @@ class Gallery:
                     files["signature/" + item["mask"]] = mask_png
             elif remove_mask:
                 item.pop("mask", None)
-            if previous and previous != item.get("mask") and not any(w.get("mask") == previous for w in works):
-                files["signature/" + previous] = None
+            active = set().union(*(work_files(work) for work in works), work_files(item))
+            for path in previous_assets - active:
+                files["signature/" + path] = None
             published.clear()
             published.update(item)
             return files
@@ -334,13 +345,12 @@ class Gallery:
             for col in catalog["collections"]:
                 for item in col["items"]:
                     if item["id"] in ids:
-                        for key in ("image", "thumb", "mask"):
-                            if item.get(key):
-                                files["signature/" + item[key]] = None
+                        for path in work_files(item):
+                            files["signature/" + path] = None
                 col["items"] = [i for i in col["items"] if i["id"] not in ids]
             catalog["collections"] = [c for c in catalog["collections"] if c["items"]]
             # Un archivo que otra obra todavía usa no se borra.
-            used = {"signature/" + i[k] for c in catalog["collections"] for i in c["items"] for k in ("image", "thumb", "mask") if i.get(k)}
+            used = {"signature/" + path for c in catalog["collections"] for i in c["items"] for path in work_files(i)}
             return {p: v for p, v in files.items() if p not in used}
         self._apply(f"Signature: borrar {len(ids)} obras", change)
 

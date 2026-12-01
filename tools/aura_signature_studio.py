@@ -34,6 +34,7 @@ class Studio:
         self.slot = SLOTS[0]
         self.field = None
         self.edit_group = "Cifra"
+        self.group_styles = None
         self.corner = 0
         self.mode = "Inteligente"
         self.radius = .026
@@ -131,6 +132,9 @@ class Studio:
         self.saved = path
         self.dirty = False
         self.proposal_round = 0
+        self.photo_only = False
+        self.color_target = None
+        self.canvas.configure(cursor="")
         self.undo_stack.clear()
         self.redo_stack.clear()
         self.zoom = 1.
@@ -213,7 +217,7 @@ class Studio:
         self.title.configure(text=self.project.title if self.project else "Studio")
         for name, button in self.choice_buttons.items():
             button.configure(style="Accent.TButton" if name == self.tab else "TButton")
-        self.publish_button.configure(state="normal" if self.project else "disabled")
+        self.publish_button.configure(state="normal" if self.project and self.pending is None else "disabled")
         for widget in self.layers.winfo_children():
             widget.destroy()
         ttk.Label(self.layers, text="Capas", style="Sidebar.TLabel").pack(anchor="w", pady=(0, 12))
@@ -234,6 +238,7 @@ class Studio:
         for widget in self.controls.winfo_children():
             widget.destroy()
         self.thumbnail_images.clear()
+        self.group_styles = None
         ttk.Label(self.controls, text=self.tab, style="Sidebar.TLabel").pack(anchor="w", pady=(0, 10))
         if self.project is None:
             ttk.Label(self.controls, text="Abrí una foto o un proyecto para empezar.", wraplength=240).pack(anchor="w")
@@ -262,10 +267,10 @@ class Studio:
         self.choice(label, options, obj.get(key, default), lambda v: self.set_value(obj, key, v, refresh))
 
     def set_value(self, obj, key, value, refresh=False):
-        if obj.get(key) == value:
+        if obj.get(key) == value and not (self.group_styles and self.group_styles[0] is obj):
             return
         self.remember()
-        obj[key] = value
+        self.assign(obj, key, value)
         if refresh:
             position = self.settings_canvas.yview()[0]
             self.refresh()
@@ -274,12 +279,19 @@ class Studio:
         else:
             self.draw()
 
+    def assign(self, obj, key, value):
+        obj[key] = value
+        if self.group_styles and self.group_styles[0] is obj:
+            for other in self.group_styles[1:]:
+                if key == "locked" or not other.get("locked"):
+                    other[key] = value
+
     def toggle(self, label, obj, key, default=False, refresh=False):
         var = tk.BooleanVar(value=obj.get(key, default))
         ttk.Checkbutton(self.controls, text=label, variable=var,
                         command=lambda: self.set_value(obj, key, var.get(), refresh)).pack(anchor="w", pady=4)
 
-    def slider(self, label, obj, key, default, lower, upper, step, suffix=""):
+    def slider(self, label, obj, key, default, lower, upper, step, suffix="", *, setter=None, edits=True):
         row = ttk.Frame(self.controls)
         row.pack(fill="x", pady=(5, 0))
         ttk.Label(row, text=label).pack(side="left")
@@ -298,10 +310,12 @@ class Studio:
             new = round(round(float(raw) / step)*step, 5)
             if step >= 1:
                 new = round(new)
-            if not changing:
+            if not changing and edits:
                 self.remember()
                 changing = True
-            obj[key] = new
+            self.assign(obj, key, new)
+            if setter is not None:
+                setter(new)
             var.set(format_value(new))
             self.draw()
         def finish(_):
@@ -368,6 +382,11 @@ class Studio:
         self.select("Orientación", {"HORIZONTAL": "Horizontal", "VERTICAL": "Vertical"}, obj, "layout", "HORIZONTAL")
         self.toggle("Dos puntos", obj, "showColon", True)
         self.toggle("Horas en negrita", obj, "boldHours", True)
+        if not obj.get("customFont"):
+            self.select("Fuente del sistema", {
+                "THIN": "Fina", "LIGHT": "Ligera", "REGULAR": "Normal", "MEDIUM": "Media",
+                "BLACK": "Negra", "CONDENSED": "Estrecha", "SERIF": "Serif", "MONO": "Mono",
+            }, obj, "font", "THIN")
         self.color_control(obj)
         self.slider("Tamaño", obj, "size", .28, .1, .5, .005)
         self.slider("Espaciado", obj, "letterSpacing", 0., -.1, .4, .005)
@@ -394,8 +413,17 @@ class Studio:
         self.toggle("Dígitos independientes", art, "enabled", False, True)
         if not art.get("enabled"):
             return
+        def select_group(group):
+            self.edit_group = group
+            self.refresh()
+        groups = {"Cifra": (self.slot,), "Horas": SLOTS[:2], "Minutos": SLOTS[2:], "Todos": SLOTS}
+        self.choice("Editar", {g: g for g in groups}, self.edit_group, select_group)
         self.choice("Posición del dígito", SLOT_LABELS, self.slot, self.select_slot)
-        digit = art.setdefault("digits", {}).setdefault(self.slot, {})
+        digits = art.setdefault("digits", {})
+        targets = groups[self.edit_group]
+        self.group_styles = [digits.setdefault(slot, {}) for slot in targets]
+        self.group_styles.sort(key=lambda style: style.get("locked", False))
+        digit = self.group_styles[0]
         self.toggle("Bloquear", digit, "locked", False, True)
         self.toggle("Ocultar", digit, "hidden", False)
         if digit.get("locked"):
@@ -421,7 +449,13 @@ class Studio:
             self.set_value(art, "order", order, True)
         self.button("Subir capa", lambda: move_layer(1))
         self.button("Bajar capa", lambda: move_layer(-1))
-        self.button("Restablecer dígito", lambda: self.set_value(art["digits"], self.slot, {}, True))
+        def reset():
+            self.remember()
+            for slot in targets:
+                if not digits[slot].get("locked"):
+                    digits[slot] = {}
+            self.refresh()
+        self.button("Restablecer selección", reset)
 
     def adjust_controls(self):
         d = self.project.design["clock"]
@@ -444,16 +478,11 @@ class Studio:
         for axis, label in enumerate(("Desplazamiento X", "Desplazamiento Y")):
             index = self.corner * 2 + axis
             proxy = {"value": current[index]}
-            self.slider(label, proxy, "value", 0., -.4, .4, .005)
-            control = self.controls.winfo_children()[-1]
-            command = control.cget("command")
-            def place(raw, i=index, cmd=command):
-                raw = float(raw)
-                self.app.root.tk.call(cmd, raw)
+            def place(raw, i=index):
                 values = list(clock.get("warp") or [0.] * 8)
-                values[i] = round(raw, 3)
+                values[i] = raw
                 clock["warp"] = values
-            control.configure(command=place)
+            self.slider(label, proxy, "value", 0., -.4, .4, .005, setter=place)
         self.button("Perspectiva izquierda", lambda: self.set_value(clock, "warp", [0., .06, 0., 0., 0., 0., 0., -.06], True))
         self.button("Perspectiva derecha", lambda: self.set_value(clock, "warp", [0., 0., 0., .06, 0., -.06, 0., 0.], True))
         self.button("Quitar deformación", lambda: self.set_value(clock, "warp", [], True))
@@ -564,9 +593,8 @@ class Studio:
         self.button("Importar máscara PNG", self.import_mask)
         self.choice("Herramienta", {name: name for name in ("Inteligente", "Rectángulo", "Pincel", "Borrador")}, self.mode, self.set_mask_mode)
         widths = {"radius": self.radius}
-        self.slider("Radio de pincel", widths, "radius", .026, .004, .14, .001)
-        control = self.controls.winfo_children()[-1]
-        control.bind("<ButtonRelease-1>", lambda _: setattr(self, "radius", widths["radius"]), add="+")
+        self.slider("Radio de pincel", widths, "radius", .026, .004, .14, .001,
+                    setter=lambda radius: setattr(self, "radius", radius), edits=False)
         mask_settings = self.project.design.setdefault("maskSettings", {})
         self.slider("Suavizado", mask_settings, "feather", 4, 0, 30, 1)
         self.slider("Expandir / contraer", mask_settings, "grow", 0, -20, 20, 1)
@@ -645,6 +673,8 @@ class Studio:
         self.refresh()
 
     def publish(self):
+        if self.pending is not None or self.project is None:
+            return
         if not self.app.gallery:
             self.app.settings()
             return

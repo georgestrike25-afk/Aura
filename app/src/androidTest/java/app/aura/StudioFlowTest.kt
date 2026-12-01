@@ -22,6 +22,12 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import app.aura.core.settings.AppSettings
+import app.aura.core.signature.SignatureDesign
+import app.aura.core.studio.Atmosphere
+import app.aura.core.studio.AtmosphereEffect
+import app.aura.core.studio.ClockDesign
+import app.aura.core.studio.MaskSettings
+import app.aura.core.studio.PhotoFrame
 import app.aura.core.studio.ClockInformationField
 import app.aura.core.studio.ClockInformationLayouts
 import app.aura.core.studio.ClockInformationMode
@@ -101,6 +107,43 @@ class StudioFlowTest {
     }
 
     private val extras = ClockExtras("09", ":50", "Jueves, 29 de octubre · 22° Córdoba")
+
+    @Test
+    fun signatureCopiesKeepThePublishedProjectEditable() = runBlocking {
+        val repo = context.aura.studio
+        val photo = syntheticPhoto()
+        val maskFile = File(context.cacheDir, "signature-mask.png")
+        val bitmap = Bitmap.createBitmap(144, 312, Bitmap.Config.ARGB_8888)
+        Canvas(bitmap).drawCircle(72f, 150f, 32f, Paint().apply { color = Color.BLACK })
+        maskFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        val preset = SignatureDesign(
+            clock = ClockDesign(showColon = false, material = ClockMaterial.AQUA, stretchY = 1.42f),
+            frame = PhotoFrame(zoom = 1.25f, offsetY = 0.08f),
+            atmosphere = Atmosphere(effect = AtmosphereEffect.FOG, intensity = 35),
+            maskSettings = MaskSettings(feather = 8, grow = 2),
+        )
+        val original = repo.create(photo, "Obra de Signature", preset, maskFile)
+        val copy = repo.create(photo, "Obra de Signature", preset, maskFile)
+        try {
+            val saved = checkNotNull(repo.load(original.id))
+            assertEquals(preset.clock, saved.design)
+            assertEquals(preset.frame, saved.frame)
+            assertEquals(preset.atmosphere, saved.atmosphere)
+            assertEquals(preset.maskSettings, saved.mask)
+            assertTrue(saved.hasMask)
+            val alpha = checkNotNull(repo.baseMask(original.id))
+            assertTrue(MaskRenderer.coverage(alpha) > 0.02f)
+            alpha.recycle()
+            repo.save(copy.copy(design = copy.design.copy(material = ClockMaterial.IGNIS)))
+            assertEquals(ClockMaterial.AQUA, repo.load(original.id)?.design?.material)
+            assertEquals(ClockMaterial.IGNIS, repo.load(copy.id)?.design?.material)
+        } finally {
+            repo.delete(copy.id)
+            repo.delete(original.id)
+            maskFile.delete()
+        }
+    }
 
     @Test
     fun importComposeMaskAndExport() = runBlocking {

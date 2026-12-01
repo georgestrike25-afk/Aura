@@ -13,10 +13,15 @@ from aura_studio_project import SIZE, Project
 
 
 class GalleryWindowTest(unittest.TestCase):
+    def close_root(self, root):
+        for callback in root.tk.splitlist(root.tk.call("after", "info")):
+            root.tk.call("after", "cancel", callback)
+        root.destroy()
+
     def test_studio_and_gallery_share_window_and_render_every_panel(self):
         with tempfile.TemporaryDirectory() as folder:
             root = tk.Tk()
-            self.addCleanup(root.destroy)
+            self.addCleanup(self.close_root, root)
             errors = []
             root.report_callback_exception = lambda *error: errors.append(error)
             with patch.object(manager, "data_dir", return_value=Path(folder)), patch.object(manager.ManagerApp, "_connect"):
@@ -29,7 +34,7 @@ class GalleryWindowTest(unittest.TestCase):
                 app.studio.set_tab(tab)
                 root.update()
                 if app.studio.draw_job:
-                    root.after_cancel(app.studio.draw_job)
+                    app.studio.frame.after_cancel(app.studio.draw_job)
                     app.studio._draw_now()
                 self.assertIsNotNone(app.studio.preview_image, tab)
             self.assertIs(app.studio.frame.winfo_toplevel(), root)
@@ -43,7 +48,7 @@ class GalleryWindowTest(unittest.TestCase):
     def test_selection_double_click_and_fullscreen_zoom(self):
         with tempfile.TemporaryDirectory() as folder:
             root = tk.Tk()
-            self.addCleanup(root.destroy)
+            self.addCleanup(self.close_root, root)
             self.addCleanup(root.update_idletasks)
             futures = []
             root.report_callback_exception = lambda *error: futures.append(error)

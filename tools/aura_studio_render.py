@@ -38,10 +38,20 @@ def font(project, font_id, size):
         record = project.fonts.get(font_id[5:])
         if record:
             return _font(record[1], round(size))
-    if font_id in ("clock_roboto", "system"):
+    if font_id in ("clock_roboto", "system") or (font_id or "").startswith("system:"):
+        variant = (font_id or "").partition(":")[2]
+        windows, linux = {
+            "THIN": ("segoeuil.ttf", "DejaVuSans-ExtraLight.ttf"),
+            "LIGHT": ("segoeuil.ttf", "DejaVuSans-ExtraLight.ttf"),
+            "MEDIUM": ("seguisb.ttf", "DejaVuSans-Bold.ttf"),
+            "BLACK": ("seguibl.ttf", "DejaVuSans-Bold.ttf"),
+            "CONDENSED": ("arialn.ttf", "DejaVuSansCondensed.ttf"),
+            "SERIF": ("georgia.ttf", "DejaVuSerif.ttf"),
+            "MONO": ("consola.ttf", "DejaVuSansMono.ttf"),
+        }.get(variant, ("segoeui.ttf", "DejaVuSans.ttf"))
         for system_path in (
-            Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "segoeui.ttf",
-            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+            Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / windows,
+            Path("/usr/share/fonts/truetype/dejavu") / linux,
         ):
             if system_path.is_file():
                 return _font(str(system_path), round(size))
@@ -204,12 +214,12 @@ def material_layer(mask, background, settings):
     return out
 
 
-def _glyph_mask(layer_size, position, characters, face, spacing):
+def _glyph_mask(layer_size, position, characters, face, spacing, bold=False):
     mask = Image.new("L", layer_size)
     draw = ImageDraw.Draw(mask)
     x, y = position
     for char in characters:
-        draw.text((x, y), char, 255, font=face, anchor="ls", stroke_width=0)
+        draw.text((x, y), char, 255, font=face, anchor="ls", stroke_width=max(1, round(face.size*.012)) if bold else 0)
         x += face.getlength(char) + spacing
     return mask
 
@@ -217,6 +227,7 @@ def _glyph_mask(layer_size, position, characters, face, spacing):
 def runs(project, size, hour):
     w, h = size
     d = project.design["clock"]
+    font_id = d.get("customFont") or "system:" + d.get("font", "THIN")
     cx, cy = w*d.get("centerX", .5), h*d.get("centerY", .3)
     sx, sy = d.get("stretchX", 1), d.get("stretchY", 1)
     spread = d.get("spread", 0)
@@ -226,7 +237,7 @@ def runs(project, size, hour):
     if h12:
         first = str(int(first) % 12 or 12)
     def metrics(size):
-        f = font(project, d.get("customFont"), size)
+        f = font(project, font_id, size)
         spacing = size*d.get("letterSpacing", 0)
         widths = [f.getlength(text) + max(0, len(text)-1)*spacing for text in (first, ":", second)]
         return f, spacing, widths
@@ -256,14 +267,14 @@ def runs(project, size, hour):
     if artistic.get("enabled"):
         for text, start, y, slots in ((first, hx, hy, SLOTS[:2]), (second, mx, my, SLOTS[2:])):
             for char, slot in zip(text, slots[-len(text):]):
-                style = styles.get(slot, {})
-                actual = font(project, style.get("fontId") or d.get("customFont"), ts)
+                style = dict(styles.get(slot, {}), bold=slot in SLOTS[:2] and d.get("boldHours", True))
+                actual = font(project, style.get("fontId") or font_id, ts)
                 runs.append((slot, char, start, y, actual, style))
                 start += f.getlength(char) + spacing
         order = artistic.get("order", list(SLOTS))
         runs.sort(key=lambda run: order.index(run[0]) if run[0] in order else len(order))
     else:
-        runs.extend([(None, first, hx, hy, f, {}), (None, second, mx, my, f, {})])
+        runs.extend([(None, first, hx, hy, f, {"bold": d.get("boldHours", True)}), (None, second, mx, my, f, {})])
     if not vertical and d.get("showColon", True):
         runs.append((None, ":", (hx+hw+mx-cw)/2, baseline, f, {}))
     if h12:
@@ -400,8 +411,8 @@ def render(project, width: int, hour="06:42", phase=0., photo_only=False, show_m
     for slot, text, x, y, face, style in text_runs:
         if style.get("hidden"):
             continue
-        mask = _glyph_mask(size, (x, y), text, face, spacing)
-        if style:
+        mask = _glyph_mask(size, (x, y), text, face, spacing, style.get("bold"))
+        if slot is not None:
             pivot = (x+face.getlength(text)/2, y-face.size*.36)
             mask = _transform(mask, pivot, style.get("scaleX", 1), style.get("scaleY", 1),
                               style.get("rotation", 0), style.get("skewX", 0))

@@ -28,6 +28,8 @@ import app.aura.studio.render.StudioCompositor
 import app.aura.studio.render.StudioFonts
 import app.aura.studio.wallpaper.WallpaperApplier
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -50,6 +52,7 @@ class SignatureRepository(context: Context) {
     private val mineIndex = File(mineDir, "mine.json")
     private val prefs = app.getSharedPreferences("signature-photos", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    private val fontInstall = Mutex()
 
     fun favorites(): Set<String> = prefs.getStringSet("favorites", emptySet()).orEmpty().toSet()
 
@@ -424,11 +427,13 @@ class SignatureRepository(context: Context) {
     }
 
     suspend fun installFonts(base: String, w: SignatureWork) = withContext(Dispatchers.IO) {
-        w.preset()?.fonts.orEmpty().distinctBy { it.id }.forEach { font ->
-            if (!StudioFonts.hasPublished(app, font.id)) {
-                val bytes = get(Signature.url(base, font.file), 8 * 1024 * 1024)
-                val license = get(Signature.url(base, font.license), 64 * 1024)
-                StudioFonts.installPublished(app, font.id, bytes, license)
+        fontInstall.withLock {
+            w.preset()?.fonts.orEmpty().distinctBy { it.id }.forEach { font ->
+                if (!StudioFonts.hasPublished(app, font.id)) {
+                    val bytes = get(Signature.url(base, font.file), 8 * 1024 * 1024)
+                    val license = get(Signature.url(base, font.license), 64 * 1024)
+                    StudioFonts.installPublished(app, font.id, bytes, license)
+                }
             }
         }
     }
