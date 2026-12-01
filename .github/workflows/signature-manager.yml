@@ -41,7 +41,8 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet -r tools/requirements-signature.txt
       - name: Probar la galería y el visor con Tk
-        run: cd tools && python -m unittest test_aura_signature_manager -v
+        timeout-minutes: 4
+        run: cd tools && python -m unittest test_aura_signature_manager test_aura_signature_studio -v
       - name: Comprobar el ícono de la bandeja en Windows
         run: python -c "import pystray, pystray._win32; print('bandeja OK')"
       - name: Compilar AuraSignature.exe

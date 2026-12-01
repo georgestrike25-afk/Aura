@@ -55,6 +55,7 @@ class Studio:
         self.redo_stack = []
         self.proposal_round = 0
         self.choice_buttons = {}
+        self.tab_columns = 0
         self.phase = 0.
         self.show_motion = False
         self.motion_job = None
@@ -63,7 +64,7 @@ class Studio:
     def _build(self):
         toolbar = ttk.Frame(self.frame, padding=(14, 10))
         toolbar.pack(fill="x")
-        self.title = ttk.Label(toolbar, text="Studio", style="Title.TLabel")
+        self.title = ttk.Label(toolbar, text="Studio", style="StudioTitle.TLabel")
         self.title.pack(side="left")
         for label, fn in (
             ("Guardar proyecto", self.save), ("Abrir proyecto", self.load), ("Abrir foto", self.open_photo),
@@ -74,8 +75,9 @@ class Studio:
         tabs.pack(fill="x")
         for name in TABS:
             button = ttk.Button(tabs, text=name, command=lambda n=name: self.set_tab(n))
-            button.pack(side="left", expand=True, fill="x", padx=1)
             self.choice_buttons[name] = button
+        tabs.bind("<Configure>", lambda event: self.layout_tabs(tabs, event.width))
+        self.layout_tabs(tabs, 1200)
         body = ttk.Frame(self.frame, padding=(12, 0, 12, 10))
         body.pack(fill="both", expand=True)
         left = ttk.Frame(body, width=190, padding=(10, 8), style="Sidebar.TFrame")
@@ -118,6 +120,16 @@ class Studio:
         self.canvas.bind("<ButtonRelease-1>", self._release)
         for event in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.canvas.bind(event, self._wheel_zoom)
+
+    def layout_tabs(self, frame, width):
+        columns = len(TABS) if width >= 1070 else 6
+        if columns == self.tab_columns:
+            return
+        self.tab_columns = columns
+        for column in range(len(TABS)):
+            frame.columnconfigure(column, weight=1 if column < columns else 0)
+        for index, button in enumerate(self.choice_buttons.values()):
+            button.grid(row=index // columns, column=index % columns, sticky="ew", padx=1, pady=1)
 
     def activate(self, active):
         self.active = active
@@ -301,7 +313,7 @@ class Studio:
         def format_value(v):
             return f"{v:.{0 if step >= 1 else 3}f}".rstrip("0").rstrip(".") + suffix if step < 1 else f"{v:.0f}{suffix}"
         var.set(format_value(value))
-        control = ttk.Scale(self.controls, from_=lower, to=upper, orient="horizontal")
+        control = ttk.Scale(self.controls, from_=lower, to=upper, orient="horizontal", style="Studio.Horizontal.TScale")
         control.set(value)
         control.pack(fill="x", pady=(0, 4))
         changing = False
@@ -345,10 +357,10 @@ class Studio:
                 self.set_value(obj, key, from_hex(value))
                 var.set(value.upper())
                 swatch.configure(bg=value, activebackground=value)
-        swatch = tk.Button(row, bg=current_hex, activebackground=current_hex, width=4,
+        swatch = tk.Button(row, bg=current_hex, activebackground=current_hex, width=3,
                            command=lambda: assign(colorchooser.askcolor(current_hex, parent=self.app.root)[1] or ""))
         swatch.pack(side="left")
-        entry = ttk.Entry(row, textvariable=var, width=9)
+        entry = ttk.Entry(row, textvariable=var, width=8)
         entry.pack(side="left", padx=6)
         entry.bind("<Return>", lambda _: assign(var.get()))
         entry.bind("<FocusOut>", lambda _: assign(var.get()))

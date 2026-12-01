@@ -246,6 +246,8 @@ class ManagerApp:
         style.configure("Accent.TButton", background=PALETTE["accent"], foreground=PALETTE["bg"])
         style.map("Accent.TButton", background=[("active", "#ecd2aa")])
         style.configure("Title.TLabel", font=(UI_FONT, 24, "bold"))
+        style.configure("StudioTitle.TLabel", font=("Georgia" if IS_WINDOWS else "DejaVu Serif", 20))
+        style.configure("Studio.Horizontal.TScale", background=PALETTE["accent"], troughcolor=PALETTE["panel"])
         style.configure("Muted.TLabel", foreground=PALETTE["muted"])
         style.configure("Sidebar.TFrame", background=PALETTE["panel"])
         style.configure("Sidebar.TLabel", background=PALETTE["panel"], font=(UI_FONT, 16, "bold"))

@@ -55,6 +55,23 @@ la licencia y atribución. Un proyecto local puede conservar una fuente que no s
 - La app lee `main/signature/catalog.json`. La publicación normal se prueba primero con un repositorio
   falso o una rama de prueba. Mantener `main` y la release estable fuera de este trabajo.
 
+## Uso de la versión de prueba
+
+1. En **Galería**, elegí una obra y tocá **Editar en Studio**. Para una foto nueva, usá **Abrir foto**
+   en Studio. Arrastrar un archivo sobre Studio también abre el original en el editor.
+2. **Guardar proyecto** crea un archivo `.aura` que contiene la fotografía, sus ajustes, la máscara y
+   las fuentes importadas. Podés reabrirlo desde Windows sin conexión.
+3. Desde **Publicar en Signature**, elegí **Con reloj**, **Solo fondo** o ambos. El gestor reutiliza
+   la configuración del repositorio y la credencial de la galería. La fotografía de una obra existente
+   se conserva durante una actualización del reloj.
+4. En Android, abrí Signature y tocá **Actualizar galería** para cargar el catálogo. Para comprobar
+   máscaras, encuadre y fondos animados, usá el APK de la misma versión de prueba.
+
+El editor de Windows renderiza su vista previa con Pillow y OpenCV. Android vuelve a componer el
+diseño con su propio motor y usa la hora y el clima del dispositivo. Las texturas, la luz y el
+recorte de la composición pueden verse distintos entre vistas. La selección de sujeto de Windows
+es local y permite revisar el resultado con pincel o borrador.
+
 ## Criterios para la revisión de Claude Code
 
 1. Verificar que un catálogo existente se pueda seguir leyendo y que un fondo aparezca en la sección
@@ -67,6 +84,5 @@ la licencia y atribución. Un proyecto local puede conservar una fuente que no s
 5. Ejecutar pruebas Python, unitarias Android, lint e instrumentación. Verificar el .exe en Windows y
    el APK con la firma original en la CI. Documentar pruebas, enlaces y pendientes en `PROGRESS.md`.
 
-Rama de trabajo: `aura-signature-studio`, desde la versión de fecha y clima validada en `3efd4d1`.
-Estado inicial: maquetas aprobadas y alcance documentado. Los avances de implementación se anotan
-en `PROGRESS.md`.
+Rama de trabajo `aura-signature-studio`, desde la versión de fecha y clima validada en `3efd4d1`.
+El código de la versión de prueba está en `06ccd7a`. Consultá `PROGRESS.md` para ver las verificaciones.

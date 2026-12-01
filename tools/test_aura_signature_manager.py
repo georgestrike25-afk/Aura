@@ -24,7 +24,11 @@ class GalleryWindowTest(unittest.TestCase):
             self.addCleanup(self.close_root, root)
             errors = []
             root.report_callback_exception = lambda *error: errors.append(error)
-            with patch.object(manager, "data_dir", return_value=Path(folder)), patch.object(manager.ManagerApp, "_connect"):
+            with (
+                patch.object(manager, "data_dir", return_value=Path(folder)),
+                patch.object(manager.ManagerApp, "_connect"),
+                patch.object(manager, "pystray", None),
+            ):
                 app = manager.ManagerApp(root)
             project = Project("Prueba", "Bosque", Image.new("RGB", SIZE, "#354352"))
             app.studio.accept_project(project)
@@ -52,7 +56,11 @@ class GalleryWindowTest(unittest.TestCase):
             self.addCleanup(root.update_idletasks)
             futures = []
             root.report_callback_exception = lambda *error: futures.append(error)
-            with patch.object(manager, "data_dir", return_value=Path(folder)), patch.object(manager.ManagerApp, "_connect"):
+            with (
+                patch.object(manager, "data_dir", return_value=Path(folder)),
+                patch.object(manager.ManagerApp, "_connect"),
+                patch.object(manager, "pystray", None),
+            ):
                 app = manager.ManagerApp(root)
             items = [
                 {"id": key, "title": name, "thumb": f"{key}.png", "image": f"{key}.png"}
