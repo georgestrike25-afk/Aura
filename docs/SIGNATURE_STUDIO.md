@@ -85,4 +85,5 @@ es local y permite revisar el resultado con pincel o borrador.
    el APK con la firma original en la CI. Documentar pruebas, enlaces y pendientes en `PROGRESS.md`.
 
 Rama de trabajo `aura-signature-studio`, desde la versión de fecha y clima validada en `3efd4d1`.
-El código de la versión de prueba está en `06ccd7a`. Consultá `PROGRESS.md` para ver las verificaciones.
+El código de la versión de prueba está en `06ccd7a` para Android y `42459ea` para Windows.
+Consultá `PROGRESS.md` para ver las verificaciones y descargas.

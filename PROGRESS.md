@@ -264,5 +264,14 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
 - El compositor de Windows y la selección de sujeto de OpenCV son implementaciones de escritorio.
   Comparar ambas vistas en las pruebas visuales. El ambiente y clima dinámicos de la obra publicada
   se calculan en Android al aplicarla.
-- Validación local inicial: compilación de Android, unitarias de core, lint y compilación de la APK
-  de instrumentación. La instrumentación en emulador y el ejecutable de Windows se verifican en CI.
+- Validación local: 107 pruebas de core, lint, APK debug y compilación de las pruebas instrumentadas.
+  Pasan 11 pruebas de escritorio, incluidos los paneles de Studio, la máscara con trazo y la
+  publicación de reloj, foto y fuentes. Se abrió y publicó una obra con el gestor y un repositorio
+  simulado, y se volvió a editar desde la galería.
+- El [APK de prueba](https://github.com/georgestrike25-afk/Aura/releases/download/aura-signature-studio-test/Aura.apk)
+  salió de `06ccd7a` y conserva el certificado original. Las verificaciones remotas de Android y
+  Windows se registran en [Android](https://github.com/georgestrike25-afk/Aura/actions/runs/46544385732)
+  y [Windows](https://github.com/georgestrike25-afk/Aura/actions/runs/46545433104).
+- El [ejecutable de prueba para Windows](https://github.com/georgestrike25-afk/Aura/releases/download/aura-signature-studio-windows-test/AuraSignature.exe)
+  salió de `42459ea`. La CI verificó la interfaz, el arranque del ejecutable y su publicación.
+  Se descargaron y verificaron el tipo de archivo del ejecutable y el certificado del APK.

@@ -101,8 +101,11 @@ class AppScreensTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             dismissSystemDialogs()
             tap("Signature")
-            device.wait(Until.findObject(By.desc(titles.first())), 15_000)?.click()
-            device.wait(Until.findObject(By.text("Usar en Studio")), 15_000)
+            tap("Solo fondo")
+            val photo = device.wait(Until.findObject(By.desc(titles.first())), 15_000)
+            assertNotNull("La foto importada no aparece en Solo fondo", photo)
+            photo.click()
+            assertNotNull("No se abrió el visor", device.wait(Until.findObject(By.text("Diseñar en Studio")), 15_000))
             shot("signature_viewer")
             device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
             assertNotNull("El visor no pasó a la siguiente", device.wait(Until.findObject(By.textContains("2 de")), 10_000))
