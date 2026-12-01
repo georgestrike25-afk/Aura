@@ -20,28 +20,47 @@ import app.aura.core.studio.AutoDesign
 import app.aura.core.studio.ArtisticClock
 import app.aura.core.studio.ClockDesign
 import app.aura.core.studio.ClockInformationLayouts
+import app.aura.core.studio.editInformation
+import app.aura.core.studio.informationStyle
+import app.aura.core.studio.ClockInformationField
 import app.aura.core.studio.ClockInformationMode
 import app.aura.core.studio.ClockInformationSet
 import app.aura.core.studio.selectedInformationMode
 import app.aura.core.studio.Fusion
 import app.aura.core.studio.EdgeSelection
+import app.aura.core.studio.SubjectPick
+import app.aura.core.studio.WallpaperRotation
 import app.aura.core.studio.Harmony
 import app.aura.core.studio.ImageTraits
 import app.aura.core.studio.DigitSlot
 import app.aura.core.studio.MagneticGuides
+import android.graphics.BitmapFactory
+import app.aura.studio.share.Incoming
+import app.aura.signature.SignatureRepository
+import app.aura.core.signature.Signature
+import app.aura.core.signature.SignatureWork
+import app.aura.core.studio.SignatureSource
+import app.aura.core.studio.SharedDesign
+import app.aura.core.studio.DesignShare
+import app.aura.core.style.Alignment as TextAlignment
 import app.aura.core.studio.History
+import app.aura.core.studio.MaskRegion
 import app.aura.core.studio.MaskStroke
 import app.aura.core.studio.PhotoFrame
 import app.aura.core.studio.StudioProject
 import app.aura.studio.mask.MaskRenderer
 import app.aura.studio.mask.SubjectSegmenter
 import app.aura.studio.render.AtmospherePainter
+import app.aura.core.studio.AtmosphereEffect
+import app.aura.core.studio.PhotoLight
+import app.aura.core.studio.ClockInformationStyle
 import app.aura.studio.render.ClockExtrasBuilder
 import app.aura.studio.render.ClockPainter
 import app.aura.studio.render.StudioCompositor
 import app.aura.studio.render.StudioFonts
 import app.aura.studio.wallpaper.WallpaperApplier
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -126,20 +145,202 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     val current: StudioProject? get() = _history.value?.current
     val hasUnsavedChanges: Boolean get() = current != null && current != savedVersion
 
+    /** Diseños creados en esta sesión que todavía nadie guardó con ✓ (si se descartan, no quedan en Studio). */
+    private val unsavedNew = mutableSetOf<String>()
+
+    /** Al salir: ¿hay algo que preguntar? (cambios sin guardar o un diseño nuevo que nunca se guardó). */
+    val needsSaving: Boolean get() = hasUnsavedChanges || current?.id in unsavedNew
+
+    /** Salir sin guardar: vuelve a lo último guardado; un diseño nuevo nunca guardado se borra. */
+    fun discard(onDone: () -> Unit) {
+        val id = current?.id
+        viewModelScope.launch {
+            if (id != null && unsavedNew.remove(id)) {
+                runCatching { repo.delete(id) }
+            }
+            onDone()
+        }
+    }
+
+    // ---------------------------------------------------------------- compartir diseños
+
+    /** Un diseño que llegó de otra persona, esperando «Abrir en Studio». */
+    data class Received(val name: String, val preview: ImageBitmap?, val shared: SharedDesign?, val file: java.io.File?)
+
+    private val _received = MutableStateFlow<Received?>(null)
+    val received: StateFlow<Received?> = _received.asStateFlow()
+    private val signatureRepo by lazy { SignatureRepository(getApplication()) }
+
+    /** Código para compartir el diseño abierto (solo si salió de una obra de Signature). */
+    fun shareCode(project: StudioProject? = current): Pair<SharedDesign, String>? {
+        val p = project?.let(::withSource) ?: return null
+        val shared = DesignShare.of(p) ?: return null
+        return shared to DesignShare.encode(shared)
+    }
+
+    /**
+     * Los diseños hechos desde Signature antes de que se guardara la obra de origen no la tienen: se busca la obra
+     * publicada con el mismo título (es el nombre que recibe el diseño al crearlo) y se guarda.
+     */
+    private fun withSource(p: StudioProject): StudioProject {
+        if (p.source != null) return p
+        val match = runCatching { signatureRepo.cached() }.getOrDefault(emptyList())
+            .flatMap { it.items }
+            .firstOrNull { it.base != Signature.LOCAL_BASE && it.work.title.equals(p.name.removeSuffix(" (copia)").trim(), ignoreCase = true) }
+            ?: return p
+        val w = match.work
+        val updated = p.copy(source = SignatureSource(match.base, w.id, w.title, w.image, w.thumb, w.mask))
+        viewModelScope.launch { repo.save(updated) }
+        return updated
+    }
+
+    /** Arma el archivo .aura del diseño abierto y devuelve su Uri para compartirlo. */
+    fun exportShareFile(project: StudioProject? = current, onReady: (Uri) -> Unit) {
+        val p = project ?: return
+        viewModelScope.launch {
+            _busy.value = "Preparando el archivo…"
+            try {
+                val ctx = getApplication<android.app.Application>()
+                val safe = p.name.replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifBlank { "Diseño" }.take(60)
+                val dir = java.io.File(ctx.cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+                val file = repo.exportArchive(p, java.io.File(dir, "$safe.aura"))
+                onReady(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo preparar el archivo."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
+    /** Llegó algo (código, enlace, QR o archivo): se lee y se muestra la vista previa. */
+    fun receive(item: Incoming) {
+        viewModelScope.launch {
+            try {
+                when (item) {
+                    is Incoming.Code -> {
+                        val shared = DesignShare.decode(item.text)
+                        if (shared?.source == null) {
+                            _message.value = "Ese texto no tiene un diseño de Aura."
+                            return@launch
+                        }
+                        val src = shared.source!!
+                        val thumb = signatureRepo.thumb(src.base, SignatureWork(src.workId, src.title, src.image, src.thumb, src.mask))
+                        _received.value = Received(shared.name, thumb?.asImageBitmap(), shared, null)
+                    }
+                    is Incoming.File -> {
+                        val ctx = getApplication<android.app.Application>()
+                        val copy = withContext(Dispatchers.IO) {
+                            val f = java.io.File(ctx.cacheDir, "received.aura")
+                            ctx.contentResolver.openInputStream(item.uri)?.use { input -> f.outputStream().use { input.copyTo(it) } } ?: error("sin datos")
+                            f
+                        }
+                        val (name, thumb) = withContext(Dispatchers.IO) { peekArchive(copy) }
+                        _received.value = Received(name ?: "Diseño compartido", thumb?.asImageBitmap(), null, copy)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo leer el diseño recibido."
+            }
+        }
+    }
+
+    private fun peekArchive(file: java.io.File): Pair<String?, Bitmap?> {
+        var name: String? = null
+        var thumb: Bitmap? = null
+        java.util.zip.ZipInputStream(file.inputStream().buffered()).use { zip ->
+            while (true) {
+                val e = zip.nextEntry ?: break
+                when (e.name) {
+                    "project.json" -> name = runCatching {
+                        kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString<StudioProject>(zip.readBytes().decodeToString()).name
+                    }.getOrNull()
+                    "thumb.jpg" -> { val b = zip.readBytes(); thumb = BitmapFactory.decodeByteArray(b, 0, b.size) }
+                }
+            }
+        }
+        return name to thumb
+    }
+
+    fun dismissReceived() { _received.value = null }
+
+    /** Si hay un diseño copiado (el mensaje de WhatsApp) que todavía no se ofreció, lo muestra solo. */
+    fun checkClipboard(text: String?) {
+        val code = text?.let { Regex("""AURA1:[A-Za-z0-9_-]+""").find(it)?.value } ?: return
+        val prefs = getApplication<android.app.Application>().getSharedPreferences("studio_share", android.content.Context.MODE_PRIVATE)
+        if (prefs.getString("last_clip", null) == code.takeLast(40)) return
+        prefs.edit().putString("last_clip", code.takeLast(40)).apply()
+        receive(Incoming.Code(code))
+    }
+
+    /** Aviso corto en pantalla. */
+    fun notify(text: String) { _message.value = text }
+
+    /** «Abrir en Studio»: crea el diseño en Tus diseños (marcado «Compartido») y lo abre. */
+    fun acceptReceived(onCreated: (String) -> Unit) {
+        val r = _received.value ?: return
+        _received.value = null
+        viewModelScope.launch {
+            _busy.value = "Abriendo el diseño…"
+            try {
+                val project = if (r.file != null) {
+                    repo.importArchive(r.file.inputStream())
+                } else {
+                    val shared = r.shared ?: return@launch
+                    val src = shared.source ?: return@launch
+                    val work = SignatureWork(src.workId, src.title, src.image, src.thumb, src.mask)
+                    val image = signatureRepo.full(src.base, work) ?: error("sin imagen")
+                    val mask = signatureRepo.mask(src.base, work)
+                    val created = repo.create(Uri.fromFile(image), shared.name, shared.design, mask, src)
+                    created.copy(frame = shared.frame, atmosphere = shared.atmosphere, shared = true).also { repo.save(it) }
+                }
+                onCreated(project.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo abrir el diseño. Revisá la conexión e intentá de nuevo."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- proyectos
 
     fun createFromPhoto(uri: Uri, onCreated: (String) -> Unit) = createFromPhoto(uri, null, onCreated = onCreated)
 
+    /** Pestaña con la que abre el editor la próxima vez (se usa una sola vez). */
+    private var startTab: String? = null
+    fun takeStartTab(): String? = startTab.also { startTab = null }
+
     fun createFromPhoto(
-        uri: Uri, title: String?, design: SignatureDesign? = null, mask: java.io.File? = null,
-        autoApply: Boolean = false, onError: (() -> Unit)? = null, onCreated: (String) -> Unit,
+        uri: Uri, title: String?, design: ClockDesign? = null, mask: java.io.File? = null,
+        source: SignatureSource? = null, clockless: Boolean = false,
+        signaturePreset: SignatureDesign? = null, autoApply: Boolean = false, onError: (() -> Unit)? = null,
+        onCreated: (String) -> Unit,
     ) {
         viewModelScope.launch {
             _busy.value = "Importando foto…"
             try {
                 val name = title ?: ("Diseño " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("d/M HH:mm")))
-                val project = repo.create(uri, name, design, mask)
-                if (autoApply) repo.setActive(project.id)
+                var project = repo.create(uri, name, design, mask, source, signaturePreset)
+                if (clockless) {
+                    // Foto sola con efecto de ambiente: sin reloj y con el ambiente prendido (polvo luminoso de arranque).
+                    project = project.copy(
+                        design = project.design.copy(showClock = false),
+                        atmosphere = project.atmosphere.copy(
+                            enabled = true,
+                            effect = if (project.atmosphere.effect == AtmosphereEffect.NONE) AtmosphereEffect.DUST else project.atmosphere.effect,
+                        ),
+                    )
+                    repo.save(project)
+                    startTab = "ATMOSPHERE"
+                }
+                if (autoApply) repo.setActive(project.id) else unsavedNew += project.id
                 onCreated(project.id)
             } catch (e: CancellationException) {
                 throw e
@@ -157,7 +358,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             _busy.value = "Abriendo…"
             val project = try {
-                val loaded = repo.load(id) ?: error("Diseño no disponible")
+                val loaded = withSource(repo.load(id) ?: error("Diseño no disponible"))
                 val ph = repo.photo(id) ?: error("Foto no disponible")
                 renderLock.withLock {
                     releaseBitmaps()
@@ -194,6 +395,10 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         _history.value = null
         _proposals.value = emptyList()
         proposalRound = 0
+        proposalSalt = System.nanoTime()
+        _autoComposition.value = null
+        _autoReading.value = null
+        _autoSubjectSide.value = null
         _preview.value = null
         _maskOverlay.value = null
         gestureBase = null
@@ -219,6 +424,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 if (current == p) _history.value = _history.value?.replace(updated)
                 savedVersion = updated
             }
+            unsavedNew.remove(p.id)
             _message.value = "Diseño guardado"
             onDone?.invoke()
         }
@@ -381,6 +587,88 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // ---------------------------------------------------------------- mover fecha y clima
+
+    private val _infoSelection = MutableStateFlow<ClockInformationField?>(null)
+    /** Dato de fecha y clima elegido en la vista previa (para moverlo y cambiar su tamaño con los dedos). */
+    val infoSelection: StateFlow<ClockInformationField?> = _infoSelection.asStateFlow()
+    private var infoDragRaw: Pair<Float, Float>? = null
+
+    /** «Mover todo junto»: arrastrar y pellizcar mueve y agranda todos los datos a la vez (conservan su armado). */
+    private val _infoTogether = MutableStateFlow(false)
+    val infoTogether: StateFlow<Boolean> = _infoTogether.asStateFlow()
+    private var infoGroupBase: Map<ClockInformationField, ClockInformationStyle>? = null
+    private var infoGroupZoom = 1f
+
+    fun setInfoTogether(on: Boolean) {
+        _infoTogether.value = on
+    }
+
+    /** Caja de cada dato de fecha y clima en la vista previa (píxeles de previewSize). */
+    fun infoBounds(): Map<ClockInformationField, android.graphics.RectF> {
+        val p = current ?: return emptyMap()
+        val extras = lastExtras ?: return emptyMap()
+        val (w, h) = previewSize
+        return compositor.clock.informationBounds(w, h, p.design, extras)
+    }
+
+    /** Toque en la vista previa: elige el dato tocado (fecha, ubicación, temperatura…) o limpia la elección. */
+    fun selectInfoAt(fx: Float, fy: Float) {
+        val (w, h) = previewSize
+        val x = fx * w
+        val y = fy * h
+        _infoSelection.value = infoBounds().entries
+            .filter { (_, r) -> android.graphics.RectF(r).apply { inset(-16f, -16f) }.contains(x, y) }
+            .minByOrNull { (_, r) -> kotlin.math.hypot(r.centerX() - x, r.centerY() - y) }?.key
+    }
+
+    /** Arrastrar y pellizcar el dato elegido; se pega al centro horizontal y a la altura de los otros datos. */
+    fun moveInfoLive(dx: Float, dy: Float, zoom: Float) {
+        val p = current ?: return
+        if (_infoTogether.value) {
+            // Todo junto: cada dato se corre lo mismo y cambia de tamaño en la misma proporción.
+            val base = infoGroupBase ?: infoBounds().keys.associateWith { p.design.informationStyle(it) }.also { infoGroupBase = it }
+            if (base.isEmpty()) return
+            val off = (infoDragRaw ?: (0f to 0f)).let { (it.first + dx) to (it.second + dy) }
+            infoDragRaw = off
+            infoGroupZoom = (infoGroupZoom * zoom).coerceIn(0.3f, 3f)
+            designLive { d ->
+                base.entries.fold(d) { acc, (f, st) ->
+                    acc.editInformation(f, st.copy(
+                        x = (st.x + off.first).coerceIn(0f, 1f), y = (st.y + off.second).coerceIn(0.03f, 0.99f),
+                        size = (st.size * infoGroupZoom).coerceIn(0.015f, 0.10f),
+                    ))
+                }
+            }
+            return
+        }
+        val field = _infoSelection.value ?: return
+        val style = p.design.informationStyle(field)
+        val raw = (infoDragRaw ?: (style.x to style.y)).let { (it.first + dx) to (it.second + dy) }
+        infoDragRaw = raw
+        val others = infoBounds().filterKeys { it != field }.values
+        val (w, h) = previewSize
+        // Solo el texto centrado se pega al centro (en los alineados a un lado, x es su borde).
+        val centered = style.alignment == TextAlignment.CENTER
+        val (sx, gx) = if (centered) MagneticGuides.snap(raw.first * w, listOf(w / 2f), w * 0.02f) else raw.first * w to null
+        val (sy, gy) = MagneticGuides.snap(raw.second * h, others.map { it.bottom - it.height() * 0.2f }, h * 0.008f)
+        _guides.value = listOfNotNull(gx?.let { true to it }, gy?.let { false to it })
+        designLive { d ->
+            d.editInformation(field, style.copy(
+                x = (sx / w).coerceIn(0f, 1f), y = (sy / h).coerceIn(0.03f, 0.99f),
+                size = (style.size * zoom).coerceIn(0.015f, 0.10f),
+            ))
+        }
+    }
+
+    fun endInfoGesture() {
+        infoDragRaw = null
+        infoGroupBase = null
+        infoGroupZoom = 1f
+        _guides.value = emptyList()
+        commit()
+    }
+
     /** Fin de un gesto de dígitos: guarda el paso en el historial y oculta las guías. */
     fun endDigitGesture() {
         dragRaw = null
@@ -393,6 +681,43 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val _proposals = MutableStateFlow<List<DesignPreview>>(emptyList())
     val proposals = _proposals.asStateFlow()
     private var proposalRound = 0
+    /** Semilla de esta sesión de AutoDesign: cada vez que se abre, propuestas nuevas. */
+    private var proposalSalt = System.nanoTime()
+    /** Lo que se mostró hace poco, para no repetir fuentes ni estilos. */
+    private val recentFonts = ArrayDeque<String>()
+    private var recentStyles = emptySet<AutoDesign.Style>()
+
+    /** Composición elegida a mano en AutoDesign (null = la que se lee de la foto). */
+    private val _autoComposition = MutableStateFlow<AutoDesign.Composition?>(null)
+    val autoComposition = _autoComposition.asStateFlow()
+    /** «Con fecha y clima» en AutoDesign (si no, solo la hora). */
+    private val _autoWithInfo = MutableStateFlow(false)
+    val autoWithInfo = _autoWithInfo.asStateFlow()
+    /** Lo que AutoDesign leyó de la foto (composición y lado libre); null si no hay sujeto. */
+    private val _autoReading = MutableStateFlow<AutoDesign.Reading?>(null)
+    val autoReading = _autoReading.asStateFlow()
+
+    fun setAutoComposition(c: AutoDesign.Composition?) {
+        if (_busy.value != null) return
+        _autoComposition.value = c
+        generateProposals()
+    }
+
+    /** Lado del sujeto indicado a mano en «Lateral» (−1 izquierda, 1 derecha; null = el que se lee de la foto). */
+    private val _autoSubjectSide = MutableStateFlow<Int?>(null)
+    val autoSubjectSide = _autoSubjectSide.asStateFlow()
+
+    fun setAutoSubjectSide(side: Int) {
+        if (_busy.value != null) return
+        _autoSubjectSide.value = side
+        generateProposals()
+    }
+
+    fun setAutoWithInfo(on: Boolean) {
+        if (_busy.value != null || _autoWithInfo.value == on) return
+        _autoWithInfo.value = on
+        generateProposals()
+    }
 
     fun suggestInformationLayout(projectId: String) {
         val p = current ?: return
@@ -445,6 +770,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             ?: projects.value.firstOrNull { it.id == activeId.value && it.id != project.id }?.design
             ?: projects.value.firstOrNull { it.id != project.id && it.design != ClockDesign() }?.design
         _busy.value = "Componiendo propuestas…"
+        val themedFonts = StudioFonts.themedUserFonts(getApplication())
         viewModelScope.launch {
             try {
                 val (w, h) = previewSize
@@ -453,7 +779,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 val designs = withContext(Dispatchers.Default) {
                     renderLock.withLock {
                         val (pixels, subject) = samplePhoto(project, analysisWidth, analysisHeight)
-                        AutoDesign.propose(pixels, analysisWidth, analysisHeight, subject, round, reference)
+                        _autoReading.value = AutoDesign.read(subject, analysisWidth, analysisHeight)
+                        AutoDesign.propose(
+                            pixels, analysisWidth, analysisHeight, subject, round, reference, themedFonts,
+                            salt = proposalSalt, avoidFonts = recentFonts.toSet(), recentStyles = recentStyles,
+                            count = 4, composition = _autoComposition.value, withInformation = _autoWithInfo.value,
+                            subjectSide = _autoSubjectSide.value,
+                        )
                     }
                 }
                 val previews = designs.map { proposal ->
@@ -461,6 +793,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     DesignPreview(proposal, image.asImageBitmap())
                 }
                 if (current?.id == project.id) _proposals.value = previews
+                designs.mapNotNull { it.design.customFont }.forEach { recentFonts.addLast(it) }
+                while (recentFonts.size > 16) recentFonts.removeFirst()
+                recentStyles = designs.mapNotNull { d -> AutoDesign.Style.entries.firstOrNull { it.title == d.title } }.toSet()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -502,6 +837,40 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             }
             val traits = Fusion.analyze(px, w, h, region)
             _harmony.value = traits to Fusion.harmonize(traits)
+        }
+    }
+
+    /**
+     * Busca la luz de la foto (lo más luminoso: un zorro de brasas, una vela, el sol) y hace que el reloj se ilumine
+     * desde ahí y con su color: reflejo y borde del lado de la luz, sombra del otro lado.
+     */
+    fun lightFromPhoto() {
+        val p = current ?: return
+        val src = previewPhoto ?: return
+        viewModelScope.launch {
+            val source = withContext(Dispatchers.Default) {
+                val (pw, ph) = previewSize
+                val w = 72
+                val h = (w * ph / pw.toFloat()).roundToInt().coerceAtLeast(1)
+                val small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                renderLock.withLock { compositor.drawPhoto(android.graphics.Canvas(small), w, h, src, p) }
+                val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+                small.recycle()
+                PhotoLight.find(px, w, h)
+            }
+            if (source == null) {
+                _message.value = "No encontré una luz que se destaque en la foto. Podés elegir la dirección y el color a mano."
+                return@launch
+            }
+            val aspect = previewSize.let { it.second / it.first.toFloat() }
+            design {
+                it.copy(
+                    lightAngle = PhotoLight.angleFrom(it.centerX, it.centerY, source, aspect),
+                    lightColor = source.color, lightX = source.x, lightY = source.y,
+                    lightGlow = it.lightGlow.takeIf { g -> g > 0 } ?: 35,
+                    reflection = it.reflection.coerceAtLeast(30), bevel = it.bevel.coerceAtLeast(25),
+                )
+            }
         }
     }
 
@@ -584,41 +953,29 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun addStroke(stroke: MaskStroke) = edit { it.copy(strokes = it.strokes + stroke, hasMask = true) }
 
+    /**
+     * Selección inteligente (para agregar o, con un trazo de borrar, para quitar): recorta la foto alrededor del
+     * trazo, busca el objeto con el modelo de sujetos (ML Kit, en el teléfono) a buena resolución y se queda con lo
+     * que tocó el dedo. Si el modelo no ve nada ahí, ajusta a los bordes de color y textura del recorte ampliado.
+     */
     fun refineStroke(stroke: MaskStroke) {
         val project = current ?: return
         if (_busy.value != null) return
         viewModelScope.launch {
-            _busy.value = "Buscando bordes…"
+            _busy.value = if (stroke.erase) "Buscando qué quitar…" else "Buscando el objeto…"
             try {
                 val selection = withContext(Dispatchers.Default) {
-                    val sample = renderLock.withLock {
+                    val crop = renderLock.withLock {
                         val source = photo ?: return@withLock null
-                        val k = minOf(1f, 448f / maxOf(source.width, source.height))
-                        val w = (source.width * k).roundToInt().coerceAtLeast(1)
-                        val h = (source.height * k).roundToInt().coerceAtLeast(1)
-                        val buffer = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                        try {
-                            val canvas = Canvas(buffer)
-                            val rect = Rect(0, 0, w, h)
-                            val filter = Paint(Paint.FILTER_BITMAP_FLAG)
-                            fun read(): IntArray = IntArray(w * h).also { buffer.getPixels(it, 0, w, 0, 0, w, h) }
-                            canvas.drawBitmap(source, null, rect, filter)
-                            val pixels = read()
-                            buffer.eraseColor(Color.TRANSPARENT)
-                            MaskRenderer.drawStroke(canvas, stroke, w, h)
-                            val seedPixels = read()
-                            val seeds = BooleanArray(seedPixels.size) { (seedPixels[it] ushr 24) >= 140 }
-                            val subject = baseMask?.let {
-                                buffer.eraseColor(Color.TRANSPARENT)
-                                canvas.drawBitmap(it, null, rect, filter)
-                                read().apply { for (i in indices) this[i] = this[i] ushr 24 }
-                            }
-                            SelectionSample(w, h, pixels, seeds, subject)
-                        } finally {
-                            buffer.recycle()
-                        }
+                        cropAround(source, stroke, baseMask)
+                    } ?: return@withContext null
+                    val picked = try {
+                        pickWithModel(crop, stroke.erase)
+                    } finally {
+                        crop.bitmap.recycle()
                     }
-                    sample?.let { EdgeSelection.refine(it.pixels, it.seeds, it.width, it.height, it.subject) }
+                    picked?.let { SubjectPick.toRegion(it, crop.w, crop.h, crop.left, crop.top, crop.gridW, crop.gridH) }
+                        ?: renderLock.withLock { photo?.let { edgeSelection(it, stroke, baseMask) } }
                 }
                 if (current == project) addStroke(stroke.copy(selection = selection))
             } catch (e: CancellationException) {
@@ -631,9 +988,117 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private data class SelectionSample(
-        val width: Int, val height: Int, val pixels: IntArray, val seeds: BooleanArray, val subject: IntArray?,
+    /** Recorte de la foto alrededor del trazo, en la grilla de trabajo de la máscara (lado mayor ≤ 1600). */
+    private class Crop(
+        val bitmap: Bitmap, val left: Int, val top: Int, val w: Int, val h: Int, val gridW: Int, val gridH: Int,
+        val seeds: BooleanArray, val subject: IntArray?,
     )
+
+    private fun cropAround(source: Bitmap, stroke: MaskStroke, base: Bitmap?): Crop? {
+        val (gw, gh) = MaskRenderer.workingSize(source.width, source.height)
+        val xs = stroke.points.filterIndexed { i, _ -> i % 2 == 0 }
+        val ys = stroke.points.filterIndexed { i, _ -> i % 2 == 1 }
+        if (xs.isEmpty()) return null
+        val r = stroke.radius * maxOf(gw, gh)
+        val bx0 = xs.min() * gw - r
+        val bx1 = xs.max() * gw + r
+        val by0 = ys.min() * gh - r
+        val by1 = ys.max() * gh + r
+        // Margen amplio: el objeto suele ser bastante más grande que el trazo.
+        // (El respaldo por bordes toma el contorno del recorte como fondo: tiene que quedar fuera del objeto.)
+        val margin = maxOf(maxOf(bx1 - bx0, by1 - by0) * 1.2f, minOf(gw, gh) * 0.33f)
+        val left = (bx0 - margin).roundToInt().coerceIn(0, gw - 1)
+        val top = (by0 - margin).roundToInt().coerceIn(0, gh - 1)
+        val right = (bx1 + margin).roundToInt().coerceIn(left + 1, gw)
+        val bottom = (by1 + margin).roundToInt().coerceIn(top + 1, gh)
+        val w = right - left
+        val h = bottom - top
+        if (w < 8 || h < 8) return null
+        val kx = source.width / gw.toFloat()
+        val ky = source.height / gh.toFloat()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawBitmap(
+            source,
+            Rect((left * kx).roundToInt(), (top * ky).roundToInt(), (right * kx).roundToInt(), (bottom * ky).roundToInt()),
+            Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG),
+        )
+        // Trazo y máscara automática en el mismo recorte (otra capa, para no tocar la foto).
+        val layer = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        try {
+            val lc = Canvas(layer)
+            lc.translate(-left.toFloat(), -top.toFloat())
+            MaskRenderer.drawStroke(lc, stroke.copy(erase = false, selection = null), gw, gh)
+            val px = IntArray(w * h).also { layer.getPixels(it, 0, w, 0, 0, w, h) }
+            val seeds = BooleanArray(px.size) { (px[it] ushr 24) >= 140 }
+            val subject = base?.let { m ->
+                layer.eraseColor(Color.TRANSPARENT)
+                val c2 = Canvas(layer)
+                c2.drawBitmap(
+                    m,
+                    Rect((left * m.width / gw.toFloat()).roundToInt(), (top * m.height / gh.toFloat()).roundToInt(),
+                        (right * m.width / gw.toFloat()).roundToInt(), (bottom * m.height / gh.toFloat()).roundToInt()),
+                    Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG),
+                )
+                IntArray(w * h).also { layer.getPixels(it, 0, w, 0, 0, w, h); for (i in it.indices) it[i] = it[i] ushr 24 }
+            }
+            return Crop(bmp, left, top, w, h, gw, gh, seeds, subject)
+        } finally {
+            layer.recycle()
+        }
+    }
+
+    /** El modelo de sujetos sobre el recorte; para quitar, se busca lo que NO es sujeto bajo el dedo. */
+    private suspend fun pickWithModel(crop: Crop, erase: Boolean): BooleanArray? {
+        val result = SubjectSegmenter().segment(crop.bitmap, 0.5f) as? SubjectSegmenter.Result.Mask ?: return null
+        val alpha = try {
+            val scaled = Bitmap.createScaledBitmap(result.alpha, crop.w, crop.h, true)
+            try {
+                val bytes = ByteArray(scaled.rowBytes * scaled.height)
+                scaled.copyPixelsToBuffer(java.nio.ByteBuffer.wrap(bytes))
+                IntArray(crop.w * crop.h) { i ->
+                    val v = bytes[(i / crop.w) * scaled.rowBytes + i % crop.w].toInt() and 0xFF
+                    if (erase) 255 - v else v
+                }
+            } finally {
+                if (scaled !== result.alpha) scaled.recycle()
+            }
+        } finally {
+            result.alpha.recycle()
+        }
+        return SubjectPick.touched(alpha, crop.seeds, crop.w, crop.h)
+    }
+
+    /**
+     * Respaldo sin modelo: bordes de color y textura sobre la foto entera (necesita ver el fondo alrededor del
+     * objeto), a 900 px de lado mayor, el doble de detalle que la versión anterior.
+     */
+    private fun edgeSelection(source: Bitmap, stroke: MaskStroke, base: Bitmap?): MaskRegion? {
+        val k = minOf(1f, 900f / maxOf(source.width, source.height))
+        val w = (source.width * k).roundToInt().coerceAtLeast(1)
+        val h = (source.height * k).roundToInt().coerceAtLeast(1)
+        val buffer = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(buffer)
+            val rect = Rect(0, 0, w, h)
+            val filter = Paint(Paint.FILTER_BITMAP_FLAG)
+            fun read(): IntArray = IntArray(w * h).also { buffer.getPixels(it, 0, w, 0, 0, w, h) }
+            canvas.drawBitmap(source, null, rect, filter)
+            val pixels = read()
+            buffer.eraseColor(Color.TRANSPARENT)
+            MaskRenderer.drawStroke(canvas, stroke.copy(erase = false, selection = null), w, h)
+            val seedPixels = read()
+            val seeds = BooleanArray(seedPixels.size) { (seedPixels[it] ushr 24) >= 140 }
+            val subject = base?.let {
+                buffer.eraseColor(Color.TRANSPARENT)
+                canvas.drawBitmap(it, null, rect, filter)
+                read().apply { for (i in indices) this[i] = this[i] ushr 24 }
+            }
+            return EdgeSelection.refine(pixels, seeds, w, h, subject)
+        } finally {
+            buffer.recycle()
+        }
+    }
 
     fun clearMask() {
         val p = current ?: return
@@ -647,8 +1112,15 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     // ---------------------------------------------------------------- exportar / aplicar
 
     fun applyStatic(target: WallpaperApplier.Target) = withExport("Aplicando fondo…") { bmp ->
-        WallpaperApplier.applyStatic(getApplication(), bmp, target)
-        _message.value = "Fondo aplicado. La hora queda fija en la imagen; para la hora en tiempo real usá el fondo animado."
+        val ctx = getApplication<android.app.Application>()
+        _message.value = when (WallpaperApplier.applyStatic(ctx, bmp, target)) {
+            WallpaperApplier.Result.APPLIED -> "Fondo aplicado. La hora queda fija en la imagen; para la hora en tiempo real usá el fondo animado."
+            WallpaperApplier.Result.NEEDS_SYSTEM_SETTER -> {
+                ctx.startActivity(WallpaperApplier.systemSetterIntent(ctx, bmp))
+                "Elegí «Fondo de pantalla» y después «Pantalla de bloqueo»."
+            }
+            WallpaperApplier.Result.HOME_ALSO_CHANGED -> "Tu teléfono la puso también en Inicio. Para elegir solo el bloqueo usá «Galería › Usar como fondo»."
+        }
     }
 
     fun saveToGallery() = withExport("Exportando…") { bmp ->
@@ -669,7 +1141,51 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setActive(id: String) = viewModelScope.launch { repo.setActive(id); _message.value = "Diseño activo para el fondo animado" }
 
+    // ---------------------------------------------------------------- modo aleatorio
+
+    private val _rotation = MutableStateFlow(repo.rotationMode())
+    /** Modo aleatorio del fondo animado: cambia entre tus diseños cada día, según la hora o cada hora. */
+    val rotation: StateFlow<WallpaperRotation.Mode> = _rotation.asStateFlow()
+
+    fun setRotation(mode: WallpaperRotation.Mode) {
+        repo.setRotationMode(mode)
+        _rotation.value = mode
+        _message.value = when (mode) {
+            WallpaperRotation.Mode.OFF -> "Modo aleatorio apagado: el fondo muestra el diseño activo."
+            WallpaperRotation.Mode.DAILY -> "Cada día, un diseño distinto en el fondo."
+            WallpaperRotation.Mode.TIME_OF_DAY -> "A la mañana, a la tarde y a la noche, un diseño que va con ese momento."
+            WallpaperRotation.Mode.HOURLY -> "Cada hora, un diseño distinto en el fondo."
+        }
+    }
+
+    /** ¿El fondo animado de Aura está puesto en el teléfono? (el modo aleatorio lo necesita). */
+    fun liveWallpaperActive(): Boolean = WallpaperApplier.isLiveWallpaperActive(getApplication())
+
+    fun liveWallpaperIntent(): Intent = WallpaperApplier.liveWallpaperIntent(getApplication())
+
     fun consumeMessage() { _message.value = null }
+
+    private val _fullPreview = MutableStateFlow<ImageBitmap?>(null)
+    /** Vista previa a pantalla completa (resolución real) mientras se edita; null = cerrada. */
+    val fullPreview: StateFlow<ImageBitmap?> = _fullPreview.asStateFlow()
+
+    fun openFullPreview() {
+        val p = current ?: return
+        viewModelScope.launch {
+            _busy.value = "Preparando la vista previa…"
+            try {
+                _fullPreview.value = renderAt(screen.width, screen.height, p, preview = false).asImageBitmap()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo mostrar la vista previa."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
+    fun closeFullPreview() { _fullPreview.value = null }
 
     private fun withExport(label: String, block: suspend (Bitmap) -> Unit) {
         val p = current ?: return

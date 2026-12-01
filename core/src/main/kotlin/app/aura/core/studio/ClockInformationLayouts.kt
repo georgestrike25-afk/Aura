@@ -87,7 +87,7 @@ class ClockInformationLayouts(
                 else -> darkContrast / count
             }
             val color = colors.maxBy(::contrast)
-            score += contrast(color) - texture / count * 1.5f - subjectWeight / count * 1.4f
+            score += contrast(color) - texture / count * 1.5f - subjectWeight / count * 4f
             score -= clock.maxOfOrNull(box::overlap)?.times(5f) ?: 0f
             field to style.copy(color = color)
         }

@@ -64,8 +64,17 @@ la licencia y atribución. Un proyecto local puede conservar una fuente que no s
 3. Desde **Publicar en Signature**, elegí **Con reloj**, **Solo fondo** o ambos. El gestor reutiliza
    la configuración del repositorio y la credencial de la galería. La fotografía de una obra existente
    se conserva durante una actualización del reloj.
-4. En Android, abrí Signature y tocá **Actualizar galería** para cargar el catálogo. Para comprobar
-   máscaras, encuadre y fondos animados, usá el APK de la misma versión de prueba.
+4. En Android, abrí Signature para que cargue el catálogo. **Actualizar galería** permite forzar la
+   revisión. Para comprobar máscaras, encuadre y fondos animados, usá el APK de la versión de prueba.
+
+## Actualizaciones al abrir
+
+La rama de prueba incorpora los actualizadores de Claude Code junto con las demás mejoras de
+`main` a la altura de `a22dea1`. Instalá esta compilación de prueba una vez. Después, Android
+consulta su propio release de GitHub y presenta el instalador del sistema cuando se toca
+**Actualizar**. Windows instala **Aura Signature Prueba** en su propia carpeta, baja nuevas
+compilaciones al abrirse y ofrece **Actualizar y reiniciar**. Los actualizadores estables siguen
+consultando sus releases habituales. El catálogo de obras se actualiza independientemente.
 
 El editor de Windows renderiza su vista previa con Pillow y OpenCV. Android vuelve a componer el
 diseño con su propio motor y usa la hora y el clima del dispositivo. Las texturas, la luz y el
@@ -85,5 +94,4 @@ es local y permite revisar el resultado con pincel o borrador.
    el APK con la firma original en la CI. Documentar pruebas, enlaces y pendientes en `PROGRESS.md`.
 
 Rama de trabajo `aura-signature-studio`, desde la versión de fecha y clima validada en `3efd4d1`.
-El código de la versión de prueba está en `06ccd7a` para Android y `42459ea` para Windows.
 Consultá `PROGRESS.md` para ver las verificaciones y descargas.

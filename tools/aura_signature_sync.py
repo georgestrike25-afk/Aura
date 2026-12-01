@@ -14,6 +14,8 @@ import base64
 import hashlib
 import json
 import os
+import re
+import unicodedata
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +37,51 @@ def design_files(work: dict) -> set[str]:
 
 def work_files(work: dict) -> set[str]:
     return {work[key] for key in ("image", "thumb", "mask") if work.get(key)} | design_files(work)
+
+
+_EDITION = re.compile(
+    r"(\s+(primera|segunda|tercera|cuarta|quinta|sexta|septima|octava|novena|decima|nueva|\d+(ra|da|ta|va|na|ma)?)"
+    r"\s+(edicion|parte|serie|tanda|coleccion|entrega))+$"
+    r"|\s+(edicion|parte|vol|volumen|serie|tanda|entrega)\s+(\d+|[ivx]+)$"
+    r"|\s+(\d+|ii|iii|iv|v|vi|vii|viii|ix|x)$"
+)
+
+
+def title_key(title: str) -> str:
+    """Igual que Signature.titleKey en la app: «Árboles de la vida - Segunda edición» = «Árboles de la vida»."""
+    plain = unicodedata.normalize("NFD", title)
+    plain = "".join(ch for ch in plain if unicodedata.category(ch) != "Mn").lower()
+    plain = re.sub(r"[^a-z0-9]+", " ", plain).strip()
+    return _EDITION.sub("", plain).strip()
+
+
+def unite_collections(catalog: dict) -> bool:
+    """Junta las colecciones con el mismo nombre (o el mismo nombre con otra edición). Queda la del nombre
+    más corto, en el lugar de la primera, con todas las obras. Devuelve True si cambió algo."""
+    groups: dict[str, list[dict]] = {}
+    order: list[str] = []
+    for col in catalog.get("collections", []):
+        key = title_key(col.get("title", "")) or col["id"]
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(col)
+    if all(len(g) == 1 for g in groups.values()):
+        return False
+    merged = []
+    for key in order:
+        group = groups[key]
+        keep = min(group, key=lambda c: len(c.get("title", "")))
+        seen = set()
+        items = []
+        for col in group:
+            for item in col["items"]:
+                if item["id"] not in seen:
+                    seen.add(item["id"])
+                    items.append(item)
+        merged.append({**keep, "items": items})
+    catalog["collections"] = merged
+    return True
 
 
 class GitHubError(Exception):
@@ -159,6 +206,7 @@ class Gallery:
             catalog = self._load(head)
             before = json.dumps(catalog, sort_keys=True)
             files = change(catalog)
+            unite_collections(catalog)
             if not files and json.dumps(catalog, sort_keys=True) == before:
                 self.catalog = catalog
                 return  # nada que publicar
@@ -215,7 +263,9 @@ class Gallery:
                     continue
                 known.append(p.work["dhash"])
                 col_id = publisher.slug(p.collection) or publisher.slug(DEFAULT_COLLECTION)
-                col = next((c for c in catalog["collections"] if c["id"] == col_id), None)
+                # Mismo nombre (o el mismo con otra edición): va a la colección que ya existe.
+                key = title_key(p.collection)
+                col = next((c for c in catalog["collections"] if c["id"] == col_id or (key and title_key(c["title"]) == key)), None)
                 if col is None:
                     col = {"id": col_id, "title": p.collection, "items": []}
                     catalog["collections"].insert(0, col)
@@ -320,6 +370,12 @@ class Gallery:
         ids = set(work_ids)
 
         def change(catalog):
+            nonlocal col_id
+            # Si ya hay una colección con ese nombre (o el mismo con otra edición), se mueve a esa.
+            if collection_id is None:
+                same = next((c for c in catalog["collections"] if title_key(c["title"]) == title_key(collection)), None)
+                if same is not None:
+                    col_id = same["id"]
             moved = []
             for col in catalog["collections"]:
                 if col["id"] != col_id:
@@ -444,6 +500,110 @@ class FolderSync:
                 ready.append((path, collection))
         self._seen = seen_now
         return ready
+
+    # ---------- obras quitadas de Signature: su archivo va a «<carpeta> - Descartadas»
+
+    def discards(self) -> Path:
+        return self.root.parent / f"{self.root.name} - Descartadas"
+
+    def _local_images(self) -> list[Path]:
+        if not self.root.exists():
+            return []
+        return [p for p in sorted(self.root.rglob("*")) if p.is_file() and p.suffix.lower() in IMAGES
+                and len(p.relative_to(self.root).parts) <= 2]
+
+    @staticmethod
+    def _norm(text: str) -> str:
+        text = unicodedata.normalize("NFKD", text.replace("_", " ").replace("-", " "))
+        return " ".join("".join(c for c in text if not unicodedata.combining(c)).casefold().split())
+
+    @staticmethod
+    def _fingerprint(path: Path) -> str | None:
+        try:
+            from PIL import Image, ImageOps
+            with Image.open(path) as src:
+                img = ImageOps.fit(ImageOps.exif_transpose(src).convert("RGB"), (360, 780), Image.Resampling.LANCZOS)
+            return publisher.dhash(img)
+        except Exception:
+            return None
+
+    def find_files(self, works: list[tuple[str, dict]]) -> dict[str, Path]:
+        """Archivo de la carpeta para cada obra (colección, obra): por nombre y, si no, por la imagen."""
+        files = self._local_images()
+        by_name: dict[str, list[Path]] = {}
+        for f in files:
+            by_name.setdefault(self._norm(f.stem), []).append(f)
+        found: dict[str, Path] = {}
+        used: set[Path] = set()
+        pending = []
+        for col_title, item in works:
+            cands = [f for f in by_name.get(self._norm(item.get("title", "")), []) if f not in used]
+            if len(cands) > 1:
+                cands = [f for f in cands if self._norm(f.parent.name) == self._norm(col_title)] or cands[:1]
+            if cands:
+                found[item["id"]] = cands[0]
+                used.add(cands[0])
+            elif item.get("dhash"):
+                pending.append(item)
+        if pending:
+            prints = {}
+            for f in files:
+                if f in used:
+                    continue
+                fp = self._fingerprint(f)
+                if fp:
+                    prints[f] = fp
+            for item in pending:
+                match = next((f for f, fp in prints.items() if f not in used and publisher.same(item["dhash"], fp)), None)
+                if match:
+                    found[item["id"]] = match
+                    used.add(match)
+        return found
+
+    def orphans(self, catalog_items: list[dict]) -> list[Path]:
+        """Archivos ya publicados desde la carpeta cuya obra ya no está en Signature (se quitaron antes de que el
+        gestor moviera los archivos). Los que todavía no se publicaron no se tocan."""
+        titles = {self._norm(i.get("title", "")) for i in catalog_items}
+        prints = [i["dhash"] for i in catalog_items if i.get("dhash")]
+        out = []
+        for f in self._local_images():
+            rel = f.relative_to(self.root).as_posix()
+            if rel not in self.state["done"] or self._norm(f.stem) in titles:
+                continue
+            fp = self._fingerprint(f)
+            if fp and not any(publisher.same(fp, d) for d in prints):
+                out.append(f)
+        return out
+
+    def discard(self, paths: list[Path]) -> list[Path]:
+        """Mueve los archivos a la carpeta de descartadas (misma subcarpeta) y olvida que se publicaron,
+        así, si se devuelven a la carpeta, se vuelven a publicar."""
+        moved = []
+        for path in paths:
+            try:
+                rel = path.relative_to(self.root)
+            except ValueError:
+                continue
+            target = self.discards() / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            n = 2
+            while target.exists():
+                target = target.with_name(f"{path.stem} ({n}){path.suffix}")
+                n += 1
+            try:
+                os.replace(path, target)
+            except OSError:
+                import shutil
+                try:
+                    shutil.move(str(path), str(target))
+                except OSError:
+                    continue
+            self.state["done"].pop(rel.as_posix(), None)
+            self._seen.pop(rel.as_posix(), None)
+            moved.append(target)
+        if moved:
+            self.save()
+        return moved
 
     def mark(self, paths: list[Path]) -> None:
         for path in paths:

@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         destination.value = intent?.getStringExtra(EXTRA_DESTINATION)
+        if (savedInstanceState == null && app.aura.studio.share.ShareInbox.handle(intent)) destination.value = DESTINATION_STUDIO
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             AuraTheme(settings.themeMode) {
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         destination.value = intent.getStringExtra(EXTRA_DESTINATION)
+        if (app.aura.studio.share.ShareInbox.handle(intent)) destination.value = DESTINATION_STUDIO
     }
 
     override fun onResume() {
@@ -39,5 +41,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_DESTINATION = "app.aura.extra.DESTINATION"
+        /** Abrir Studio (llegó un diseño compartido). */
+        const val DESTINATION_STUDIO = "studio"
     }
 }

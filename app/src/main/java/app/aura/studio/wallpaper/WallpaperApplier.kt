@@ -33,14 +33,51 @@ object WallpaperApplier {
         }
     }
 
-    suspend fun applyStatic(context: Context, bitmap: Bitmap, target: Target) = withContext(Dispatchers.IO) {
+    enum class Result { APPLIED, NEEDS_SYSTEM_SETTER, HOME_ALSO_CHANGED }
+
+    /**
+     * Pone la imagen de fondo. Samsung (One UI) ignora el pedido de «solo pantalla de bloqueo» y la pone en las dos:
+     * ahí se devuelve [Result.NEEDS_SYSTEM_SETTER] y se usa el selector de fondos del propio teléfono.
+     */
+    suspend fun applyStatic(context: Context, bitmap: Bitmap, target: Target): Result = withContext(Dispatchers.IO) {
         val wm = WallpaperManager.getInstance(context)
+        if (target == Target.LOCK && Build.MANUFACTURER.equals("samsung", ignoreCase = true)) return@withContext Result.NEEDS_SYSTEM_SETTER
         val flags = when (target) {
             Target.HOME -> WallpaperManager.FLAG_SYSTEM
             Target.LOCK -> WallpaperManager.FLAG_LOCK
             Target.BOTH -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
         }
+        // (No se compara el id del fondo de Inicio: Android lo renueva al separar bloqueo e inicio aunque no cambie.)
         wm.setBitmap(bitmap, null, true, flags)
+        Result.APPLIED
+    }
+
+    /**
+     * «Usar como fondo» del propio teléfono (Samsung pregunta Inicio / Bloqueo / Ambas y respeta la elección).
+     * La imagen queda en cache/wallpaper y se comparte con permiso temporal de lectura.
+     */
+    suspend fun systemSetterIntent(context: Context, bitmap: Bitmap): Intent = withContext(Dispatchers.IO) {
+        val dir = java.io.File(context.cacheDir, "wallpaper").apply { mkdirs() }
+        val file = java.io.File(dir, "fondo.jpg")
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
+        val attach = Intent(Intent.ACTION_ATTACH_DATA)
+            .setDataAndType(uri, "image/jpeg")
+            .putExtra("mimeType", "image/jpeg")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Directo a la app de fondos del teléfono (en Samsung, «Fondo de pantalla y estilo»), sin pasar por la lista
+        // donde también aparecen WhatsApp, Contactos, etc.
+        val wallpaperApp = context.packageManager.queryIntentActivities(attach, 0).firstOrNull { info ->
+            val pkg = info.activityInfo.packageName.lowercase()
+            val label = info.loadLabel(context.packageManager).toString().lowercase()
+            "wallpaper" in pkg || "dressroom" in pkg || "fondo de pantalla" in label || "wallpaper" in label
+        }
+        if (wallpaperApp != null) {
+            attach.setClassName(wallpaperApp.activityInfo.packageName, wallpaperApp.activityInfo.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        } else {
+            Intent.createChooser(attach, "Usar como fondo de pantalla").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
     /** Abre el selector del sistema con el fondo animado de Aura preseleccionado. */

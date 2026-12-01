@@ -25,9 +25,11 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from PIL import Image, ImageOps, ImageTk
 
 import aura_signature_sync as sync
+import aura_signature_update as updater
 from aura_signature_studio import Studio
 from aura_studio_project import Project, defaults, mask_alpha
 
+COL_ORDERS = ("Como en la app", "Menos fotos primero", "Más fotos primero", "A–Z")
 APP = "Aura Signature"
 VERSION = "1.2.0"
 TOKEN_URL = "https://github.com/settings/personal-access-tokens/new"
@@ -48,9 +50,14 @@ except Exception:  # pragma: no cover
 
 # ------------------------------------------------------------------ configuración
 
-def data_dir() -> Path:
+def stable_data_dir() -> Path:
     base = os.environ.get("APPDATA") if IS_WINDOWS else os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))
     return Path(base or Path.home()) / "AuraSignature"
+
+
+def data_dir() -> Path:
+    stable = stable_data_dir()
+    return stable.with_name("AuraSignatureTest") if updater.is_test_channel() else stable
 
 
 def default_folder() -> Path:
@@ -74,6 +81,12 @@ class Config:
             self.values = json.loads(self.file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.values = {}
+            if updater.is_test_channel():
+                try:
+                    stable = json.loads((stable_data_dir() / "config.json").read_text(encoding="utf-8"))
+                    self.values = {name: stable[name] for name in ("repo", "branch", "folder") if name in stable}
+                except (OSError, ValueError):
+                    pass
         self.values.setdefault("repo", "georgestrike25-afk/Aura")
         self.values.setdefault("branch", "main")
         self.values.setdefault("folder", str(default_folder()))
@@ -111,10 +124,10 @@ def set_autostart(enabled: bool):
     with key:
         if enabled:
             exe = sys.executable if getattr(sys, "frozen", False) else f'"{sys.executable}" "{Path(__file__).resolve()}"'
-            winreg.SetValueEx(key, APP, 0, winreg.REG_SZ, f'"{exe}" --minimized' if getattr(sys, "frozen", False) else f"{exe} --minimized")
+            winreg.SetValueEx(key, updater.install_name(), 0, winreg.REG_SZ, f'"{exe}" --minimized' if getattr(sys, "frozen", False) else f"{exe} --minimized")
         else:
             try:
-                winreg.DeleteValue(key, APP)
+                winreg.DeleteValue(key, updater.install_name())
             except FileNotFoundError:
                 pass
 
@@ -138,7 +151,7 @@ def create_desktop_shortcut() -> Path:
     if not IS_WINDOWS or not getattr(sys, "frozen", False):
         raise RuntimeError("El acceso directo se crea desde AuraSignature.exe en Windows")
     exe = Path(sys.executable)
-    link = desktop_dir() / "Aura Signature.lnk"
+    link = desktop_dir() / (updater.install_name() + ".lnk")
 
     def q(text) -> str:
         return "'" + str(text).replace("'", "''") + "'"
@@ -189,8 +202,9 @@ class ManagerApp:
         self.images: dict[tuple[str, tuple[int, int]], ImageTk.PhotoImage] = {}
         self.cache = data_dir() / "cache"
         self.busy = False
+        self._last_update_check = 0.
 
-        root.title(f"{APP}")
+        root.title(updater.install_name())
         root.geometry("1320x860")
         root.minsize(860, 560)
         self._style()
@@ -199,14 +213,20 @@ class ManagerApp:
         threading.Thread(target=self._worker, daemon=True).start()
         root.after(150, self._drain)
         root.after(1500, self._first_run_shortcut)
+        root.after(800, self._after_install)
+        root.after(10_000, self._check_updates)
         root.after(4000, self._tick)
-        self.tray = Tray(self) if pystray is not None else None
+        # Sin bandeja en las pruebas automáticas (su hilo no dejaría terminar el proceso).
+        use_tray = pystray is not None and not os.environ.get("AURA_NO_TRAY")
+        self.tray = Tray(self) if use_tray else None
         root.protocol("WM_DELETE_WINDOW", self.close_window)
         if start_minimized:
             if self.tray:
                 root.withdraw()  # arranca solo en la bandeja
             else:
                 root.iconify()
+        else:
+            self._maximize()
 
     # ---------- bandeja del sistema
 
@@ -221,11 +241,23 @@ class ManagerApp:
             self.cfg.values["tray_hint_shown"] = True
             self.cfg.save()
 
+    def _maximize(self):
+        """Siempre maximizada (ocupa toda la pantalla, con la barra de tareas de Windows visible)."""
+        self.root.deiconify()
+        try:
+            self.root.state("zoomed")
+        except tk.TclError:  # Linux (pruebas): no existe «zoomed»
+            try:
+                self.root.attributes("-zoomed", True)
+            except tk.TclError:
+                pass
+
     def show_window(self):
         self.root.deiconify()
-        self.root.state("normal")
+        self._maximize()
         self.root.lift()
         self.root.focus_force()
+        self._check_updates(schedule=False)
 
     def quit(self):
         if self.tray:
@@ -277,26 +309,50 @@ class ManagerApp:
         left.pack(side="left", fill="y")
         ttk.Label(left, text="Colecciones", style="Sidebar.TLabel").pack(anchor="w")
         self.search = tk.StringVar()
-        search = ttk.Entry(left, textvariable=self.search, width=28)
-        search.pack(fill="x", pady=(12, 6))
+        ttk.Label(left, text="Buscar por nombre", style="Muted.TLabel").pack(anchor="w", pady=(12, 4))
+        search = ttk.Entry(left, textvariable=self.search, width=32)
+        search.pack(fill="x", pady=(0, 10))
         search.bind("<Escape>", lambda _: self.search.set(""))
-        ttk.Label(left, text="Buscar por nombre", style="Muted.TLabel").pack(anchor="w", pady=(0, 8))
-        self.cols = ttk.Treeview(left, show="tree", selectmode="browse", style="Gallery.Treeview", height=10)
-        self.cols.column("#0", width=235, minwidth=235, stretch=False)
+        # Orden de la lista (solo en la PC; el orden de la app se cambia con ↑ ↓).
+        order_row = ttk.Frame(left, style="Sidebar.TFrame")
+        order_row.pack(fill="x", pady=(0, 10))
+        ttk.Label(order_row, text="Ordenar", style="Muted.TLabel").pack(side="left", padx=(0, 8))
+        self.col_order = tk.StringVar(value=self.cfg.values.get("col_order", COL_ORDERS[0]))
+        order = ttk.Combobox(order_row, textvariable=self.col_order, values=COL_ORDERS, state="readonly", width=22)
+        order.pack(side="left", fill="x", expand=True)
+        order.bind("<<ComboboxSelected>>", lambda _: self._set_col_order())
+        # Nombre a la izquierda (se acorta con «…») y la cantidad en su propia columna, siempre visible.
+        list_box = ttk.Frame(left, style="Sidebar.TFrame")
+        self.cols = ttk.Treeview(list_box, show="tree", columns=("count",), selectmode="browse", style="Gallery.Treeview", height=10)
+        self.cols.column("#0", width=250, minwidth=200, stretch=True)
+        self.cols.column("count", width=46, minwidth=40, stretch=False, anchor="e")
         self.cols.tag_configure("drop", background="#79613c", foreground="#ffffff")
-        side_scroll = ttk.Scrollbar(left, orient="vertical", command=self.cols.yview)
+        side_scroll = ttk.Scrollbar(list_box, orient="vertical", command=self.cols.yview)
         self.cols.configure(yscrollcommand=side_scroll.set)
         side_scroll.pack(side="right", fill="y")
         row = ttk.Frame(left, style="Sidebar.TFrame")
         row.pack(side="bottom", fill="x", pady=(10, 0))
         ttk.Button(row, text="Nueva colección", command=self.new_collection).pack(fill="x", pady=(0, 6))
+        ttk.Button(row, text="Copiar para Codex", command=self.copy_for_codex).pack(fill="x", pady=(0, 6))
         meta = ttk.Frame(row, style="Sidebar.TFrame")
         meta.pack(fill="x")
         for text, command in (("Editar", self.edit_collection), ("↑", lambda: self.move_collection(-1)),
                               ("↓", lambda: self.move_collection(1)), ("Quitar", self.delete_collection)):
             ttk.Button(meta, text=text, command=command, width=6 if len(text) > 1 else 2).pack(side="left")
-        self.cols.pack(fill="both", expand=True)
+        self.cols.pack(side="left", fill="both", expand=True)
+        list_box.pack(fill="both", expand=True)
         self.cols.bind("<<TreeviewSelect>>", lambda _: self._select_collection())
+        col_menu = tk.Menu(self.cols, tearoff=False, bg=PALETTE["panel"], fg=PALETTE["text"],
+                           activebackground="#534735", activeforeground="#fff0d5", bd=0)
+        col_menu.add_command(label="Copiar pedido para Codex", command=self.copy_for_codex)
+        col_menu.add_command(label="Copiar nombre", command=lambda: self.copy_for_codex(name_only=True))
+
+        def context_menu(event):
+            iid = self.cols.identify_row(event.y)
+            if iid and iid != ALL_WORKS:
+                self.cols.selection_set(iid)
+                col_menu.tk_popup(event.x_root, event.y_root)
+        self.cols.bind("<Button-3>", context_menu)
         self.search.trace_add("write", lambda *_: self._render_collections())
 
         right = ttk.Frame(body, padding=(18, 16, 18, 0))
@@ -305,13 +361,16 @@ class ManagerApp:
         bar.pack(fill="x", pady=(0, 14))
         self.col_title = ttk.Label(bar, text="Todas las obras", style="Title.TLabel")
         self.col_title.pack(side="left")
-        menu_button = ttk.Menubutton(bar, text="⋯", width=3)
-        menu = tk.Menu(menu_button, tearoff=False)
+        menu = tk.Menu(bar, tearoff=False, bg=PALETTE["panel"], fg=PALETTE["text"],
+                       activebackground="#534735", activeforeground="#fff0d5", bd=0)
         menu.add_command(label="Abrir carpeta", command=self.open_folder)
         menu.add_command(label="Actualizar", command=self.refresh_catalog)
         menu.add_command(label="Estadísticas", command=self.statistics)
+        menu.add_command(label="Pasar a Descartadas las quitadas…", command=self.find_orphans)
         menu.add_command(label="Configuración", command=self.settings)
-        menu_button.configure(menu=menu)
+        menu_button = ttk.Button(bar, text="⋯", width=3)
+        menu_button.configure(command=lambda: menu.tk_popup(menu_button.winfo_rootx(),
+                                                            menu_button.winfo_rooty() + menu_button.winfo_height()))
         menu_button.pack(side="right")
         size = ttk.Combobox(bar, values=list(THUMB_SIZES), state="readonly", width=10)
         size.set("Grandes")
@@ -329,6 +388,11 @@ class ManagerApp:
             button = ttk.Button(self.actions, text=label, command=cmd, state="disabled")
             button.pack(side="left", padx=(0, 6))
             self.work_buttons.append(button)
+        # Elegir varias sin teclado: con «Elegir varias» cada clic suma o quita; «Todas» elige las que se ven.
+        self.multi = tk.BooleanVar(value=False)
+        ttk.Button(self.actions, text="Ninguna", width=8, command=self.select_none).pack(side="right")
+        ttk.Button(self.actions, text="Todas", width=7, command=self.select_all).pack(side="right", padx=(0, 6))
+        ttk.Checkbutton(self.actions, text="Elegir varias", variable=self.multi).pack(side="right", padx=(0, 10))
 
         holder = ttk.Frame(right)
         holder.pack(fill="both", expand=True)
@@ -345,6 +409,8 @@ class ManagerApp:
         self.root.bind("<Button-4>", self._scroll_gallery)
         self.root.bind("<Button-5>", self._scroll_gallery)
         self.root.bind("<Delete>", self._delete_selection)
+        self.root.bind("<Control-a>", self._select_all_key)
+        self.root.bind("<Escape>", lambda _: self.select_none())
         self.root.bind("<Control-f>", lambda _: search.focus_set())
         self.root.bind("<Control-z>", lambda _: self.studio.undo() if self.studio.active else None)
         self.root.bind("<Control-y>", lambda _: self.studio.redo() if self.studio.active else None)
@@ -360,6 +426,8 @@ class ManagerApp:
         ttk.Button(bottom, text="Actividad", command=self._toggle_log).pack(side="right", padx=8)
         self.retry_uploads = ttk.Button(bottom, text="Reintentar", command=self._retry_failed, state="disabled")
         self.retry_uploads.pack(side="right")
+        # Aparece solo cuando hay una versión nueva descargada.
+        self.update_button = ttk.Button(bottom, text="Actualizar y reiniciar", style="Accent.TButton", command=self.install_update)
         self.activity = ttk.Label(bottom, text="", style="Muted.TLabel")
         self.activity.pack(side="left", padx=12, fill="x", expand=True)
         self.log_box = tk.Text(bottom, height=5, bg=PALETTE["panel"], fg=PALETTE["text"], relief="flat", wrap="word",
@@ -413,6 +481,69 @@ class ManagerApp:
         self.images.clear()
         self._render_collections()
 
+    # ---------- instalación y actualizaciones
+
+    def _after_install(self):
+        """Ya corriendo desde la carpeta fija: borra la copia descargada y apunta acceso directo e inicio acá."""
+        def remove():  # en segundo plano: puede esperar unos segundos a que se cierre la copia descargada
+            removed = updater.remove_old_copy(sys.argv)
+            if removed:
+                self.events.put(("log", f"Aura Signature quedó instalado. Borré la copia descargada ({removed.name})."))
+        threading.Thread(target=remove, daemon=True).start()
+        here = str(updater.current_exe())
+        if updater.is_installed() and self.cfg.values.get("installed_path") != here:
+            self.cfg.values["installed_path"] = here
+            self.cfg.save()
+            try:
+                create_desktop_shortcut()
+                if self.cfg.values.get("autostart"):
+                    set_autostart(True)
+            except Exception as e:  # noqa: BLE001
+                self.log(f"⚠ No se pudo actualizar el acceso directo: {e}")
+
+    def _check_updates(self, schedule=True):
+        """Mira en GitHub si hay una versión nueva (al abrir y cada 6 horas) y la deja lista para instalar."""
+        def job():
+            try:
+                build = updater.update_available()
+                if build:
+                    path = updater.download_update()
+                    self.events.put(("update", str(path)))
+            except Exception as e:  # noqa: BLE001
+                self.events.put(("log", f"⚠ No se pudo bajar la actualización: {e}"))
+        now = time.monotonic()
+        if updater.is_installed() and (not self._last_update_check or now - self._last_update_check > 60):
+            self._last_update_check = now
+            threading.Thread(target=job, daemon=True).start()
+        if schedule:
+            self.root.after(6 * 3600 * 1000, self._check_updates)
+
+    def _offer_update(self, path: str):
+        self.pending_update = path
+        self.update_button.pack(side="right", padx=8)
+        self.log("Hay una versión nueva de Aura Signature: tocá «Actualizar y reiniciar».")
+        if self.tray:
+            self.tray.notify("Hay una versión nueva de Aura Signature lista para instalar.")
+
+    def install_update(self):
+        path = getattr(self, "pending_update", None)
+        if not path:
+            return
+        if self.studio.dirty:
+            choice = messagebox.askyesnocancel(APP, "¿Guardar el proyecto antes de reiniciar?", parent=self.root)
+            if choice is None:
+                return
+            if choice:
+                self.studio.save()
+                if self.studio.dirty:
+                    return
+        try:
+            updater.apply_update_and_restart(Path(path))
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror(APP, f"No se pudo actualizar: {e}")
+            return
+        self.quit()
+
     def _first_run_shortcut(self):
         """La primera vez deja el acceso directo en el escritorio."""
         if self.cfg.values.get("shortcut_done") or not (IS_WINDOWS and getattr(sys, "frozen", False)):
@@ -439,6 +570,12 @@ class ManagerApp:
         repo = sync.GitHubRepo(token, self.cfg.values["repo"], self.cfg.values["branch"])
         self.gallery = sync.Gallery(repo)
         self.status.configure(text=f"{self.cfg.values['repo']} · {self.cfg.values['branch']}")
+        # Arranque rápido: la última galería conocida se muestra al instante y se actualiza en segundo plano.
+        try:
+            self.gallery.catalog = json.loads((data_dir() / "catalog-cache.json").read_text(encoding="utf-8"))
+            self.root.after(0, self._render_collections)
+        except (OSError, ValueError):
+            pass
         self.run(self._refresh, "Leyendo la galería…")
 
     # ---------- trabajo en segundo plano
@@ -487,12 +624,16 @@ class ManagerApp:
                     self.progress.stop()
                 elif kind in ("catalog", "thumb"):
                     refresh = True
+                elif kind == "update":
+                    self._offer_update(value)
                 elif kind == "tray":
                     {"open": self.show_window, "sync": self.refresh_catalog, "quit": self.quit}[value]()
                     if value == "quit":
                         return
                 elif kind == "published" and self.tray and self.root.state() == "withdrawn":
                     self.tray.notify(value)
+                elif kind == "orphans":
+                    self._confirm_orphans(value)
                 elif kind == "failed":
                     self.failed_uploads = value
                     self.retry_uploads.configure(state="normal" if value else "disabled")
@@ -526,6 +667,12 @@ class ManagerApp:
     def _refresh(self):
         self.gallery.refresh()
         self._last_refresh = time.time()
+        try:
+            cache = data_dir() / "catalog-cache.json"
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(self.gallery.catalog, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
         self.folder.ensure_folders([c["title"] for c in self.gallery.collections()])
         self.events.put(("catalog", None))
         self._fetch_thumbs()
@@ -582,6 +729,25 @@ class ManagerApp:
         self.log_box.see("end")
         self.log_box.configure(state="disabled")
 
+    def _set_col_order(self):
+        self.cfg.values["col_order"] = self.col_order.get()
+        self.cfg.save()
+        self._render_collections()
+
+    def codex_request(self, title: str) -> str:
+        return f"Amplía la colección: {title}"
+
+    def copy_for_codex(self, name_only: bool = False):
+        col = self._current()
+        if not col:
+            messagebox.showinfo(APP, "Elegí una colección en la lista de la izquierda.")
+            return
+        text = col["title"] if name_only else self.codex_request(col["title"])
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        self.root.update()
+        self.log(f"Copiado: «{col['title']}»" + ("" if name_only else " (pedido para Codex). Pegalo en Codex con Ctrl + V."))
+
     def _collections(self) -> list[dict]:
         return self.gallery.collections() if self.gallery else []
 
@@ -589,15 +755,23 @@ class ManagerApp:
         self.cols.delete(*self.cols.get_children())
         collections = self._collections()
         all_count = sum(len(col["items"]) for col in collections)
-        self.cols.insert("", "end", iid=ALL_WORKS, text=f"Todas las obras  ·  {all_count}")
+        self.cols.insert("", "end", iid=ALL_WORKS, text="Todas las obras", values=(all_count,))
         query = self.search.get().strip().casefold()
+        order = self.col_order.get()
+        if order == COL_ORDERS[1]:
+            collections = sorted(collections, key=lambda c: (len(c["items"]), c["title"].casefold()))
+        elif order == COL_ORDERS[2]:
+            collections = sorted(collections, key=lambda c: (-len(c["items"]), c["title"].casefold()))
+        elif order == COL_ORDERS[3]:
+            collections = sorted(collections, key=lambda c: c["title"].casefold())
         for col in collections:
             items = col["items"]
             if query and query not in col["title"].casefold() and not any(query in w["title"].casefold() for w in items):
                 continue
             cover = self._thumb_image(items[0], (38, 38)) if items else None
             options = {"image": cover} if cover else {}
-            self.cols.insert("", "end", iid=col["id"], text=f"{col['title']}  ·  {len(items)}", **options)
+            title = col["title"] if len(col["title"]) <= 22 else col["title"][:21].rstrip() + "…"
+            self.cols.insert("", "end", iid=col["id"], text=title, values=(len(items),), **options)
         if not self.cols.exists(self.selected_col):
             self.selected_col = ALL_WORKS
             self.selected_works.clear()
@@ -684,9 +858,23 @@ class ManagerApp:
             cell.bind("<Return>", lambda _, current=item: self._open_preview(current))
         self._paint_selection()
 
+    def select_all(self):
+        self.selected_works = set(self.cards)
+        self._paint_selection()
+
+    def select_none(self):
+        self.selected_works.clear()
+        self._paint_selection()
+
+    def _select_all_key(self, event):
+        if isinstance(event.widget, (tk.Entry, ttk.Entry)):
+            return None  # en el buscador, Ctrl + A selecciona el texto
+        self.select_all()
+        return "break"
+
     def _paint_selection(self):
         count = len(self.selected_works)
-        self.sel_label.configure(text=f"{count} seleccionadas" if count else "")
+        self.sel_label.configure(text=f"{count} seleccionadas" if count else "Ctrl + clic: varias · Ctrl + A: todas")
         for button, enabled in zip(self.work_buttons, (count > 0, count == 1, count == 1, count > 0, count > 0)):
             button.configure(state="normal" if enabled else "disabled")
         for wid, art in self.cards.items():
@@ -700,7 +888,7 @@ class ManagerApp:
 
     def _press_work(self, event, wid, cell):
         cell.focus_set()
-        ctrl = bool(event.state & 0x0004)
+        ctrl = bool(event.state & 0x0004) or self.multi.get()
         shift = bool(event.state & 0x0001)
         ids = list(self.cards)
         if shift and self.selection_anchor in ids:
@@ -943,9 +1131,49 @@ class ManagerApp:
             messagebox.showinfo(APP, "Elegí uno o más fondos (Ctrl + clic para varios).")
             return
         ids = list(self.selected_works)
-        if messagebox.askyesno(APP, f"¿Borrar {len(ids)} fondos de Signature? Las imágenes de tu carpeta no se tocan."):
+        if messagebox.askyesno(APP, f"¿Quitar {len(ids)} fondos de Signature?\n\n"
+                               f"Sus imágenes pasan de tu carpeta a «{self._discards_name()}» para que las revises."):
             self.selected_works.clear()
-            self.run(lambda: (self.gallery.delete_works(ids), self.events.put(("catalog", None))), f"Borrando {len(ids)} fondos…")
+            self.run(lambda: self._remove_works(ids), f"Quitando {len(ids)} fondos…")
+
+    def find_orphans(self):
+        """Busca en la carpeta las imágenes que ya no están en Signature (quitadas con versiones anteriores)."""
+        if not self.folder or not self.gallery:
+            return
+
+        def job():
+            items = [i for c in self.gallery.collections() for i in c["items"]]
+            self.events.put(("orphans", self.folder.orphans(items)))
+        self.run(job, "Buscando en tu carpeta las imágenes que ya no están en Signature…")
+
+    def _confirm_orphans(self, paths):
+        if not paths:
+            messagebox.showinfo(APP, "Tu carpeta está en orden: todas sus imágenes publicadas siguen en Signature.")
+            return
+        sample = "\n".join("· " + str(p.relative_to(self.folder.root)) for p in paths[:12])
+        more = f"\n… y {len(paths) - 12} más" if len(paths) > 12 else ""
+        if messagebox.askyesno(APP, f"{len(paths)} imágenes de tu carpeta ya no están en Signature:\n\n{sample}{more}\n\n"
+                               f"¿Pasarlas a «{self._discards_name()}»?"):
+            def job():
+                moved = self.folder.discard(paths)
+                self.events.put(("log", f"{len(moved)} imágenes movidas a «{self._discards_name()}»."))
+            self.run(job, "Moviendo a Descartadas…")
+
+    def _discards_name(self) -> str:
+        return self.folder.discards().name if self.folder else "Descartadas"
+
+    def _remove_works(self, ids):
+        """Quita las obras de Signature y mueve sus archivos a la carpeta de descartadas."""
+        works = [(found[0]["title"], found[1]) for found in (self.gallery.find(i) for i in ids) if found]
+        files = self.folder.find_files(works) if self.folder else {}
+        self.gallery.delete_works(ids)
+        moved = self.folder.discard(list(files.values())) if self.folder else []
+        missing = len(ids) - len(moved)
+        note = f"{len(moved)} imágenes movidas a «{self._discards_name()}»"
+        if missing:
+            note += f"; {missing} no estaban en tu carpeta"
+        self.events.put(("log", note + "."))
+        self.events.put(("catalog", None))
 
     # ---------- estadísticas
 
@@ -956,8 +1184,28 @@ class ManagerApp:
         win.title("Estadísticas · Aura Signature")
         win.configure(bg=PALETTE["bg"])
         win.transient(self.root)
-        frame = tk.Frame(win, bg=PALETTE["bg"], padx=22, pady=18)
-        frame.pack(fill="both", expand=True)
+        # Contenido con barra para subir y bajar (con muchas colecciones no entraba en la pantalla).
+        footer = tk.Frame(win, bg=PALETTE["bg"], padx=22, pady=12)
+        footer.pack(side="bottom", fill="x")
+        ttk.Button(footer, text="Cerrar", command=win.destroy).pack(side="right")
+        holder = tk.Frame(win, bg=PALETTE["bg"])
+        holder.pack(fill="both", expand=True)
+        canvas = tk.Canvas(holder, bg=PALETTE["bg"], highlightthickness=0)
+        scroll = ttk.Scrollbar(holder, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+        frame = tk.Frame(canvas, bg=PALETTE["bg"], padx=22, pady=18)
+        canvas.create_window((0, 0), window=frame, anchor="nw")
+        self.stats_canvas = canvas
+
+        def wheel(event):
+            step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+            canvas.yview_scroll(step * 3, "units")
+            return "break"
+
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            win.bind(seq, wheel)
         dated = sorted((i.get("added", ""), c["title"], i["title"]) for c, i in items if i.get("added"))
         today = time.strftime("%Y-%m-%d")
         week_ago = time.strftime("%Y-%m-%d", time.localtime(time.time() - 7 * 86400))
@@ -996,7 +1244,12 @@ class ManagerApp:
         if dated and undated:
             label(f"{undated} obras publicadas antes de esta versión no tienen fecha registrada.", 9, PALETTE["muted"],
                   row=row, column=0, columnspan=3, pady=(10, 0))
-        ttk.Button(frame, text="Cerrar", command=win.destroy).grid(row=row + 1, column=2, sticky="e", pady=(16, 0))
+        frame.update_idletasks()
+        canvas.configure(scrollregion=(0, 0, frame.winfo_reqwidth(), frame.winfo_reqheight()))
+        width = frame.winfo_reqwidth() + scroll.winfo_reqwidth()
+        height = min(frame.winfo_reqheight(), int(self.root.winfo_screenheight() * 0.75))
+        canvas.configure(width=frame.winfo_reqwidth(), height=height)
+        win.geometry(f"{width}x{height + footer.winfo_reqheight()}")
 
     def settings(self):
         win = tk.Toplevel(self.root)
@@ -1270,10 +1523,10 @@ class Viewer:
         item = self.current()
         if item is None:
             return
-        if not messagebox.askyesno(APP, f"¿Borrar «{item['title']}» de Signature?\nLa imagen de tu carpeta no se toca.", parent=self.win):
-            return
         app = self.app
-        app.run(lambda: (app.gallery.delete_works([item["id"]]), app.events.put(("catalog", None))), f"Borrando «{item['title']}»…")
+        if not messagebox.askyesno(APP, f"¿Quitar «{item['title']}» de Signature?\nSu imagen pasa a «{app._discards_name()}».", parent=self.win):
+            return
+        app.run(lambda: app._remove_works([item["id"]]), f"Quitando «{item['title']}»…")
         self.items.pop(self.index)
         self.images.pop(item["id"], None)
         if not self.items:
@@ -1390,6 +1643,12 @@ def dark_title_bar(window) -> None:
 
 
 def main():
+    # Primera vez desde Descargas (o cualquier otra carpeta): se copia a su carpeta fija y abre esa copia.
+    try:
+        if updater.install_self():
+            return
+    except Exception:
+        pass  # si no se puede instalar, sigue funcionando desde donde está
     if IS_WINDOWS:
         try:
             import ctypes
@@ -1397,10 +1656,13 @@ def main():
         except Exception:
             pass
     root = TkinterDnD.Tk() if TkinterDnD is not None else tk.Tk()
+    # Se arma oculta y con la barra de título en grafito antes de mostrarse (antes se veía blanca un momento).
+    root.withdraw()
+    root.configure(bg=PALETTE["bg"])
+    dark_title_bar(root)
     # Todas las ventanas (la principal, el visor, Configuración y los diálogos) con la barra en grafito.
     root.bind_class("Toplevel", "<Map>", lambda e: dark_title_bar(e.widget) if e.widget.winfo_class() == "Toplevel" else None, add="+")
     ManagerApp(root, start_minimized="--minimized" in sys.argv)
-    dark_title_bar(root)
     root.mainloop()
 
 

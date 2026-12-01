@@ -10,11 +10,21 @@
 
     <!-- Aura Studio: aplicar el fondo creado (permiso normal, sin diálogo). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Actualizador de Aura (instalada a mano, sin tienda): abre el instalador con el APK nuevo. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Solo Android 8–9: guardar el diseño exportado en la Galería. Desde Android 10 no hace falta. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
+
+    <!-- Para abrir directo la app de fondos del teléfono («Usar como fondo de pantalla»). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.ATTACH_DATA" />
+            <data android:mimeType="image/*" />
+        </intent>
+    </queries>
 
     <application
         android:name=".AuraApp"
@@ -36,7 +46,40 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Diseños compartidos: enlace aura://diseno/AURA1:… (QR o mensaje). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="aura" android:host="diseno" />
+            </intent-filter>
+            <!-- «Compartir con Aura» el mensaje con el código o el archivo .aura que llegó por WhatsApp, etc. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <!-- Archivo .aura abierto desde otra app (Drive, correo, administrador de archivos). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/vnd.aura.design" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="content" android:mimeType="application/zip" />
+                <data android:scheme="file" android:mimeType="application/vnd.aura.design" />
+            </intent-filter>
         </activity>
+
+        <!-- Archivos .aura para compartir (solo la carpeta cache/shared). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
 
         <activity
             android:name=".widget.WidgetConfigActivity"
@@ -114,7 +157,7 @@
         </service>
 
         <!-- Segmentación del sujeto (ML Kit vía Play Services): el modelo se descarga al instalar. -->
-        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment,ica,face" />
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment,ica,face,barcode_ui" />
 
         <!-- Acciones internas: actualización manual desde el widget y confirmación de widgets anclados. -->
         <receiver android:name=".widget.WidgetActionReceiver" android:exported="false" />

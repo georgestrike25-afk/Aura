@@ -4,6 +4,14 @@ import android.content.ActivityNotFoundException
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -29,6 +37,7 @@ import androidx.navigation.navArgument
 import app.aura.R
 import app.aura.core.widget.WidgetType
 import app.aura.core.signature.SignatureSection
+import app.aura.signature.SignatureOpenAction
 import app.aura.ui.screens.CustomizeRoute
 import app.aura.ui.screens.ForecastScreen
 import app.aura.ui.screens.LocationScreen
@@ -81,8 +90,13 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
 
     LaunchedEffect(destination) {
         if (destination == Routes.FORECAST) nav.switchTab(Routes.FORECAST)
+        if (destination == Routes.STUDIO) nav.switchTab(Routes.STUDIO)
         if (destination != null) onDestinationConsumed()
     }
+
+    // Diseños compartidos que llegaron (enlace, mensaje, QR o archivo .aura): vista previa y «Abrir en Studio».
+    app.aura.studio.ui.ShareInboxEffect(studio)
+    app.aura.studio.ui.ReceivedDesignDialog(studio) { id -> nav.navigate(Routes.studioEditor(id)) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -95,7 +109,12 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
                             selected = currentRoute == tab.route,
                             onClick = { nav.switchTab(tab.route) },
                             icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                            label = { Text(tab.label) },
+                            label = {
+                                // Una sola línea aunque el teléfono tenga la letra grande (antes «Signatu/re»).
+                                val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                                Text(tab.label, maxLines = 1,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize / scale))
+                            },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.onSurface,
                                 selectedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -109,52 +128,62 @@ fun AuraNavHost(viewModel: AuraViewModel, destination: String?, onDestinationCon
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = Routes.FORECAST, modifier = Modifier.padding(padding)) {
-            composable(Routes.FORECAST) { ForecastScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
-            composable(Routes.WIDGETS) {
-                WidgetsScreen(viewModel, onCustomize = { type, id -> nav.navigate(Routes.customize(type, id)) })
-            }
-            composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
-            composable(Routes.SIGNATURE) {
-                app.aura.signature.SignatureScreen(onUse = { uri, work, mask, section, apply, onError ->
-                    val preset = work.preset().takeIf { section == SignatureSection.CLOCK }
-                    studio.createFromPhoto(uri, work.title, preset, mask, autoApply = apply, onError = onError) { id ->
-                        if (apply) {
-                            try {
-                                context.startActivity(WallpaperApplier.liveWallpaperIntent(context))
-                            } catch (_: ActivityNotFoundException) {
-                                nav.navigate(Routes.studioEditor(id))
-                            }
-                        } else {
-                            nav.navigate(Routes.studioEditor(id, preset == null))
+        Box(Modifier.fillMaxSize()) {
+            NavHost(nav, startDestination = Routes.FORECAST, modifier = Modifier.padding(padding).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+                composable(Routes.FORECAST) { ForecastScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
+                composable(Routes.WIDGETS) {
+                    WidgetsScreen(viewModel, onCustomize = { type, id -> nav.navigate(Routes.customize(type, id)) })
+                }
+                composable(Routes.SETTINGS) { SettingsScreen(viewModel, onOpenLocation = { nav.navigate(Routes.LOCATION) }) }
+                composable(Routes.SIGNATURE) {
+                    app.aura.signature.SignatureScreen(onUse = { uri, work, mask, base, section, action ->
+                        val source = base.takeIf { it != app.aura.core.signature.Signature.LOCAL_BASE }?.let {
+                            app.aura.core.studio.SignatureSource(it, work.id, work.title, work.image, work.thumb, work.mask)
                         }
-                    }
-                })
+                        val clockless = action == SignatureOpenAction.AMBIENT
+                        val apply = action == SignatureOpenAction.APPLY
+                        val preset = work.preset().takeIf { section == SignatureSection.CLOCK }
+                        studio.createFromPhoto(uri, work.title, mask = mask, source = source, clockless = clockless,
+                            signaturePreset = preset, autoApply = apply) { id ->
+                            if (apply) {
+                                try {
+                                    context.startActivity(WallpaperApplier.liveWallpaperIntent(context))
+                                } catch (_: ActivityNotFoundException) {
+                                    nav.navigate(Routes.studioEditor(id))
+                                }
+                            } else {
+                                nav.navigate(Routes.studioEditor(id, !clockless && preset == null))
+                            }
+                        }
+                    })
+                }
+                composable(Routes.STUDIO) { StudioHomeScreen(studio, onOpen = { id -> nav.navigate(Routes.studioEditor(id)) }, onAutoDesign = { id -> nav.navigate(Routes.studioEditor(id, true)) }) }
+                composable(Routes.STUDIO_EDITOR, arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("autoDesign") { type = NavType.BoolType; defaultValue = false })) { entry ->
+                    val id = entry.arguments?.getString("id").orEmpty()
+                    StudioEditorScreen(
+                        studio, id, autoDesign = entry.arguments?.getBoolean("autoDesign") == true,
+                        onBack = { studio.close(); nav.popBackStack() },
+                        onEditMask = { nav.navigate(Routes.studioMask(id)) },
+                    )
+                }
+                composable(Routes.STUDIO_MASK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                    MaskEditorScreen(studio, onDone = { nav.popBackStack() })
+                }
+                composable(Routes.LOCATION) { LocationScreen(viewModel, onBack = { nav.popBackStack() }) }
+                composable(
+                    Routes.CUSTOMIZE,
+                    arguments = listOf(
+                        navArgument("type") { type = NavType.StringType },
+                        navArgument("widgetId") { type = NavType.IntType; defaultValue = -1 },
+                    ),
+                ) { entry ->
+                    val type = runCatching { WidgetType.valueOf(entry.arguments?.getString("type").orEmpty()) }.getOrDefault(WidgetType.WEATHER)
+                    val widgetId = entry.arguments?.getInt("widgetId")?.takeIf { it >= 0 }
+                    CustomizeRoute(viewModel, type, widgetId, onDone = { nav.popBackStack() })
+                }
             }
-            composable(Routes.STUDIO) { StudioHomeScreen(studio, onOpen = { id -> nav.navigate(Routes.studioEditor(id)) }, onAutoDesign = { id -> nav.navigate(Routes.studioEditor(id, true)) }) }
-            composable(Routes.STUDIO_EDITOR, arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("autoDesign") { type = NavType.BoolType; defaultValue = false })) { entry ->
-                val id = entry.arguments?.getString("id").orEmpty()
-                StudioEditorScreen(
-                    studio, id, autoDesign = entry.arguments?.getBoolean("autoDesign") == true,
-                    onBack = { studio.close(); nav.popBackStack() },
-                    onEditMask = { nav.navigate(Routes.studioMask(id)) },
-                )
-            }
-            composable(Routes.STUDIO_MASK, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                MaskEditorScreen(studio, onDone = { nav.popBackStack() })
-            }
-            composable(Routes.LOCATION) { LocationScreen(viewModel, onBack = { nav.popBackStack() }) }
-            composable(
-                Routes.CUSTOMIZE,
-                arguments = listOf(
-                    navArgument("type") { type = NavType.StringType },
-                    navArgument("widgetId") { type = NavType.IntType; defaultValue = -1 },
-                ),
-            ) { entry ->
-                val type = runCatching { WidgetType.valueOf(entry.arguments?.getString("type").orEmpty()) }.getOrDefault(WidgetType.WEATHER)
-                val widgetId = entry.arguments?.getInt("widgetId")?.takeIf { it >= 0 }
-                CustomizeRoute(viewModel, type, widgetId, onDone = { nav.popBackStack() })
-            }
+            // «Hay una versión nueva de Aura» (actualizador sin tienda), sobre la barra de pestañas.
+            app.aura.update.UpdateBanner(Modifier.align(Alignment.BottomCenter).padding(padding))
         }
     }
 }

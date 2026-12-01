@@ -26,7 +26,6 @@ import app.aura.studio.render.ClockExtrasBuilder
 import app.aura.studio.render.ClockPainter
 import app.aura.studio.render.StudioCompositor
 import app.aura.studio.render.StudioFonts
-import app.aura.studio.wallpaper.WallpaperApplier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -67,7 +66,7 @@ class SignatureRepository(context: Context) {
 
     /** Galería con lo que ya está en el teléfono (sin red). */
     fun cached(): List<GalleryCollection> =
-        mine() + visibleRemote(Signature.BASE_URLS.mapNotNull { b -> cachedSource(b)?.let { it to b } })
+        Signature.unite(mine() + visibleRemote(Signature.BASE_URLS.mapNotNull { b -> cachedSource(b)?.let { it to b } }))
 
     fun hasRemoteCache(): Boolean = Signature.BASE_URLS.any { cacheFile(it).exists() }
 
@@ -89,7 +88,7 @@ class SignatureRepository(context: Context) {
             }
         }
         if (!any) Result.failure(lastError ?: IOException("Sin catálogo"))
-        else Result.success(mine() + visibleRemote(sources))
+        else Result.success(Signature.unite(mine() + visibleRemote(sources)))
     }
 
     // ---------- Mis obras (subidas desde el teléfono) ----------
@@ -435,16 +434,6 @@ class SignatureRepository(context: Context) {
                     StudioFonts.installPublished(app, font.id, bytes, license)
                 }
             }
-        }
-    }
-
-    suspend fun applyPhoto(base: String, work: SignatureWork, target: WallpaperApplier.Target) = withContext(Dispatchers.IO) {
-        val file = full(base, work) ?: throw IOException("No se pudo descargar la foto.")
-        val image = BitmapFactory.decodeFile(file.path) ?: throw IOException("No se pudo leer la foto.")
-        try {
-            WallpaperApplier.applyStatic(app, image, target)
-        } finally {
-            image.recycle()
         }
     }
 

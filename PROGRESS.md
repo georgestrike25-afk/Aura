@@ -186,6 +186,10 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
 - **MET Norway** reemplaza a Open-Meteo (cuyo plan gratis es solo no comercial): pronóstico de 10 días (ECMWF),
   48 h horarias, probabilidad y milímetros de lluvia, UV de cielo despejado; sol calculado en el teléfono (NOAA).
   Búsqueda de ciudades con el geocodificador de Android y zona horaria deducida del país.
+- **Fuentes de elementos**: familia «Elementos» con Rubik Burned (fuego), Rubik Wet Paint y Rubik Puddles (agua),
+  OFL. AutoDesign detecta escenas de fuego o agua por la paleta y la primera propuesta usa esa fuente con Ignis o
+  Aqua; las fuentes importadas cuyo nombre sugiere fuego/agua («Burn», «Water Splash») tienen prioridad. Las de la
+  persona no se incluyen en el APK (Burn: solo uso personal; Water Splash: versión demo con logo en los números).
 
 ## Aura Studio · materiales y selección de bordes (26/11/2026)
 
@@ -222,6 +226,24 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
   La suite se interrumpió dos veces al comenzar la comprobación exhaustiva de AutoDesign, por cierre
   del proceso durante la instrumentación. Se corrigió la liberación de bitmaps al destruir Studio para
   que espere el bloqueo de renderizado. Se liberan también las imágenes temporales de las pruebas.
+- **Selección inteligente 2**: el trazo «Inteligente» recorta la foto alrededor del dedo (grilla de la máscara,
+  hasta 1600 px) y usa el modelo de sujetos de ML Kit en ese recorte; se queda con lo que tocó el dedo
+  (`core/studio/EdgeSelection.kt` · `SubjectPick`). Nuevo «Quitar» inteligente (lo que no es sujeto bajo el dedo).
+  Si el modelo no está o no ve nada ahí, se usa la selección por bordes de Codex sobre el recorte ampliado.
+- **AutoDesign 3 (integración y variedad)**: colores tono sobre tono con contraste justo (2,2:1), camaleón en la
+  mayoría de las propuestas, opacidad 74–92 %, sombras suaves y a veces un leve giro. Semilla nueva cada vez que
+  se abre y memoria de las últimas 12 fuentes y de los estilos recientes para no repetir.
+- **Studio guarda solo con ✓**: al salir con cambios pregunta Guardar / Descartar / Seguir editando; un diseño
+  nuevo que nunca se guardó se borra al descartarlo.
+- **Modo aleatorio del fondo** (Studio): Apagado / Cada día / Según la hora / Cada hora. El fondo animado elige
+  entre los diseños de Studio (`core/studio/WallpaperRotation.kt`): recorre todos antes de repetir, y «Según la
+  hora» usa diseños luminosos de mañana y tarde y oscuros de noche (luminosidad de la miniatura).
+- AutoDesign: Aqua e Ignis no se eligen solos; fuentes de agua/fuego en una de cada cuatro tandas, sin material.
+- **Colecciones sin repetir**: «X», «X - Segunda edición», «X 2», «X vol. 3»… son la misma colección
+  (`Signature.titleKey` en la app y `title_key` en el gestor). La app junta las que tengan el mismo nombre (también
+  tus fotos con las publicadas); el gestor publica en la que ya existe y une las repetidas en cada cambio. Se unieron
+  las tres «Árboles de la vida» (12 obras).
+
 - `d12ed09` superó las 102 pruebas unitarias, lint y 35 pruebas instrumentadas en el emulador
   Android 14. [CI](https://github.com/georgestrike25-afk/Aura/actions/runs/45912824390).
   El [APK actualizado](https://github.com/georgestrike25-afk/Aura/releases/download/aura-studio-materials-test/Aura.apk)
@@ -246,6 +268,9 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
   del editor y de los cinco conjuntos en docs/capturas, commit 5f5f166. El
   [APK de prueba](https://github.com/georgestrike25-afk/Aura/releases/download/aura-studio-fecha-clima-test/Aura.apk)
   conserva app.aura y la firma original. Queda pendiente el Galaxy S24+ físico.
+- Revisión al pasar a main: abrir la pestaña ya no cambia el diseño (antes pedía «¿Guardar?» por solo mirar);
+  la ubicación automática corre al elegir Esencial, Ambiental o Completo. Los textos esquivan más al sujeto
+  (penalización 4 en lugar de 1,4: la fecha quedaba encima de la figura).
 
 ## Aura Signature · Galería y Studio en Windows
 
@@ -275,3 +300,8 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
 - El [ejecutable de prueba para Windows](https://github.com/georgestrike25-afk/Aura/releases/download/aura-signature-studio-windows-test/AuraSignature.exe)
   salió de `42459ea`. La CI verificó la interfaz, el arranque del ejecutable y su publicación.
   Se descargaron y verificaron el tipo de archivo del ejecutable y el certificado del APK.
+- Se integró `main` de Claude Code hasta `a22dea1` en la rama de prueba para incorporar AutoDesign,
+  edición conjunta de fecha y clima, QR, ajustes Samsung, búsqueda de Signature y los actualizadores.
+  La prueba usa releases propios y Windows instala una copia aislada. Los dos releases de prueba
+  publican el archivo de versión después del binario. La instrumentación del visor abre «Solo fondo»
+  para encontrar las fotos personales.

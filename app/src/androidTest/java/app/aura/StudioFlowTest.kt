@@ -29,9 +29,12 @@ import app.aura.core.studio.ClockDesign
 import app.aura.core.studio.MaskSettings
 import app.aura.core.studio.PhotoFrame
 import app.aura.core.studio.ClockInformationField
+import app.aura.core.studio.ClockInformationStyle
+import app.aura.core.studio.editInformation
 import app.aura.core.studio.ClockInformationLayouts
 import app.aura.core.studio.ClockInformationMode
 import app.aura.core.studio.ClockInformationSet
+import app.aura.core.studio.informationStyle
 import app.aura.core.studio.fields
 import app.aura.core.studio.selectedInformationMode
 import app.aura.core.weather.Coordinates
@@ -66,6 +69,8 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -123,8 +128,8 @@ class StudioFlowTest {
             atmosphere = Atmosphere(effect = AtmosphereEffect.FOG, intensity = 35),
             maskSettings = MaskSettings(feather = 8, grow = 2),
         )
-        val original = repo.create(photo, "Obra de Signature", preset, maskFile)
-        val copy = repo.create(photo, "Obra de Signature", preset, maskFile)
+        val original = repo.create(photo, "Obra de Signature", mask = maskFile, preset = preset)
+        val copy = repo.create(photo, "Obra de Signature", mask = maskFile, preset = preset)
         try {
             val saved = checkNotNull(repo.load(original.id))
             assertEquals(preset.clock, saved.design)
@@ -339,6 +344,44 @@ class StudioFlowTest {
         listOf(with, without).forEach { it.recycle() }
     }
 
+    /** Fuentes propias de Aura: dibujan el reloj y también las letras de la fecha y el clima (con tildes y °). */
+    @Test
+    fun auraFontsDrawTheClockAndTheLetters() {
+        val fonts = app.aura.studio.render.StudioFonts
+        val painter = app.aura.studio.render.ClockPainter(fonts.resolver(context))
+        val mine = fonts.all.filter { it.group == app.aura.studio.render.FontFamilyGroup.AURA }
+        assertTrue("faltan fuentes Aura", mine.size >= 20)
+        val w = 1080
+        val h = 1500
+        val sheet = Bitmap.createBitmap(w, h / 2 * ((mine.size + 1) / 2), Bitmap.Config.ARGB_8888)
+        val sc = Canvas(sheet)
+        val info = listOf(
+            ClockInformationField.DATE to "Lunes 30 de noviembre",
+            ClockInformationField.TEMPERATURE to "24° · Soleado · Córdoba",
+        )
+        mine.forEachIndexed { i, f ->
+            var d = app.aura.core.studio.ClockDesign(centerY = 0.36f, size = 0.26f).withMaterial(ClockMaterial.MINIMAL).copy(customFont = f.id)
+            // Pliegue solo trae números: la fecha y el clima van con la fuente del sistema.
+            val letters = f.id.takeIf { it != "clock_aura_pliegue" }
+            d = d.editInformation(ClockInformationField.DATE, ClockInformationStyle(y = 0.52f, size = 0.07f, fontId = letters, opacity = 100))
+            d = d.editInformation(ClockInformationField.TEMPERATURE, ClockInformationStyle(y = 0.60f, size = 0.05f, fontId = letters, opacity = 100))
+            val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(tile)
+            c.drawPaint(Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF2B3A55.toInt(), 0xFFB0705A.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            })
+            painter.draw(c, w, h, d, ClockExtras("09", ":50", null, info))
+            assertTrue("${f.id} no dibuja la hora", inkColumns(tile, 300, 700).count { it } > 50)
+            c.drawText(f.label, 40f, h - 60f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 56f })
+            val x = (i % 2) * w / 2
+            val y = (i / 2) * h / 2
+            sc.drawBitmap(tile, null, android.graphics.Rect(x, y, x + w / 2, y + h / 2), null)
+            tile.recycle()
+        }
+        save("studio_fuentes_aura", sheet)
+        sheet.recycle()
+    }
+
     @Test
     fun artisticDigitsElementsAtmosphereAndDepth() = runBlocking {
         val repo = context.aura.studio
@@ -448,6 +491,147 @@ class StudioFlowTest {
     }
 
     @Test
+    fun aDesignTravelsInAnAuraFile() = runBlocking {
+        val repo = context.aura.studio
+        val created = repo.create(syntheticPhoto(), "Para compartir")
+        val project = created.copy(design = created.design.copy(size = 0.3f, centerY = 0.42f))
+        repo.save(project)
+        val file = File(context.cacheDir, "prueba.aura")
+        repo.exportArchive(project, file)
+        val imported = repo.importArchive(file.inputStream())
+        assertTrue(imported.shared)
+        assertNotEquals(project.id, imported.id)
+        assertEquals(project.design, imported.design)
+        assertEquals("Para compartir", imported.name)
+        assertNotNull(repo.photo(imported.id))
+        repo.delete(imported.id)
+        repo.delete(project.id)
+    }
+
+    /** Luz de la foto: el reloj se ilumina desde la fuente de luz (un zorro de brasas) y con su color naranja. */
+    @Test
+    fun theClockTakesTheLightOfThePhoto() {
+        val w = 540
+        val h = 1170
+        val photo = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(photo).apply {
+            drawColor(0xFF0E1A2E.toInt())
+            drawCircle(150f, 640f, 90f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.RadialGradient(150f, 640f, 90f, 0xFFFFB25A.toInt(), 0xFFE0601A.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            })
+        }
+        val small = Bitmap.createScaledBitmap(photo, 72, 156, true)
+        val px = IntArray(72 * 156).also { small.getPixels(it, 0, 72, 0, 0, 72, 156) }
+        val source = app.aura.core.studio.PhotoLight.find(px, 72, 156)
+        assertNotNull("encuentra la luz", source)
+        val painter = ClockPainter(StudioFonts.resolver(context))
+        val base = app.aura.core.studio.ClockDesign(centerX = 0.72f, centerY = 0.5f, size = 0.28f, layout = app.aura.core.studio.ClockLayout.VERTICAL)
+            .withMaterial(ClockMaterial.METAL).copy(customFont = "clock_anton")
+        val lit = base.copy(
+            lightAngle = app.aura.core.studio.PhotoLight.angleFrom(base.centerX, base.centerY, source!!, h / w.toFloat()),
+            lightColor = source.color, lightX = source.x, lightY = source.y, lightGlow = 45,
+        )
+        fun render(d: app.aura.core.studio.ClockDesign) = photo.copy(Bitmap.Config.ARGB_8888, true).also {
+            painter.draw(Canvas(it), w, h, d, ClockExtras("01", ":51", null))
+        }
+        val before = render(base)
+        val after = render(lit)
+        // Lado del reloj que mira a la luz (izquierda): más cálido con la luz de la foto.
+        fun warmth(b: Bitmap): Double {
+            var sum = 0.0
+            var n = 0
+            for (y in 380 until 790 step 3) for (x in 300 until 390 step 3) {
+                val c = b.getPixel(x, y)
+                if (Color.alpha(c) > 0 && c != 0xFF0E1A2E.toInt()) { sum += Color.red(c) - Color.blue(c); n++ }
+            }
+            return if (n == 0) 0.0 else sum / n
+        }
+        assertTrue("el lado de la luz toma su color: ${warmth(before)} → ${warmth(after)}", warmth(after) > warmth(before) + 10)
+        val sheet = Bitmap.createBitmap(w * 2 + 20, h, Bitmap.Config.ARGB_8888)
+        Canvas(sheet).apply { drawColor(Color.BLACK); drawBitmap(before, 0f, 0f, null); drawBitmap(after, w + 20f, 0f, null) }
+        save("studio_luz_de_la_foto", sheet)
+        listOf(photo, small, before, after, sheet).forEach { it.recycle() }
+    }
+
+    /** AutoDesign: 4 propuestas grandes que se deslizan, solo la hora o con fecha y clima, y composición a mano. */
+    @Test
+    fun autoDesignShowsFourProposalsWithOrWithoutDateAndWeather(): Unit = runBlocking {
+        val repo = context.aura.studio
+        val project = repo.create(syntheticPhoto(), "AutoDesign de prueba")
+        val device = UiDevice.getInstance(instrumentation)
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        try {
+            lateinit var model: StudioViewModel
+            scenario.onActivity { activity ->
+                model = ViewModelProvider(activity)[StudioViewModel::class.java]
+                activity.setContentView(ComposeView(activity).apply {
+                    setContent { AuraTheme { StudioEditorScreen(model, project.id, true, {}, {}) } }
+                })
+            }
+            assertNotNull("propuestas", device.wait(Until.findObject(By.text("Aplicar")), 60_000))
+            assertEquals(4, model.proposals.value.size)
+            assertTrue(model.proposals.value.all { it.proposal.design.selectedInformationMode == ClockInformationMode.PURE })
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_solo_hora.png"))
+            // Tocar la propuesta la abre a pantalla completa; atrás la cierra.
+            device.findObject(By.desc(model.proposals.value.first().proposal.title))?.click()
+            assertNotNull("vista previa", device.wait(Until.findObject(By.desc("Vista previa de la propuesta")), 10_000))
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_vista_previa.png"))
+            // En la vista previa se pasa a la siguiente deslizando a los costados.
+            device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
+            assertNotNull("vista previa: 2 de 4", device.wait(Until.findObject(By.text("2 de 4")), 10_000))
+            device.pressBack()
+            assertNotNull(device.wait(Until.findObject(By.text("Aplicar")), 10_000))
+            // Los botones se ven enteros (también con la barra de tres botones de la segunda pasada).
+            val apply = device.findObject(By.text("Aplicar"))
+            assertTrue("«Aplicar» entra en pantalla", apply.visibleBounds.bottom <= device.displayHeight && apply.visibleBounds.height() > 0)
+            assertNotNull(device.findObject(By.text("Editar")))
+
+            // Las opciones van plegadas en una línea (así la propuesta se ve grande): se abren tocándola.
+            device.findObject(By.textContains("▾")).click()
+            assertNotNull("opciones abiertas", device.wait(Until.findObject(By.text("Con fecha y clima")), 10_000))
+            device.findObject(By.text("Con fecha y clima")).click()
+            withTimeout(60_000) {
+                while (model.proposals.value.isEmpty() || model.proposals.value.any { it.proposal.design.selectedInformationMode != ClockInformationMode.ESSENTIAL }) delay(50)
+            }
+            device.wait(Until.findObject(By.text("Aplicar")), 30_000)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_con_fecha.png"))
+
+            // Deslizar hacia arriba pasa a la siguiente propuesta.
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 5, device.displayWidth / 2, device.displayHeight / 4, 20)
+            assertNotNull("pasó a la 2", device.wait(Until.findObject(By.textContains("2 de 4")), 10_000))
+
+            // Composición elegida a mano: todas las propuestas de esa composición.
+            device.findObject(By.text("Gigante")).click()
+            withTimeout(60_000) {
+                while (model.autoComposition.value != AutoDesign.Composition.GIANT || model.proposals.value.isEmpty() ||
+                    model.proposals.value.any { p -> AutoDesign.Style.entries.first { it.title == p.proposal.title } !in AutoDesign.Composition.GIANT.styles }) delay(50)
+            }
+            device.wait(Until.findObject(By.text("Aplicar")), 30_000)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_gigante.png"))
+
+            // «Lateral» sin sujeto detectado: se indica a mano de qué lado está y el reloj va del otro.
+            device.findObject(By.text("Lateral")).click()
+            assertNotNull("elegir el lado", device.wait(Until.findObject(By.text("Derecha")), 30_000))
+            withTimeout(60_000) { while (model.autoComposition.value != AutoDesign.Composition.SIDE || model.busy.value != null) delay(50) }
+            device.findObject(By.text("Derecha")).click()
+            withTimeout(60_000) {
+                while (model.autoSubjectSide.value != 1 || model.busy.value != null || model.proposals.value.isEmpty() ||
+                    model.proposals.value.filter { it.proposal.title == AutoDesign.Style.COLUMN.title }.any { it.proposal.design.centerX > 0.5f }) delay(50)
+            }
+            device.wait(Until.findObject(By.text("Aplicar")), 30_000)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_pantalla_lateral_derecha.png"))
+        } finally {
+            scenario.close()
+            repo.delete(project.id)
+        }
+    }
+
+    @Test
     fun openingDateAndWeatherSuggestsASetAndAllowsManualChoice() = runBlocking {
         val repo = context.aura.studio
         val created = repo.create(syntheticPhoto(), "Fecha y clima de prueba")
@@ -466,16 +650,21 @@ class StudioFlowTest {
             val tab = device.wait(Until.findObject(By.text("Fecha y clima")), 15_000)
             assertNotNull("acceso a Fecha y clima", tab)
             tab!!.click()
-            withTimeout(15_000) { while (model.current?.design?.informationArrangement == null) delay(25) }
-            val suggested = model.current!!.design
-            assertTrue(suggested.informationArrangement!!.automatic)
-            assertEquals(project.design, suggested.copy(informationArrangement = null))
             device.waitForIdle()
-            device.takeScreenshot(File(out, "studio_fecha_clima_automatico.png"))
+            // Abrir la pestaña no cambia el diseño (no aparece «¿Guardar?» por solo mirar).
+            assertNull(model.current!!.design.informationArrangement)
+            assertFalse(model.needsSaving)
 
             val complete = device.wait(Until.findObject(By.text("Completo")), 10_000)
             assertNotNull("selector del modo Completo", complete)
             complete!!.click()
+            withTimeout(15_000) { while (model.current?.design?.informationArrangement == null) delay(25) }
+            val suggested = model.current!!.design
+            assertTrue(suggested.informationArrangement!!.automatic)
+            assertEquals(ClockInformationMode.FULL, suggested.selectedInformationMode)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "studio_fecha_clima_automatico.png"))
+
             val manual = device.wait(Until.findObject(By.desc("Conjunto 1")), 10_000)
             assertNotNull("selector manual", manual)
             manual!!.click()
@@ -485,6 +674,48 @@ class StudioFlowTest {
             assertEquals(ClockInformationSet.INITIAL, design.informationArrangement!!.set)
             device.waitForIdle()
             device.takeScreenshot(File(out, "studio_fecha_clima_conjuntos.png"))
+
+            // Mover un dato con el dedo: tocarlo lo elige, arrastrarlo cambia su lugar y se puede deshacer.
+            val bounds = withContext(Dispatchers.Main) { model.infoBounds() }
+            assertTrue("Completo muestra datos para mover", bounds.isNotEmpty())
+            val (pw, ph) = model.previewSize
+            val field = bounds.keys.minBy { design.informationStyle(it).size }
+            val box = bounds.getValue(field)
+            withContext(Dispatchers.Main) {
+                model.selectInfoAt(box.centerX() / pw, box.centerY() / ph)
+                assertEquals(field, model.infoSelection.value)
+                model.moveInfoLive(-0.1f, 0.2f, 1.2f)
+                model.endInfoGesture()
+            }
+            val movedStyle = model.current!!.design.informationStyle(field)
+            val before = design.informationStyle(field)
+            assertTrue("El dato bajó", movedStyle.y > before.y + 0.1f)
+            assertTrue("El dato creció", movedStyle.size > before.size)
+            assertEquals(false, model.current!!.design.informationArrangement!!.automatic)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "studio_fecha_clima_movido.png"))
+            // «Mover todo junto»: todos los datos se corren lo mismo.
+            val group = model.current!!.design
+            val fieldsShown = model.infoBounds().keys
+            withContext(Dispatchers.Main) {
+                model.setInfoTogether(true)
+                model.moveInfoLive(0f, -0.1f, 1f)
+                model.endInfoGesture()
+                model.setInfoTogether(false)
+            }
+            for (f in fieldsShown) {
+                val a = group.informationStyle(f)
+                val b = model.current!!.design.informationStyle(f)
+                if (a.y - 0.1f >= 0.03f) assertEquals("$f subió con el resto", a.y - 0.1f, b.y, 0.002f)
+                assertEquals(a.x, b.x, 0.002f)
+            }
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "studio_fecha_clima_todo_junto.png"))
+            // Deshacer vuelve a como estaba antes de mover todo junto (un solo paso).
+            withContext(Dispatchers.Main) { model.undo() }
+            assertEquals(group, model.current!!.design)
+            withContext(Dispatchers.Main) { model.undo() }
+            assertEquals(design, model.current!!.design)
 
             withContext(Dispatchers.Main) { model.undo() }
             assertTrue(model.current!!.design.informationArrangement!!.automatic)

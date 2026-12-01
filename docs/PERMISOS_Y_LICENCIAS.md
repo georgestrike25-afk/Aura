@@ -35,5 +35,6 @@ Kotlin 2.1.0, kotlinx-coroutines 1.9.0, kotlinx-serialization 1.7.3, AndroidX Co
 La ubicación va por `LocationManager` y el nombre del lugar por `Geocoder` del sistema. Google Play Services solo se usa para la segmentación local de Aura Studio (ML Kit Subject Segmentation, gratuita, en el dispositivo: `com.google.android.gms:play-services-mlkit-subject-segmentation`, términos de ML Kit). Sin Play Services, Studio funciona en modo manual.
 
 Fuentes para números de Aura Studio: 41 familias de Google Fonts bajo **SIL Open Font License 1.1**, recortadas a los caracteres del reloj; las licencias están en `docs/licencias/fuentes/`.
+Las seis fuentes «Aura» (`clock_aura_*.ttf`: Hilo, Neón, Deco, Constelación, Pluma y Grabado) son diseño propio, generadas con `tools/aura_fonts.py`; no derivan de ninguna fuente de terceros. Eclipse, Éter, Fluida, Monolito, Origami, Pliegue, Avant, Fragment, Kinetic, Noir, Orbit, Renaissance, Silhouette y Velvet (`clock_aura_*.ttf`) son prototipos propios de Aura Typography que aportó el usuario.
 
 Iconos, icono de marca y layouts: diseño propio de este repositorio.

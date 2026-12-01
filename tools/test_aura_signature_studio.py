@@ -3,10 +3,12 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image, ImageChops, ImageDraw
 
 import aura_signature_sync as sync
+import aura_signature_update as updater
 import aura_studio_render as renderer
 from aura_studio_project import ASSET_ROOT, EFFECTS, MATERIALS, SIZE, Project, segment
 from test_aura_signature_sync import FakeRepo
@@ -97,6 +99,20 @@ class StudioTest(unittest.TestCase):
         mask = segment(self.project.image, (.20, .12, .80, .92), [(0.5, 0.55)])
         self.assertEqual(255, mask.getpixel((720, 1700)))
         self.assertEqual(0, mask.getpixel((100, 100)))
+
+    def test_windows_updates_stay_in_the_selected_channel(self):
+        channel = self.root / "AuraSignature.channel"
+        with patch.object(updater.sys, "_MEIPASS", str(self.root), create=True):
+            self.assertIn("/aura-signature-pc/", updater.release_url())
+            self.assertEqual("Aura Signature", updater.install_dir().name)
+            channel.write_text(updater.TEST_RELEASE, encoding="utf-8")
+            (self.root / "AuraSignature.version").write_text("a" * 12, encoding="utf-8")
+            self.assertIn("/aura-signature-studio-windows-test/", updater.release_url())
+            self.assertEqual("Aura Signature Prueba", updater.install_dir().name)
+            with patch.object(updater, "latest_build", return_value="b" * 12):
+                self.assertEqual("b" * 12, updater.update_available())
+            with patch.object(updater, "latest_build", return_value="a" * 12):
+                self.assertIsNone(updater.update_available())
 
 
 if __name__ == "__main__":

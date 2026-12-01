@@ -29,13 +29,18 @@ teléfono, para todos los usuarios.
 - Las **repetidas** no se publican (aunque tengan otro nombre o tamaño).
 - En la ventana: **Renombrar**, **Mover a…** otra colección, **Borrar** (Ctrl + clic para elegir varias),
   y en las colecciones **Nueva**, **Editar** (nombre y descripción), **↑ ↓** (orden en la app) y **Borrar**.
-  Borrar en el gestor quita el fondo de Signature; **las imágenes de tu carpeta no se tocan**.
+  **Quitar de Signature** saca el fondo de la galería y mueve su imagen de tu carpeta a
+  `Coleccion Aura - Descartadas` (misma subcarpeta), para revisarla. Si la devolvés a la carpeta, se vuelve a publicar.
+  **⋯ › Pasar a Descartadas las quitadas…** busca en tu carpeta las imágenes que ya no están en Signature (por ejemplo, quitadas
+  con una versión anterior) y, después de mostrarte la lista, las mueve a Descartadas.
 
 ## Galería
 
+- **Ordenar** la lista: como en la app, menos fotos primero, más fotos primero o A–Z (solo en la PC).
+- **Copiar para Codex** (o clic derecho sobre una colección) copia «Amplía la colección: …» listo para pegar en Codex.
 - Usá **Todas las obras** o elegí una colección en la barra lateral. **Buscar por nombre** filtra colecciones y obras. Podés cambiar el tamaño de las miniaturas.
 - Arrastrá archivos desde el Explorador a la cuadrícula o directamente sobre una colección. Para mover obras publicadas, seleccionalas y arrastralas a la colección de destino.
-- Seleccioná con **Ctrl + clic** o por rango con **Shift + clic**. La barra inferior indica la selección y ofrece **Mover a…** y **Quitar de Signature**.
+- Seleccioná con **Ctrl + clic** o por rango con **Shift + clic**; sin teclado, tildá **Elegir varias** y cada clic suma o quita. **Todas** (o **Ctrl + A**) elige las que se ven, **Ninguna** (o **Esc**) limpia. La barra inferior indica la selección y ofrece **Mover a…** y **Quitar de Signature**.
 - **Actividad** despliega el registro. **Reintentar** vuelve a preparar los archivos que fallaron en el último lote.
 
 ## Bandeja y estadísticas
@@ -57,3 +62,11 @@ El gestor prepara cada imagen en la PC (1440×3120 WEBP, miniatura 360×780 y hu
 `tools/aura_signature_publish.py` y publica imágenes + `signature/catalog.json` en **un solo commit** en `main`
 con la API de GitHub. Código: `tools/aura_signature_manager.py` (ventana) y `tools/aura_signature_sync.py`
 (lógica, con pruebas en `tools/test_aura_signature_sync.py`). Se compila en `.github/workflows/signature-manager.yml`.
+
+## Instalación y actualizaciones
+
+- La primera vez que abrís el .exe (desde Descargas o donde sea) se instala solo en
+  `%LOCALAPPDATA%\Programs\Aura Signature\`, se abre desde ahí y borra la copia descargada. El acceso directo
+  del escritorio y el inicio con Windows apuntan a esa copia.
+- Al abrir y cada 6 horas revisa si hay una versión nueva en GitHub («aura-signature-pc»). Si la hay, la baja y
+  aparece **Actualizar y reiniciar**: reemplaza el .exe y vuelve a abrirse. Tus ajustes, el token y la carpeta no cambian.

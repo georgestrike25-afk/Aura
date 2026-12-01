@@ -13,6 +13,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import app.aura.core.studio.ClockDesign
 import app.aura.core.studio.ClockInformationField
+import app.aura.core.studio.ClockInformationStyle
 import app.aura.core.studio.InformationBounds
 import app.aura.core.style.Alignment
 import app.aura.core.studio.informationStyle
@@ -74,6 +75,8 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
         // Luz: vector unitario hacia donde llega; la sombra y la extrusión van al lado contrario.
         val a = Math.toRadians(d.lightAngle.toDouble())
         val light = floatArrayOf(cos(a).toFloat(), sin(a).toFloat())
+        // Luz desde un punto de la foto (en píxeles de la pantalla): cada número la recibe desde su lado.
+        val lightPoint = if (d.lightX >= 0f && d.lightY >= 0f) floatArrayOf(d.lightX * width, d.lightY * height) else null
 
         val outer = canvas.save()
         canvas.concat(full)
@@ -85,7 +88,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             if (r.style?.hidden == true) continue
             val behind = r.slot?.let { d.artistic.isBehind(it, d.behindSubject) } ?: d.behindSubject
             if (pass == Pass.BEHIND && !behind || pass == Pass.FRONT && behind) continue
-            drawRun(canvas, r, d, textSize, light, full, backdrop, camoTone, phase)
+            drawRun(canvas, r, d, textSize, light, full, backdrop, camoTone, phase, lightPoint)
         }
         canvas.restoreToCount(layer)
         canvas.restoreToCount(outer)
@@ -94,19 +97,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             for ((field, text) in extras.information) {
                 val style = d.informationStyle(field)
                 if (!style.visible) continue
-                val face = style.fontId?.let(fonts) ?: Typeface.create(style.systemFont.androidFamily, Typeface.NORMAL)
-                paint.reset(width * style.size.coerceIn(0.015f, 0.10f), face, 0.01f)
-                val available = width * style.maxWidth.coerceIn(0.10f, 0.94f)
-                val measured = paint.measureText(text)
-                if (measured > available) paint.textSize *= available / measured
-                val textWidth = paint.measureText(text)
-                val anchor = style.x.coerceIn(0f, 1f) * width
-                val left = when (style.alignment) {
-                    Alignment.START -> anchor
-                    Alignment.CENTER -> anchor - textWidth / 2f
-                    Alignment.END -> anchor - textWidth
-                }.coerceIn(0f, (width - textWidth).coerceAtLeast(0f))
-                val baseline = (style.y.coerceIn(0f, 1f) * height).coerceIn(-paint.ascent(), height - paint.descent())
+                val (left, baseline) = placeInformation(width, height, style, text)
                 val alpha = style.opacity.coerceIn(0, 100) * 255 / 100
                 paint.color = withAlpha(style.color ?: d.color, alpha)
                 val shadow = if (Color.luminance(paint.color) < 0.15f) Color.WHITE else Color.BLACK
@@ -137,7 +128,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
      */
     private fun drawRun(
         canvas: Canvas, r: Run, base: ClockDesign, textSize: Float, light: FloatArray,
-        full: android.graphics.Matrix, backdrop: Backdrop?, camoTone: Int?, phase: Float,
+        full: android.graphics.Matrix, backdrop: Backdrop?, camoTone: Int?, phase: Float, lightPoint: FloatArray? = null,
     ) {
         val st = r.style
         val d = if (st == null) base else base.copy(
@@ -145,10 +136,35 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             material = st.material ?: base.material,
             elementIntensity = if (st.material != null) st.intensity else base.elementIntensity,
         )
-        val lx = light[0]
-        val ly = light[1]
+        var lx = light[0]
+        var ly = light[1]
         val saved = canvas.save()
         r.matrix?.let { canvas.concat(it) }
+        // Centro del número (en su propio sistema) y, si la luz sale de un punto, ese punto en el mismo sistema:
+        // la dirección de la luz pasa a ser la de cada número hacia la luz.
+        paint.reset(textSize, r.face, d.letterSpacing)
+        val runW = paint.measureText(r.text)
+        val runCx = r.x + runW / 2f
+        val runCy = r.baseline - textSize * 0.37f
+        var localLight: FloatArray? = null
+        if (lightPoint != null) {
+            val m = android.graphics.Matrix(full)
+            r.matrix?.let { m.preConcat(it) }
+            val inv = android.graphics.Matrix()
+            if (m.invert(inv)) {
+                val pt = lightPoint.copyOf()
+                inv.mapPoints(pt)
+                val dx = pt[0] - runCx
+                val dy = pt[1] - runCy
+                val len = kotlin.math.hypot(dx, dy)
+                if (len > 1f) {
+                    lx = dx / len
+                    ly = dy / len
+                }
+                localLight = pt
+            }
+        }
+        val lightColor = d.lightColor
         if (st != null && st.opacity < 100) canvas.saveLayerAlpha(null, (st.opacity * 255 / 100f).roundToInt())
         val baseline = r.baseline
         val px = r.x
@@ -243,6 +259,22 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             canvas.drawText(r.text, px, baseline, paint)
         }
 
+        // Baño de luz: el color de la luz cae sobre la cara, más fuerte en el lado y en los números cercanos a ella.
+        if (d.lightGlow > 0) {
+            paint.reset(textSize, r.face, d.letterSpacing)
+            val (gx, gy, radius) = localLight?.let { p ->
+                Triple(p[0], p[1], max(kotlin.math.hypot(p[0] - runCx, p[1] - runCy) * 1.25f, textSize * 0.9f))
+            } ?: Triple(runCx + lx * textSize * 0.8f, runCy + ly * textSize * 0.8f, textSize * 1.6f)
+            paint.shader = android.graphics.RadialGradient(
+                gx, gy, radius,
+                intArrayOf(withAlpha(lightColor, (235 * d.lightGlow / 100f).roundToInt()), withAlpha(lightColor, 0)),
+                null, Shader.TileMode.CLAMP,
+            )
+            paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN)
+            canvas.drawText(r.text, px, baseline, paint)
+            paint.xfermode = null
+        }
+
         // 5. Bisel: borde iluminado hacia la luz y en sombra del lado opuesto.
         if (d.bevel > 0) {
             val w = max(1f, textSize * 0.018f * d.bevel / 100f)
@@ -250,18 +282,19 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             paint.reset(textSize, r.face, d.letterSpacing)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = w
-            paint.color = withAlpha(Color.WHITE, (60 + 140 * d.bevel / 100f).roundToInt())
+            paint.color = withAlpha(mix(Color.WHITE, lightColor, 0.75f), (60 + 140 * d.bevel / 100f).roundToInt())
             canvas.drawText(r.text, px + lx * off, baseline + ly * off, paint)
             paint.color = withAlpha(Color.BLACK, (40 + 110 * d.bevel / 100f).roundToInt())
             canvas.drawText(r.text, px - lx * off, baseline - ly * off, paint)
         }
 
-        // 6. Reflejo: brillo especular en la mitad superior.
+        // 6. Reflejo: brillo especular del lado que mira a la luz, con el color de la luz.
         if (d.reflection > 0) {
             paint.reset(textSize, r.face, d.letterSpacing)
+            val reach = max(runW, bottom - top) / 2f
             paint.shader = LinearGradient(
-                0f, top, 0f, top + (bottom - top) * 0.55f,
-                intArrayOf(withAlpha(Color.WHITE, (200 * d.reflection / 100f).roundToInt()), Color.TRANSPARENT),
+                runCx + lx * reach, runCy + ly * reach, runCx - lx * reach * 0.1f, runCy - ly * reach * 0.1f,
+                intArrayOf(withAlpha(mix(Color.WHITE, lightColor, 0.8f), (200 * d.reflection / 100f).roundToInt()), Color.TRANSPARENT),
                 null, Shader.TileMode.CLAMP,
             )
             canvas.drawText(r.text, px, baseline, paint)
@@ -337,6 +370,35 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
     private fun fullMatrix(d: ClockDesign, lay: Layout, width: Int, height: Int): android.graphics.Matrix {
         val warp = warpMatrix(d, lay.transform, lay.box, width, height)
         return android.graphics.Matrix(lay.transform).apply { warp?.let { postConcat(it) } }
+    }
+
+    /** Prepara [paint] para un dato de fecha y clima y devuelve dónde se dibuja (izquierda, línea base). */
+    private fun placeInformation(width: Int, height: Int, style: ClockInformationStyle, text: String): Pair<Float, Float> {
+        val face = style.fontId?.let(fonts) ?: Typeface.create(style.systemFont.androidFamily, Typeface.NORMAL)
+        paint.reset(width * style.size.coerceIn(0.015f, 0.10f), face, 0.01f)
+        val available = width * style.maxWidth.coerceIn(0.10f, 0.94f)
+        val measured = paint.measureText(text)
+        if (measured > available) paint.textSize *= available / measured
+        val textWidth = paint.measureText(text)
+        val anchor = style.x.coerceIn(0f, 1f) * width
+        val left = when (style.alignment) {
+            Alignment.START -> anchor
+            Alignment.CENTER -> anchor - textWidth / 2f
+            Alignment.END -> anchor - textWidth
+        }.coerceIn(0f, (width - textWidth).coerceAtLeast(0f))
+        val baseline = (style.y.coerceIn(0f, 1f) * height).coerceIn(-paint.ascent(), height - paint.descent())
+        return left to baseline
+    }
+
+    /** Caja en pantalla (píxeles) de cada dato de fecha y clima visible, para tocarlo y moverlo en el editor. */
+    fun informationBounds(width: Int, height: Int, rawDesign: ClockDesign, extras: ClockExtras): Map<ClockInformationField, RectF> {
+        val d = rawDesign.normalized()
+        return extras.information.mapNotNull { (field, text) ->
+            val style = d.informationStyle(field)
+            if (!style.visible || text.isBlank()) return@mapNotNull null
+            val (left, baseline) = placeInformation(width, height, style, text)
+            field to RectF(left, baseline + paint.ascent(), left + paint.measureText(text), baseline + paint.descent())
+        }.toMap()
     }
 
     /** Rectángulos de los glifos visibles, con la deformación y las posiciones reales del reloj. */

@@ -122,6 +122,32 @@ class GalleryTest(unittest.TestCase):
         self.assertEqual([], self.repo.catalog()["collections"])
 
 
+class SameNameTest(unittest.TestCase):
+    def test_editions_go_to_the_same_collection(self):
+        self.assertEqual(sync.title_key("Árboles de la vida"), sync.title_key("Árboles de la vida - Segunda edición"))
+        self.assertEqual(sync.title_key("Árboles de la vida"), sync.title_key("Árboles de la vida Tercera edición"))
+        self.assertEqual(sync.title_key("retratos del mar"), sync.title_key("Retratos del Mar 2"))
+        tmp = Path(tempfile.mkdtemp())
+        repo = FakeRepo()
+        g = sync.Gallery(repo)
+        a = image(tmp / "a.png", (10, 10, 10), (200, 200, 200))
+        b = image(tmp / "b.png", (200, 30, 30), (20, 20, 200))
+        g.publish([(a, "Árboles de la vida")])
+        g.publish([(b, "Árboles de la vida - Segunda edición")])
+        cols = repo.catalog()["collections"]
+        self.assertEqual(["Árboles de la vida"], [c["title"] for c in cols])
+        self.assertEqual(2, len(cols[0]["items"]))
+
+    def test_existing_duplicates_are_united_on_next_change(self):
+        catalog = {"version": 2, "collections": [
+            {"id": "x-3", "title": "X - Tercera edición", "items": [{"id": "c"}]},
+            {"id": "x", "title": "X", "items": [{"id": "a"}]},
+            {"id": "y", "title": "Y", "items": [{"id": "d"}]},
+        ]}
+        self.assertTrue(sync.unite_collections(catalog))
+        self.assertEqual([("X", ["c", "a"]), ("Y", ["d"])], [(c["title"], [i["id"] for i in c["items"]]) for c in catalog["collections"]])
+
+
 class FolderSyncTest(unittest.TestCase):
     def test_new_files_wait_until_stable_and_are_not_repeated(self):
         root = Path(tempfile.mkdtemp())
@@ -145,5 +171,54 @@ class FolderSyncTest(unittest.TestCase):
         self.assertEqual([(p, "Retratos")], fs.pending())
 
 
+class DiscardTest(unittest.TestCase):
+    def test_removed_works_go_to_discards_by_name_or_image(self):
+        import aura_signature_publish as publisher
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Coleccion Aura"
+            (root / "Mar").mkdir(parents=True)
+            a = root / "Mar" / "La ola quieta.png"
+            b = root / "Mar" / "foto_sin_nombre.png"
+            keep = root / "Mar" / "El faro.png"
+            Image.new("RGB", (90, 195), "#336699").save(a)
+            img_b = Image.new("RGB", (90, 195), "#ddaa22")
+            ImageDraw.Draw(img_b).ellipse((20, 60, 70, 140), fill="#112233")
+            img_b.save(b)
+            Image.new("RGB", (90, 195), "#ffffff").save(keep)
+            fs = sync.FolderSync(root, Path(tmp) / "state.json")
+            fs.mark([a, b, keep])
+            from PIL import ImageOps
+            fp_b = publisher.dhash(ImageOps.fit(img_b, (360, 780), Image.Resampling.LANCZOS))
+            works = [("Mar", {"id": "1", "title": "La ola quieta"}),
+                     ("Mar", {"id": "2", "title": "Renombrada en la galería", "dhash": fp_b})]
+            found = fs.find_files(works)
+            self.assertEqual({"1": a, "2": b}, found)
+            moved = fs.discard(list(found.values()))
+            discards = Path(tmp) / "Coleccion Aura - Descartadas"
+            self.assertEqual({discards / "Mar" / a.name, discards / "Mar" / b.name}, set(moved))
+            self.assertTrue(keep.exists())
+            self.assertFalse(a.exists())
+            self.assertNotIn("Mar/La ola quieta.png", fs.state["done"], "si la devolvés a la carpeta se vuelve a publicar")
+
+            # Quitadas antes (el archivo quedó en la carpeta): se detectan; las nuevas sin publicar no se tocan.
+            old = root / "Mar" / "Vieja quitada.png"
+            Image.new("RGB", (90, 195), "#aa2255").save(old)
+            fs.mark([old])
+            fresh = root / "Mar" / "Recién agregada.png"
+            Image.new("RGB", (90, 195), "#22aa55").save(fresh)
+            keep_fp = publisher.dhash(ImageOps.fit(Image.open(keep).convert("RGB"), (360, 780), Image.Resampling.LANCZOS))
+            catalog = [{"id": "k", "title": "Otro nombre", "dhash": keep_fp}]
+            self.assertEqual([old], fs.orphans(catalog))
+
+
+class CleanEnvTest(unittest.TestCase):
+    def test_la_copia_nueva_no_hereda_la_carpeta_temporal(self):
+        import aura_signature_update as upd
+        env = upd.clean_env({"PATH": "x", "_PYI_APPLICATION_HOME_DIR": "C:/Temp/_MEI1", "_MEIPASS2": "C:/Temp/_MEI1",
+                             "TCL_LIBRARY": "C:/Temp/_MEI1/tcl", "TK_LIBRARY": "C:/Temp/_MEI1/tk"})
+        self.assertEqual(env, {"PATH": "x", "PYINSTALLER_RESET_ENVIRONMENT": "1"})
+
+
 if __name__ == "__main__":
     unittest.main()
+

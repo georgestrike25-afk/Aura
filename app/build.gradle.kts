@@ -15,8 +15,20 @@ android {
         applicationId = "app.aura"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // Cada compilación de la CI sube el número (el actualizador de Aura instala encima sin problemas).
+        val run = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 0
+        versionCode = 100 + run
+        versionName = "1.0.$run"
+        // Identificador de la compilación (commit): el actualizador lo compara con el publicado en «aura-latest».
+        val build = providers.environmentVariable("GITHUB_SHA").orNull?.take(12) ?: "dev"
+        buildConfigField("String", "AURA_BUILD", "\"$build\"")
+        val updateTag = when (providers.environmentVariable("GITHUB_REF_NAME").orNull) {
+            "main" -> "aura-latest"
+            "aura-signature-studio" -> "aura-signature-studio-test"
+            else -> ""
+        }
+        buildConfigField("String", "AURA_UPDATE_TAG", "\"$updateTag\"")
+        buildConfigField("boolean", "AURA_UPDATES", updateTag.isNotEmpty().toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Aura está en español: no se empaquetan las traducciones a otros idiomas que traen las librerías.
         @Suppress("DEPRECATION")
@@ -93,6 +105,9 @@ dependencies {
     implementation(libs.mlkit.subject.segmentation)
     implementation(libs.mlkit.image.labeling)
     implementation(libs.mlkit.face.detection)
+    // Compartir diseños: escáner de QR de Play Services (sin permiso de cámara) y generador de QR.
+    implementation(libs.code.scanner)
+    implementation(libs.zxing.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

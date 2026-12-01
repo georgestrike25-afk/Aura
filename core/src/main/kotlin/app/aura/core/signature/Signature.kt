@@ -42,6 +42,8 @@ data class SignatureWork(
     val height: Int = 3120,
     /** Zona libre sugerida para el reloj (izq., arriba, der., abajo; fracciones). */
     val clockArea: List<Float> = listOf(0.08f, 0.12f, 0.92f, 0.42f),
+    /** Día en que se publicó («2026-11-29»), para mostrar primero lo nuevo. */
+    val added: String? = null,
     /** Un catálogo anterior siempre ofrece la fotografía original. */
     val includePhoto: Boolean = true,
     val studioDesign: SignatureDesign? = null,
@@ -127,12 +129,62 @@ object Signature {
                     !repeated && seenWorks.add(w.id)
                 }.map { GalleryWork(it, base) }
                 if (items.isEmpty()) continue
-                val prev = out[col.id]
-                out[col.id] = prev?.copy(items = prev.items + items)
+                // Una sola colección por nombre (sin importar mayúsculas, tildes ni espacios).
+                val key = titleKey(col.title).ifBlank { col.id }
+                val prev = out[key]
+                out[key] = prev?.copy(items = prev.items + items)
                     ?: GalleryCollection(col.id, col.title, col.description, items)
             }
         }
         return out.values.toList()
+    }
+
+    /** Clave para comparar nombres de colección: «Retratos del Mar » = «retratos del mar» = «Retratós del mar». */
+    fun titleKey(title: String): String {
+        val plain = java.text.Normalizer.normalize(title, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            .lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+        // «Árboles de la vida - Segunda edición», «… parte 2», «… vol 3», «… II» son la misma colección.
+        return plain.replace(EDITION, "").trim()
+    }
+
+    private val EDITION = Regex(
+        "(\\s+(primera|segunda|tercera|cuarta|quinta|sexta|septima|octava|novena|decima|nueva|\\d+(ra|da|ta|va|na|ma)?)" +
+            "\\s+(edicion|parte|serie|tanda|coleccion|entrega))+$" +
+            "|\\s+(edicion|parte|vol|volumen|serie|tanda|entrega)\\s+(\\d+|[ivx]+)$" +
+            "|\\s+(\\d+|ii|iii|iv|v|vi|vii|viii|ix|x)$",
+    )
+
+    /**
+     * Junta colecciones con el mismo nombre (las de la persona con las publicadas incluidas): queda una sola,
+     * con todas sus obras, en el lugar de la primera.
+     */
+    fun unite(collections: List<GalleryCollection>): List<GalleryCollection> {
+        val out = LinkedHashMap<String, GalleryCollection>()
+        for (c in collections) {
+            val key = titleKey(c.title).ifBlank { c.id }
+            val prev = out[key]
+            out[key] = prev?.copy(items = prev.items + c.items.filter { w -> prev.items.none { it.work.id == w.work.id } }) ?: c
+        }
+        // Dentro de cada colección, lo más nuevo primero (las obras sin fecha quedan en su orden, al final).
+        return out.values.map { c -> c.copy(items = c.items.sortedByDescending { it.work.added.orEmpty() }) }
+    }
+
+    /** Id de la fila «Nuevas» que la app muestra arriba de todo. */
+    const val NEWEST_ID = "aura-nuevas"
+
+    /**
+     * Las obras publicadas en los últimos [days] días (hasta [max]), de la más nueva a la más vieja, como una
+     * colección «Nuevas» para mostrar primero. null si no hay ninguna.
+     */
+    fun newest(collections: List<GalleryCollection>, today: java.time.LocalDate, days: Long = 14, max: Int = 24): GalleryCollection? {
+        val from = today.minusDays(days).toString()
+        val items = collections.flatMap { it.items }
+            .filter { (it.work.added ?: "") >= from }
+            .distinctBy { it.base + it.work.id }
+            .sortedByDescending { it.work.added }
+            .take(max)
+        if (items.isEmpty()) return null
+        return GalleryCollection(NEWEST_ID, "Nuevas", "Lo último que se sumó a Signature.", items)
     }
 
     fun url(base: String, path: String): String = base + path

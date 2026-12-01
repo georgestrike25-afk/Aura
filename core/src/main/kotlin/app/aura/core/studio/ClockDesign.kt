@@ -27,6 +27,8 @@ enum class ClockLayout { HORIZONTAL, VERTICAL }
  */
 @Serializable
 data class ClockDesign(
+    /** Apagado: el fondo es solo la foto (con el ambiente), sin hora, fecha ni clima. */
+    val showClock: Boolean = true,
     val font: FontChoice = FontChoice.THIN,
     /** Fuente para números incluida en Aura (id de recurso, p. ej. "clock_bebas"); null = fuente del sistema [font]. */
     val customFont: String? = null,
@@ -71,6 +73,16 @@ data class ClockDesign(
     val material: ClockMaterial = ClockMaterial.METAL,
     /** Dirección desde la que llega la luz, en grados (0 = derecha, 90 = abajo; 225 = arriba a la izquierda). */
     val lightAngle: Int = 225,
+    /** Color de la luz: tiñe el reflejo, el borde iluminado y el baño de luz (blanco = luz neutra). */
+    val lightColor: Int = Brand.WHITE,
+    /**
+     * Punto de la pantalla de donde sale la luz (fracciones; −1 = sin punto, se usa [lightAngle]). Con punto,
+     * cada número se ilumina del lado que lo mira y su sombra cae del otro lado.
+     */
+    val lightX: Float = -1f,
+    val lightY: Float = -1f,
+    /** 0–100: cuánto se nota el baño de luz de color sobre los números, más fuerte cerca de la luz. */
+    val lightGlow: Int = 0,
     /** Intensidades 0–100. */
     val shadow: Int = 55,
     val depth: Int = 40,
@@ -112,6 +124,9 @@ data class ClockDesign(
         spread = spread.coerceIn(0f, 1f),
         warp = if (warp.size == 8 && warp.any { it != 0f }) warp.map { it.coerceIn(-1f, 1f) } else emptyList(),
         lightAngle = Math.floorMod(lightAngle, 360),
+        lightX = if (lightX < 0f || lightY < 0f) -1f else lightX.coerceIn(0f, 1f),
+        lightY = if (lightX < 0f || lightY < 0f) -1f else lightY.coerceIn(0f, 1f),
+        lightGlow = lightGlow.coerceIn(0, 100),
         shadow = shadow.coerceIn(0, 100),
         depth = depth.coerceIn(0, 100),
         bevel = bevel.coerceIn(0, 100),
@@ -237,6 +252,10 @@ data class StudioProject(
     val hasMask: Boolean = false,
     /** Aura Atmosphere: lluvia, nieve, viento, polvo luminoso, niebla o cenizas, y luz según la hora. */
     val atmosphere: Atmosphere = Atmosphere(),
+    /** Obra de Signature de la que salió (para compartirlo con un código). */
+    val source: SignatureSource? = null,
+    /** Llegó de otra persona (QR, código o archivo .aura). */
+    val shared: Boolean = false,
 )
 
 object ClockText {

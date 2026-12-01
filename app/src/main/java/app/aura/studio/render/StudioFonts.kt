@@ -12,6 +12,7 @@ import java.security.MessageDigest
 
 /** Familias de Aura Fonts: agrupan las tipografías por carácter. */
 enum class FontFamilyGroup(val label: String) {
+    AURA("Aura"),
     EDITORIAL("Editorial"),
     MONUMENT("Monument"),
     ZEN("Zen"),
@@ -19,13 +20,14 @@ enum class FontFamilyGroup(val label: String) {
     POETRY("Poetry"),
     DISPLAY("Display"),
     RETRO("Retro"),
+    ELEMENTS("Elementos"),
     MINE("Mis fuentes"),
 }
 
 /**
  * Fuentes para números incluidas en Aura (Google Fonts, licencia SIL OFL 1.1; ver
- * docs/licencias/fuentes), recortadas a los caracteres del reloj (0–9, «:», a. m./p. m.): las 61
- * ocupan ≈700 KB. Además, fuentes TTF/OTF que la persona importa desde el teléfono (id «user:…»).
+ * docs/licencias/fuentes), recortadas a los caracteres del reloj (0–9, «:», a. m./p. m.): las 64
+ * ocupan ≈780 KB. Además, fuentes TTF/OTF que la persona importa desde el teléfono (id «user:…»).
  */
 object StudioFonts {
     data class Entry(val id: String, val label: String, @FontRes val res: Int, val group: FontFamilyGroup)
@@ -33,6 +35,28 @@ object StudioFonts {
     private fun e(id: String, label: String, res: Int, g: FontFamilyGroup) = Entry(id, label, res, g)
 
     val all = listOf(
+        // Aura: fuentes propias (diseño original, generadas con tools/aura_fonts.py), con números y letras.
+        e("clock_aura_hilo", "Aura Hilo", R.font.clock_aura_hilo, FontFamilyGroup.AURA),
+        e("clock_aura_neon", "Aura Neón", R.font.clock_aura_neon, FontFamilyGroup.AURA),
+        e("clock_aura_deco", "Aura Deco", R.font.clock_aura_deco, FontFamilyGroup.AURA),
+        e("clock_aura_constelacion", "Aura Constelación", R.font.clock_aura_constelacion, FontFamilyGroup.AURA),
+        e("clock_aura_pluma", "Aura Pluma", R.font.clock_aura_pluma, FontFamilyGroup.AURA),
+        e("clock_aura_grabado", "Aura Grabado", R.font.clock_aura_grabado, FontFamilyGroup.AURA),
+        // Aura: fuentes propias que trajo el usuario (Pliegue solo tiene números, «:» y a. m./p. m.).
+        e("clock_aura_eclipse", "Aura Eclipse", R.font.clock_aura_eclipse, FontFamilyGroup.AURA),
+        e("clock_aura_eter", "Aura Éter", R.font.clock_aura_eter, FontFamilyGroup.AURA),
+        e("clock_aura_fluida", "Aura Fluida", R.font.clock_aura_fluida, FontFamilyGroup.AURA),
+        e("clock_aura_monolito", "Aura Monolito", R.font.clock_aura_monolito, FontFamilyGroup.AURA),
+        e("clock_aura_origami", "Aura Origami", R.font.clock_aura_origami, FontFamilyGroup.AURA),
+        e("clock_aura_pliegue", "Aura Pliegue", R.font.clock_aura_pliegue, FontFamilyGroup.AURA),
+        e("clock_aura_avant", "Aura Avant", R.font.clock_aura_avant, FontFamilyGroup.AURA),
+        e("clock_aura_fragment", "Aura Fragment", R.font.clock_aura_fragment, FontFamilyGroup.AURA),
+        e("clock_aura_kinetic", "Aura Kinetic", R.font.clock_aura_kinetic, FontFamilyGroup.AURA),
+        e("clock_aura_noir", "Aura Noir", R.font.clock_aura_noir, FontFamilyGroup.AURA),
+        e("clock_aura_orbit", "Aura Orbit", R.font.clock_aura_orbit, FontFamilyGroup.AURA),
+        e("clock_aura_renaissance", "Aura Renaissance", R.font.clock_aura_renaissance, FontFamilyGroup.AURA),
+        e("clock_aura_silhouette", "Aura Silhouette", R.font.clock_aura_silhouette, FontFamilyGroup.AURA),
+        e("clock_aura_velvet", "Aura Velvet", R.font.clock_aura_velvet, FontFamilyGroup.AURA),
         // Editorial: serif con contraste, revistas y libros.
         e("clock_playfair", "Playfair", R.font.clock_playfair, FontFamilyGroup.EDITORIAL),
         e("clock_abril", "Abril Fatface", R.font.clock_abril, FontFamilyGroup.EDITORIAL),
@@ -101,6 +125,10 @@ object StudioFonts {
         e("clock_vt323", "VT323", R.font.clock_vt323, FontFamilyGroup.RETRO),
         e("clock_monofett", "Monofett", R.font.clock_monofett, FontFamilyGroup.RETRO),
         e("clock_codystar", "Codystar", R.font.clock_codystar, FontFamilyGroup.RETRO),
+        // Elementos: fuego y agua (AutoDesign las usa en escenas de fuego o de agua).
+        e("clock_rubikburned", "Fuego (Rubik Burned)", R.font.clock_rubikburned, FontFamilyGroup.ELEMENTS),
+        e("clock_rubikwetpaint", "Agua (Rubik Wet Paint)", R.font.clock_rubikwetpaint, FontFamilyGroup.ELEMENTS),
+        e("clock_rubikpuddles", "Charcos (Rubik Puddles)", R.font.clock_rubikpuddles, FontFamilyGroup.ELEMENTS),
     )
 
     const val USER_PREFIX = "user:"
@@ -187,6 +215,27 @@ object StudioFonts {
         userFontFile(context, id)?.delete()
         synchronized(cache) { cache.remove(id) }
     }
+
+    /**
+     * Fuentes importadas que por su nombre son de fuego o de agua («Burn», «Water Splash»…), con sus medidas,
+     * para que AutoDesign las prefiera en escenas de ese elemento.
+     */
+    fun themedUserFonts(context: Context): List<app.aura.core.studio.AutoDesign.ThemedFont> =
+        userFonts(context).mapNotNull { (id, name, file) ->
+            val theme = app.aura.core.studio.AutoDesign.themeOfName(name) ?: return@mapNotNull null
+            val face = runCatching { Typeface.createFromFile(file) }.getOrNull() ?: return@mapNotNull null
+            val paint = android.graphics.Paint().apply { typeface = face; textSize = 1000f }
+            val advance = paint.measureText("0123456789") / 10f / 1000f
+            val bounds = android.graphics.Rect().also { paint.getTextBounds("0", 0, 1, it) }
+            val cap = -bounds.top / 1000f
+            // Sin números, o con el mismo dibujo en todos (el logo de las versiones de demostración), no sirve.
+            val shapes = listOf("0", "1", "8").map { d -> android.graphics.Rect().also { paint.getTextBounds(d, 0, 1, it) } }
+            // En una fuente real el «1» es bastante más angosto que el «0»; en una demo los tres son el mismo logo.
+            val w0 = shapes[0].width().coerceAtLeast(1)
+            val sameGlyph = shapes.all { kotlin.math.abs(it.width() - w0) <= w0 * 0.05f && kotlin.math.abs(it.height() - shapes[0].height()) <= shapes[0].height() * 0.05f }
+            if (advance <= 0.05f || cap <= 0.2f || sameGlyph) null
+            else app.aura.core.studio.AutoDesign.ThemedFont(id, advance, cap, theme)
+        }
 
     fun resolver(context: Context): (String) -> Typeface? {
         val app = context.applicationContext

@@ -91,6 +91,37 @@ internal fun DigitOverlay(vm: StudioViewModel, area: IntSize) {
     }
 }
 
+/** Marcos de los datos de fecha y clima en la vista previa: el elegido en dorado, con guías al moverlo. */
+@Composable
+internal fun InfoOverlay(vm: StudioViewModel, area: IntSize) {
+    val chosen by vm.infoSelection.collectAsStateWithLifecycle()
+    val together by vm.infoTogether.collectAsStateWithLifecycle()
+    val guides by vm.guides.collectAsStateWithLifecycle()
+    vm.history.collectAsStateWithLifecycle().value // redibujar al cambiar el diseño
+    val bounds = vm.infoBounds()
+    val (pw, ph) = vm.previewSize
+    val gold = Aura.tokens.accent
+    Canvas(Modifier.fillMaxSize()) {
+        if (area.width == 0) return@Canvas
+        val sx = size.width / pw
+        val sy = size.height / ph
+        val pad = 3.dp.toPx()
+        bounds.forEach { (field, r) ->
+            val on = field == chosen || together
+            drawRect(
+                color = if (on) gold else Color.White.copy(alpha = 0.35f),
+                topLeft = Offset(r.left * sx - pad, r.top * sy - pad),
+                size = Size(r.width() * sx + pad * 2, r.height() * sy + pad * 2),
+                style = Stroke(width = if (on) 2.dp.toPx() else 1.dp.toPx(), pathEffect = if (on) null else PathEffect.dashPathEffect(floatArrayOf(6f, 6f))),
+            )
+        }
+        guides.forEach { (vertical, v) ->
+            if (vertical) drawLine(gold, Offset(v * sx, 0f), Offset(v * sx, size.height), strokeWidth = 1.dp.toPx())
+            else drawLine(gold, Offset(0f, v * sy), Offset(size.width, v * sy), strokeWidth = 1.dp.toPx())
+        }
+    }
+}
+
 /**
  * Cada dígito como objeto independiente: selección individual, por grupos o todos; posición, escala,
  * giro, inclinación, opacidad, color, fuente, material, profundidad, bloqueo, visibilidad y orden.
@@ -389,6 +420,9 @@ internal fun AtmosphereOverlay(a: app.aura.core.studio.Atmosphere, area: IntSize
 @Composable
 internal fun ColumnScope.AtmospherePanel(vm: StudioViewModel, p: StudioProject) {
     val a = p.atmosphere
+    LabeledRow("Mostrar reloj, fecha y clima", supporting = "Apagado: solo la foto con el efecto de ambiente") {
+        Switch(p.design.showClock, { v -> vm.design { it.copy(showClock = v) } })
+    }
     LabeledRow("Aura Atmosphere") {
         Switch(a.enabled, { v -> vm.atmosphere { it.copy(enabled = v) } })
     }
