@@ -11,6 +11,7 @@ no repetir), el mismo código que usa la bandeja de GitHub.
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import time
@@ -223,6 +224,67 @@ class Gallery:
         return result
 
     # ---------- gestionar
+
+    def publish_design(self, title: str, collection: str, *, source: Path | None = None,
+                       work_id: str | None = None, design: dict | None = None,
+                       include_photo: bool = True, mask_png: bytes | None = None,
+                       remove_mask: bool = False, font_files: dict[str, bytes] | None = None) -> dict:
+        """Publica o actualiza una ficha y todos sus archivos en el mismo commit."""
+        title = " ".join(title.split())
+        collection_id = publisher.slug(collection)
+        if not title or (work_id is None and (source is None or not collection_id)):
+            raise ValueError("Indicá un título, la colección y la foto.")
+        if design is None and not include_photo:
+            raise ValueError("Elegí al menos una forma de publicar la obra.")
+        prepared = self.prepare(source, collection) if work_id is None else None
+        font_files = font_files or {}
+        published = {}
+
+        def change(catalog):
+            files = {}
+            works = [item for col in catalog["collections"] for item in col["items"]]
+            if prepared is not None:
+                item = dict(prepared.work)
+                if any(w.get("dhash") and publisher.same(item["dhash"], w["dhash"]) for w in works):
+                    raise ValueError("Esta foto ya está publicada. Abrila en la galería para actualizar su diseño.")
+                if any(w["id"] == item["id"] for w in works):
+                    raise ValueError("Ya existe una obra con el mismo nombre de archivo en esa colección.")
+                col = next((c for c in catalog["collections"] if c["id"] == collection_id), None)
+                if col is None:
+                    col = {"id": collection_id, "title": collection, "items": []}
+                    catalog["collections"].insert(0, col)
+                col["items"].append(item)
+                item["added"] = time.strftime("%Y-%m-%d")
+                files["signature/" + item["image"]] = prepared.image
+                files["signature/" + item["thumb"]] = prepared.thumb
+            else:
+                item = next((w for w in works if w["id"] == work_id), None)
+                if item is None:
+                    raise ValueError("La obra ya no figura en Signature.")
+            item["title"] = title
+            item["includePhoto"] = include_photo
+            item.pop("studioDesign", None)
+            item.pop("recommendedDesign", None)
+            if design is not None:
+                item["studioDesign"] = design
+                for path, data in font_files.items():
+                    files["signature/" + path] = data
+            previous = item.get("mask")
+            if mask_png is not None:
+                digest = hashlib.sha256(mask_png).hexdigest()[:24]
+                item["mask"] = f"masks/{digest}.png"
+                if previous != item["mask"] and not any(w.get("mask") == item["mask"] for w in works if w is not item):
+                    files["signature/" + item["mask"]] = mask_png
+            elif remove_mask:
+                item.pop("mask", None)
+            if previous and previous != item.get("mask") and not any(w.get("mask") == previous for w in works):
+                files["signature/" + previous] = None
+            published.clear()
+            published.update(item)
+            return files
+
+        self._apply(f"Signature: publicar «{title}»", change)
+        return published
 
     def rename_work(self, work_id: str, title: str) -> None:
         title = " ".join(title.split())

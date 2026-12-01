@@ -253,3 +253,16 @@ Copia del arnés: `tools/corecheck/` (ver README ahí).
 - El propietario aprobó integrar el editor completo dentro del gestor existente de Windows, mantener un
   solo ejecutable y ofrecer en Android «Con reloj» (principal) y «Solo fondo».
 - [Contexto para Claude Code, alcance y maquetas](docs/SIGNATURE_STUDIO.md).
+
+- Android incorpora las dos secciones de Signature, la aplicación del fondo dinámico o de la
+  fotografía sola y la apertura de una copia editable. El catálogo anterior sigue leyendo
+  `recommendedDesign`. Las obras nuevas pueden incluir encuadre, máscara, ambiente y fuentes con
+  archivo de licencia. Las vistas previas de Android usan el compositor de Studio.
+- El gestor de PC incorpora Studio en la misma ventana, proyectos `.aura`, edición de reloj y cuatro
+  cifras, materiales, encuadre, perspectiva, fecha y clima, ambiente, máscaras y publicación atómica.
+  El visor y la bandeja existentes siguen en Galería.
+- El compositor de Windows y la selección de sujeto de OpenCV son implementaciones de escritorio.
+  Comparar ambas vistas en las pruebas visuales. El ambiente y clima dinámicos de la obra publicada
+  se calculan en Android al aplicarla.
+- Validación local inicial: compilación de Android, unitarias de core, lint y compilación de la APK
+  de instrumentación. La instrumentación en emulador y el ejecutable de Windows se verifican en CI.

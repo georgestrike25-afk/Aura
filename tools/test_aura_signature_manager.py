@@ -9,9 +9,37 @@ from unittest.mock import patch
 from PIL import Image
 
 import aura_signature_manager as manager
+from aura_studio_project import SIZE, Project
 
 
 class GalleryWindowTest(unittest.TestCase):
+    def test_studio_and_gallery_share_window_and_render_every_panel(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = tk.Tk()
+            self.addCleanup(root.destroy)
+            errors = []
+            root.report_callback_exception = lambda *error: errors.append(error)
+            with patch.object(manager, "data_dir", return_value=Path(folder)), patch.object(manager.ManagerApp, "_connect"):
+                app = manager.ManagerApp(root)
+            project = Project("Prueba", "Bosque", Image.new("RGB", SIZE, "#354352"))
+            app.studio.accept_project(project)
+            app.show_workspace(True)
+            root.update()
+            for tab in app.studio.choice_buttons:
+                app.studio.set_tab(tab)
+                root.update()
+                if app.studio.draw_job:
+                    root.after_cancel(app.studio.draw_job)
+                    app.studio._draw_now()
+                self.assertIsNotNone(app.studio.preview_image, tab)
+            self.assertIs(app.studio.frame.winfo_toplevel(), root)
+            self.assertFalse(app.gallery_page.winfo_ismapped())
+            app.show_workspace(False)
+            root.update()
+            self.assertTrue(app.gallery_page.winfo_ismapped())
+            self.assertIs(app.studio.project, project)
+            self.assertEqual([], errors)
+
     def test_selection_double_click_and_fullscreen_zoom(self):
         with tempfile.TemporaryDirectory() as folder:
             root = tk.Tk()

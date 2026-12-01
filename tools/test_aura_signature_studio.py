@@ -1,0 +1,103 @@
+"""Contrato de Studio y publicación de Signature con un repositorio falso."""
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw
+
+import aura_signature_sync as sync
+import aura_studio_render as renderer
+from aura_studio_project import ASSET_ROOT, EFFECTS, MATERIALS, SIZE, Project, segment
+from test_aura_signature_sync import FakeRepo
+
+
+class StudioTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        path = self.root / "Obra.png"
+        source = Image.new("RGB", (360, 780), (25, 42, 65))
+        ImageDraw.Draw(source).ellipse((128, 230, 232, 624), fill=(194, 130, 55))
+        source.save(path)
+        self.project = Project.from_photo(path, "Retratos")
+        self.project.mask = Image.new("L", SIZE)
+        ImageDraw.Draw(self.project.mask).ellipse((512, 920, 928, 2496), fill=255)
+
+    def test_draft_is_portable_and_keeps_fonts_and_mask(self):
+        font_key = self.project.add_font(ASSET_ROOT / "clock_bebas.ttf", None)
+        self.project.design["clock"]["customFont"] = font_key
+        draft = self.root / "Obra.aura"
+        self.project.save(draft)
+        restored = Project.load(draft)
+        self.assertEqual(self.project.design, restored.design)
+        self.assertEqual(self.project.fonts, restored.fonts)
+        self.assertIsNone(ImageChops.difference(self.project.mask, restored.mask).getbbox())
+        self.assertIsNone(ImageChops.difference(self.project.image, restored.image).getbbox())
+
+    def test_works_publish_in_one_commit_and_updating_preserves_photo(self):
+        repo = FakeRepo()
+        gallery = sync.Gallery(repo)
+        notice = self.root / "OFL.txt"
+        notice.write_text("License notice for test.")
+        key = self.project.add_font(ASSET_ROOT / "clock_bebas.ttf", notice)
+        self.project.design["clock"]["customFont"] = key
+        work = self.project.publish(gallery, include_design=True, include_photo=True)
+        self.assertTrue(work["includePhoto"])
+        self.assertEqual(1, repo.n)
+        for path in (work["image"], work["mask"], work["thumb"]):
+            self.assertIn("signature/" + path, repo.files())
+        mask = Image.open(io.BytesIO(repo.files()["signature/" + work["mask"]]))
+        self.assertEqual(SIZE, mask.size)
+        self.assertEqual((0, 255), mask.getchannel("A").getextrema())
+        font = work["studioDesign"]["fonts"][0]
+        self.assertIn("signature/" + font["file"], repo.files())
+        self.assertIn("signature/" + font["license"], repo.files())
+
+        self.project.work_id = work["id"]
+        self.project.design["frame"]["zoom"] = 1.6
+        updated = self.project.publish(gallery, include_design=True, include_photo=False)
+        self.assertEqual(work["image"], updated["image"])
+        self.assertEqual(work["id"], updated["id"])
+        self.assertFalse(updated["includePhoto"])
+        self.assertEqual(1.6, updated["studioDesign"]["frame"]["zoom"])
+        photo_only = self.project.publish(gallery, include_design=False, include_photo=True)
+        self.assertTrue(photo_only["includePhoto"])
+        self.assertNotIn("studioDesign", photo_only)
+        self.assertEqual(1, sum(len(c["items"]) for c in repo.catalog()["collections"]))
+
+    def test_font_requires_license_for_publication(self):
+        repo = FakeRepo()
+        self.project.design["clock"]["customFont"] = self.project.add_font(ASSET_ROOT / "clock_bebas.ttf", None)
+        with self.assertRaisesRegex(ValueError, "licencia"):
+            self.project.publish(sync.Gallery(repo), True, True)
+        self.assertEqual(0, repo.n)
+
+    def test_three_distinct_proposals_and_every_material_and_atmosphere_render(self):
+        initial = renderer.alternatives(self.project, 0)
+        later = renderer.alternatives(self.project, 3)
+        self.assertNotEqual(initial, later)
+        self.assertEqual(3, len({(d["layout"], d["spread"]) for _, d in initial}))
+        base = renderer.render(self.project, 88, photo_only=True)
+        for material in MATERIALS:
+            self.project.design["clock"].update(material=material)
+            clock = renderer.render(self.project, 88)
+            self.assertIsNotNone(ImageChops.difference(base.convert("RGB"), clock.convert("RGB")).getbbox(), material)
+        for effect in EFFECTS:
+            self.project.design["atmosphere"]["effect"] = effect
+            artwork = renderer.render(self.project, 88)
+            self.assertEqual((88, 191), artwork.size, effect)
+
+    def test_seeded_selection_respects_a_foreground_stroke(self):
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("OpenCV is installed in the Windows and Linux workflows.")
+        mask = segment(self.project.image, (.20, .12, .80, .92), [(0.5, 0.55)])
+        self.assertEqual(255, mask.getpixel((720, 1700)))
+        self.assertEqual(0, mask.getpixel((100, 100)))
+
+
+if __name__ == "__main__":
+    unittest.main()

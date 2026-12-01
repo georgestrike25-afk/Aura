@@ -4,9 +4,10 @@ name: "Signature: gestor para PC"
 # «aura-signature-pc». Las pruebas de la lógica corren antes, en Linux.
 on:
   push:
-    branches: [main, aura-signature-gallery]
+    branches: [main, aura-signature-gallery, aura-signature-studio]
     paths:
       - "tools/aura_signature_*.py"
+      - "tools/aura_studio_*.py"
       - "tools/test_aura_signature*.py"
       - "tools/requirements-signature.txt"
       - ".github/workflows/signature-manager.yml"
@@ -24,9 +25,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --quiet pillow==11.0.0
+      - run: pip install --quiet pillow==11.0.0 numpy==2.2.6 opencv-python-headless==4.12.0.88
       - name: Pruebas de la lógica
-        run: cd tools && python -m unittest test_aura_signature_sync -v
+        run: cd tools && python -m unittest test_aura_signature_sync test_aura_signature_studio -v
 
   windows:
     needs: test
@@ -51,6 +52,8 @@ jobs:
             --collect-data sv_ttk --collect-all tkinterdnd2 \
             --hidden-import keyring.backends.Windows --hidden-import pystray._win32 \
             --add-data "tools/aura_signature.ico;." \
+            --add-data "app/src/main/res/font;studio-fonts" \
+            --add-data "docs/licencias/fuentes;studio-font-licenses" \
             tools/aura_signature_manager.py
           ls -la dist
       - name: Probar que arranca
@@ -66,6 +69,16 @@ jobs:
         with:
           name: AuraSignature
           path: dist/AuraSignature.exe
+      - name: Publicar ejecutable de prueba
+        if: github.ref_name == 'aura-signature-studio' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=aura-signature-studio-windows-test
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Aura Signature y Studio para Windows" --notes "Versión de prueba." --prerelease --latest=false
+          gh release upload "$tag" dist/AuraSignature.exe --clobber
       - name: Publicar en dist/ y en la versión aura-signature-pc
         if: github.ref_name == 'main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         shell: bash

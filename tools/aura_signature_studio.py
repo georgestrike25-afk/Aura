@@ -1,0 +1,893 @@
+"""Espacio Studio dentro de Aura Signature para Windows."""
+from __future__ import annotations
+
+import copy
+import re
+from pathlib import Path
+
+import tkinter as tk
+from tkinter import colorchooser, filedialog, messagebox, ttk
+
+from PIL import Image, ImageDraw, ImageOps, ImageTk
+
+import aura_studio_render as painter
+from aura_studio_project import (
+    EFFECTS, FIELDS, MATERIALS, MODES, SETS, SLOTS, Project, color_hex, defaults, from_hex, open_mask, segment,
+)
+
+SLOT_LABELS = dict(zip(SLOTS, ("Horas · decenas", "Horas · unidades", "Minutos · decenas", "Minutos · unidades")))
+TABS = ("AutoDesign", "Encuadre", "Reloj", "Dígitos", "Ajuste", "Deformar", "Materiales", "Fecha y clima", "Ambiente", "Capas", "Exportar")
+PIC_TYPES = [("Imágenes", "*.png *.jpg *.jpeg *.webp")]
+
+
+class Studio:
+    def __init__(self, parent, app, colors):
+        self.app = app
+        self.colors = colors
+        self.frame = ttk.Frame(parent)
+        self.project = None
+        self.saved = None
+        self.dirty = False
+        self.project_revision = 0
+        self.active = False
+        self.tab = "Reloj"
+        self.slot = SLOTS[0]
+        self.field = None
+        self.edit_group = "Cifra"
+        self.corner = 0
+        self.mode = "Inteligente"
+        self.radius = .026
+        self.show_mask = True
+        self.photo_only = False
+        self.zoom = 1.
+        self.preview_time = tk.StringVar(value="06:42")
+        self.preview_time.trace_add("write", lambda *_: self.draw())
+        self.color_target = None
+        self.pending = None
+        self.draw_job = None
+        self.drag = None
+        self.preview_bounds = None
+        self.preview_image = None
+        self.image_layer = None
+        self.thumbnail_images = []
+        self.undo_stack = []
+        self.redo_stack = []
+        self.proposal_round = 0
+        self.choice_buttons = {}
+        self.phase = 0.
+        self.show_motion = False
+        self.motion_job = None
+        self._build()
+
+    def _build(self):
+        toolbar = ttk.Frame(self.frame, padding=(14, 10))
+        toolbar.pack(fill="x")
+        self.title = ttk.Label(toolbar, text="Studio", style="Title.TLabel")
+        self.title.pack(side="left")
+        for label, fn in (
+            ("Guardar proyecto", self.save), ("Abrir proyecto", self.load), ("Abrir foto", self.open_photo),
+            ("Rehacer", self.redo), ("Deshacer", self.undo),
+        ):
+            ttk.Button(toolbar, text=label, command=fn).pack(side="right", padx=3)
+        tabs = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
+        tabs.pack(fill="x")
+        for name in TABS:
+            button = ttk.Button(tabs, text=name, command=lambda n=name: self.set_tab(n))
+            button.pack(side="left", expand=True, fill="x", padx=1)
+            self.choice_buttons[name] = button
+        body = ttk.Frame(self.frame, padding=(12, 0, 12, 10))
+        body.pack(fill="both", expand=True)
+        left = ttk.Frame(body, width=190, padding=(10, 8), style="Sidebar.TFrame")
+        left.pack(side="left", fill="y")
+        left.pack_propagate(False)
+        self.layers = ttk.Frame(left, style="Sidebar.TFrame")
+        self.layers.pack(fill="both", expand=True)
+
+        right = ttk.Frame(body, width=300)
+        right.pack(side="right", fill="y", padx=(10, 0))
+        right.pack_propagate(False)
+        self.publish_button = ttk.Button(right, text="Publicar en Signature", style="Accent.TButton", command=self.publish)
+        self.publish_button.pack(side="bottom", fill="x", pady=(8, 0))
+        self.settings_canvas = tk.Canvas(right, bg=self.colors["bg"], highlightthickness=0, borderwidth=0)
+        settings_scroll = ttk.Scrollbar(right, orient="vertical", command=self.settings_canvas.yview)
+        self.settings_canvas.configure(yscrollcommand=settings_scroll.set)
+        settings_scroll.pack(side="right", fill="y")
+        self.settings_canvas.pack(fill="both", expand=True)
+        self.controls = ttk.Frame(self.settings_canvas, padding=(8, 5, 8, 10))
+        controls_window = self.settings_canvas.create_window((0, 0), anchor="nw", window=self.controls)
+        self.controls.bind("<Configure>", lambda _: self.settings_canvas.configure(scrollregion=self.settings_canvas.bbox("all")))
+        self.settings_canvas.bind("<Configure>", lambda e: self.settings_canvas.itemconfigure(controls_window, width=e.width))
+
+        middle = ttk.Frame(body)
+        middle.pack(fill="both", expand=True, padx=(10, 0))
+        footer = ttk.Frame(middle)
+        footer.pack(side="bottom", pady=(7, 0))
+        self.zoom_label = ttk.Label(footer, text="100%")
+        ttk.Button(footer, text="−", width=3, command=lambda: self.zoom_by(.8)).pack(side="left")
+        self.zoom_label.pack(side="left", padx=6)
+        ttk.Button(footer, text="+", width=3, command=lambda: self.zoom_by(1.25)).pack(side="left")
+        ttk.Button(footer, text="Ajustar", command=self.reset_zoom).pack(side="left", padx=6)
+        ttk.Label(footer, text="Hora de prueba").pack(side="left", padx=(14, 5))
+        ttk.Entry(footer, textvariable=self.preview_time, width=6).pack(side="left")
+        self.canvas = tk.Canvas(middle, bg="#0C1014", highlightthickness=0)
+        self.canvas.pack(fill="both", expand=True)
+        self.canvas.bind("<Configure>", lambda _: self.draw())
+        self.canvas.bind("<ButtonPress-1>", self._press)
+        self.canvas.bind("<B1-Motion>", self._move)
+        self.canvas.bind("<ButtonRelease-1>", self._release)
+        for event in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.canvas.bind(event, self._wheel_zoom)
+
+    def activate(self, active):
+        self.active = active
+        if active:
+            self.refresh()
+        else:
+            self.stop_motion()
+
+    def accept_project(self, project, path=None):
+        self.project_revision += 1
+        self.project = project
+        self.saved = path
+        self.dirty = False
+        self.proposal_round = 0
+        self.undo_stack.clear()
+        self.redo_stack.clear()
+        self.zoom = 1.
+        self.zoom_label.configure(text="100%")
+        self.refresh()
+
+    def can_replace(self):
+        return not self.dirty or messagebox.askyesno("Aura Signature", "¿Abrir otro proyecto? Hay cambios sin guardar.", parent=self.app.root)
+
+    def open_photo(self, path=None):
+        if not self.can_replace():
+            return
+        path = path or filedialog.askopenfilename(title="Abrir fotografía en Studio", filetypes=PIC_TYPES)
+        if not path:
+            return
+        try:
+            collection = self.app._current()
+            self.accept_project(Project.from_photo(Path(path), collection["title"] if collection else "Creaciones"))
+        except (OSError, ValueError) as error:
+            self.error(error)
+
+    def load(self):
+        if not self.can_replace():
+            return
+        file = filedialog.askopenfilename(filetypes=[("Proyecto Aura", "*.aura")], title="Abrir proyecto")
+        if file:
+            try:
+                self.accept_project(Project.load(Path(file)), Path(file))
+            except Exception as error:
+                self.error(error)
+
+    def save(self):
+        if self.project is None:
+            return
+        path = self.saved or filedialog.asksaveasfilename(initialfile=self.project.title, defaultextension=".aura",
+                                                         filetypes=[("Proyecto Aura", "*.aura")], title="Guardar proyecto")
+        if not path:
+            return
+        try:
+            self.project.save(Path(path))
+            self.saved = Path(path)
+            self.dirty = False
+            self.app.log(f"Proyecto guardado en {self.saved.name}.")
+        except (OSError, ValueError) as error:
+            self.error(error)
+
+    def error(self, error):
+        messagebox.showerror("Aura Signature", str(error), parent=self.app.root)
+
+    def _snapshot(self):
+        return copy.deepcopy(self.project.design), self.project.mask
+
+    def remember(self):
+        self.undo_stack.append(self._snapshot())
+        self.undo_stack = self.undo_stack[-12:]
+        self.redo_stack.clear()
+        self.dirty = True
+
+    def undo(self):
+        if self.undo_stack:
+            self.redo_stack.append(self._snapshot())
+            self.project.design, self.project.mask = self.undo_stack.pop()
+            self.dirty = True
+            self.refresh()
+
+    def redo(self):
+        if self.redo_stack:
+            self.undo_stack.append(self._snapshot())
+            self.project.design, self.project.mask = self.redo_stack.pop()
+            self.dirty = True
+            self.refresh()
+
+    def set_tab(self, tab):
+        self.tab = tab
+        if tab != "Ambiente":
+            self.stop_motion()
+        self.refresh()
+
+    def refresh(self):
+        self.title.configure(text=self.project.title if self.project else "Studio")
+        for name, button in self.choice_buttons.items():
+            button.configure(style="Accent.TButton" if name == self.tab else "TButton")
+        self.publish_button.configure(state="normal" if self.project else "disabled")
+        for widget in self.layers.winfo_children():
+            widget.destroy()
+        ttk.Label(self.layers, text="Capas", style="Sidebar.TLabel").pack(anchor="w", pady=(0, 12))
+        if self.project:
+            ttk.Button(self.layers, text="Protagonista", command=lambda: self.set_tab("Capas")).pack(fill="x", pady=2)
+            ttk.Button(self.layers, text="Reloj", command=lambda: self.set_tab("Reloj")).pack(fill="x", pady=2)
+            if self.project.design["clock"].get("artistic", {}).get("enabled"):
+                for slot in reversed(self.project.design["clock"]["artistic"].get("order", SLOTS)):
+                    ttk.Button(self.layers, text=SLOT_LABELS[slot], style="Accent.TButton" if self.tab == "Dígitos" and slot == self.slot else "TButton",
+                               command=lambda s=slot: self.select_slot(s)).pack(fill="x", padx=(12, 0), pady=2)
+            ttk.Button(self.layers, text="Fotografía", command=lambda: self.set_tab("Encuadre")).pack(fill="x", pady=2)
+            ttk.Button(self.layers, text="Editar máscara", command=lambda: self.set_tab("Capas")).pack(side="bottom", fill="x")
+        if self.render_controls():
+            self.settings_canvas.yview_moveto(0)
+        self.draw()
+
+    def render_controls(self):
+        for widget in self.controls.winfo_children():
+            widget.destroy()
+        self.thumbnail_images.clear()
+        ttk.Label(self.controls, text=self.tab, style="Sidebar.TLabel").pack(anchor="w", pady=(0, 10))
+        if self.project is None:
+            ttk.Label(self.controls, text="Abrí una foto o un proyecto para empezar.", wraplength=240).pack(anchor="w")
+            return False
+        handlers = (
+            self.autodesign_controls, self.frame_controls, self.clock_controls, self.digit_controls,
+            self.adjust_controls, self.warp_controls, self.material_controls, self.info_controls,
+            self.atmosphere_controls, self.mask_controls, self.export_controls,
+        )
+        handlers[TABS.index(self.tab)]()
+        return True
+
+    def button(self, label, command):
+        ttk.Button(self.controls, text=label, command=command).pack(fill="x", pady=3)
+
+    def choice(self, label, options, value, callback):
+        box_labels = list(options.values())
+        if label:
+            ttk.Label(self.controls, text=label).pack(anchor="w", pady=(7, 1))
+        combo = ttk.Combobox(self.controls, values=box_labels, state="readonly")
+        combo.set(options.get(value, ""))
+        combo.pack(fill="x", pady=(0, 4))
+        combo.bind("<<ComboboxSelected>>", lambda _: callback(list(options)[combo.current()]))
+
+    def select(self, label, options, obj, key, default, refresh=True):
+        self.choice(label, options, obj.get(key, default), lambda v: self.set_value(obj, key, v, refresh))
+
+    def set_value(self, obj, key, value, refresh=False):
+        if obj.get(key) == value:
+            return
+        self.remember()
+        obj[key] = value
+        if refresh:
+            position = self.settings_canvas.yview()[0]
+            self.refresh()
+            self.settings_canvas.update_idletasks()
+            self.settings_canvas.yview_moveto(position)
+        else:
+            self.draw()
+
+    def toggle(self, label, obj, key, default=False, refresh=False):
+        var = tk.BooleanVar(value=obj.get(key, default))
+        ttk.Checkbutton(self.controls, text=label, variable=var,
+                        command=lambda: self.set_value(obj, key, var.get(), refresh)).pack(anchor="w", pady=4)
+
+    def slider(self, label, obj, key, default, lower, upper, step, suffix=""):
+        row = ttk.Frame(self.controls)
+        row.pack(fill="x", pady=(5, 0))
+        ttk.Label(row, text=label).pack(side="left")
+        value = obj.get(key, default)
+        var = tk.StringVar()
+        ttk.Label(row, textvariable=var, style="Muted.TLabel").pack(side="right")
+        def format_value(v):
+            return f"{v:.{0 if step >= 1 else 3}f}".rstrip("0").rstrip(".") + suffix if step < 1 else f"{v:.0f}{suffix}"
+        var.set(format_value(value))
+        control = ttk.Scale(self.controls, from_=lower, to=upper, orient="horizontal")
+        control.set(value)
+        control.pack(fill="x", pady=(0, 4))
+        changing = False
+        def update(raw):
+            nonlocal changing
+            new = round(round(float(raw) / step)*step, 5)
+            if step >= 1:
+                new = round(new)
+            if not changing:
+                self.remember()
+                changing = True
+            obj[key] = new
+            var.set(format_value(new))
+            self.draw()
+        def finish(_):
+            nonlocal changing
+            changing = False
+        control.configure(command=update)
+        control.bind("<ButtonRelease-1>", finish)
+        control.bind("<KeyRelease>", finish)
+
+    def textbox(self, label, obj, key, fallback):
+        ttk.Label(self.controls, text=label).pack(anchor="w", pady=(6, 1))
+        value = tk.StringVar(value=obj.get(key, fallback))
+        entry = ttk.Entry(self.controls, textvariable=value)
+        entry.pack(fill="x")
+        for event in ("<FocusOut>", "<Return>"):
+            entry.bind(event, lambda _: self.set_value(obj, key, value.get()))
+
+    def color_control(self, obj, key="color", label="Color"):
+        ttk.Label(self.controls, text=label).pack(anchor="w", pady=(7, 2))
+        row = ttk.Frame(self.controls)
+        row.pack(fill="x")
+        current = obj.get(key)
+        current_hex = color_hex(-1 if current is None else current)
+        var = tk.StringVar(value=current_hex)
+        def assign(value):
+            if re.fullmatch(r"#[a-fA-F0-9]{6}", value):
+                self.set_value(obj, key, from_hex(value))
+                var.set(value.upper())
+                swatch.configure(bg=value, activebackground=value)
+        swatch = tk.Button(row, bg=current_hex, activebackground=current_hex, width=4,
+                           command=lambda: assign(colorchooser.askcolor(current_hex, parent=self.app.root)[1] or ""))
+        swatch.pack(side="left")
+        entry = ttk.Entry(row, textvariable=var, width=9)
+        entry.pack(side="left", padx=6)
+        entry.bind("<Return>", lambda _: assign(var.get()))
+        entry.bind("<FocusOut>", lambda _: assign(var.get()))
+        def pick():
+            self.color_target = assign
+            self.canvas.configure(cursor="crosshair")
+            self.app.log("Tocá un punto de la fotografía para tomar su color.")
+        ttk.Button(row, text="Cuentagotas", command=pick).pack(side="left")
+
+    def choose_font(self, obj, key):
+        options = {None: "Predeterminada", **painter.fonts(), **{"user:" + k: f[0] for k, f in self.project.fonts.items()}}
+        self.select("Tipografía", options, obj, key, None)
+        def load():
+            picked = filedialog.askopenfilename(title="Importar tipografía", filetypes=[("Fuentes", "*.ttf *.otf")])
+            if not picked:
+                return
+            license_file = None
+            if messagebox.askyesno("Importar tipografía", "¿Tenés el texto de una licencia que permite uso comercial y redistribución? Podés adjuntarlo ahora.", parent=self.app.root):
+                license_file = filedialog.askopenfilename(title="Elegí el texto de licencia", filetypes=[("Texto", "*.txt"), ("Todos", "*")])
+            try:
+                key_id = self.project.add_font(Path(picked), Path(license_file) if license_file else None)
+                self.set_value(obj, key, key_id, True)
+            except (OSError, ValueError) as error:
+                self.error(error)
+        self.button("Importar TTF / OTF", load)
+
+    def clock_controls(self):
+        obj = self.project.design["clock"]
+        self.choose_font(obj, "customFont")
+        self.select("Formato", {"SYSTEM": "Del sistema", "H12": "12 horas", "H24": "24 horas"}, obj, "hourFormat", "SYSTEM")
+        self.select("Orientación", {"HORIZONTAL": "Horizontal", "VERTICAL": "Vertical"}, obj, "layout", "HORIZONTAL")
+        self.toggle("Dos puntos", obj, "showColon", True)
+        self.toggle("Horas en negrita", obj, "boldHours", True)
+        self.color_control(obj)
+        self.slider("Tamaño", obj, "size", .28, .1, .5, .005)
+        self.slider("Espaciado", obj, "letterSpacing", 0., -.1, .4, .005)
+        self.slider("Opacidad", obj, "opacity", 100, 0, 100, 1, "%")
+
+    def frame_controls(self):
+        frame = self.project.design.setdefault("frame", {})
+        self.slider("Zoom de la foto", frame, "zoom", 1., 1., 5., .025)
+        self.slider("Desplazamiento X", frame, "offsetX", 0., -1., 1., .005)
+        self.slider("Desplazamiento Y", frame, "offsetY", 0., -1., 1., .005)
+        self.button("Restablecer encuadre", lambda: self.set_value(self.project.design, "frame", defaults()["frame"], True))
+        self.button("Comparar foto y diseño", self.toggle_original)
+
+    def toggle_original(self):
+        self.photo_only = not self.photo_only
+        self.draw()
+
+    def select_slot(self, slot):
+        self.slot = slot
+        self.set_tab("Dígitos")
+
+    def digit_controls(self):
+        art = self.project.design["clock"].setdefault("artistic", {})
+        self.toggle("Dígitos independientes", art, "enabled", False, True)
+        if not art.get("enabled"):
+            return
+        self.choice("Posición del dígito", SLOT_LABELS, self.slot, self.select_slot)
+        digit = art.setdefault("digits", {}).setdefault(self.slot, {})
+        self.toggle("Bloquear", digit, "locked", False, True)
+        self.toggle("Ocultar", digit, "hidden", False)
+        if digit.get("locked"):
+            return
+        for key, label, default, lo, hi, step in (
+            ("offsetX", "Posición X", 0., -1., 1., .005), ("offsetY", "Posición Y", 0., -1., 1., .005),
+            ("scaleX", "Ancho", 1., .25, 3., .01), ("scaleY", "Alto", 1., .25, 3., .01),
+            ("rotation", "Rotación", 0., -180, 180, 1), ("skewX", "Inclinación", 0., -1, 1, .01),
+            ("opacity", "Opacidad", 100, 0, 100, 1),
+        ):
+            self.slider(label, digit, key, default, lo, hi, step)
+        self.color_control(digit)
+        self.choose_font(digit, "fontId")
+        self.select("Material", {None: "Como el reloj", **{k: v[0] for k, v in MATERIALS.items()}}, digit, "material", None)
+        self.slider("Intensidad", digit, "intensity", 70, 0, 100, 1, "%")
+        self.select("Profundidad", {"INHERIT": "Como el reloj", "BEHIND_SUBJECT": "Detrás del sujeto",
+                                     "IN_FRONT_OF_SUBJECT": "Delante del sujeto"}, digit, "depth", "INHERIT")
+        def move_layer(step):
+            order = list(art.get("order", SLOTS))
+            index = order.index(self.slot)
+            other = max(0, min(len(order)-1, index+step))
+            order[index], order[other] = order[other], order[index]
+            self.set_value(art, "order", order, True)
+        self.button("Subir capa", lambda: move_layer(1))
+        self.button("Bajar capa", lambda: move_layer(-1))
+        self.button("Restablecer dígito", lambda: self.set_value(art["digits"], self.slot, {}, True))
+
+    def adjust_controls(self):
+        d = self.project.design["clock"]
+        for key, label, value, low, high, step in (
+            ("stretchX", "Ancho", 1., .5, 2.5, .01), ("stretchY", "Alto", 1., .5, 2.5, .01),
+            ("size", "Tamaño", .28, .1, .5, .005), ("spread", "Separación", 0., 0., 1., .01),
+            ("rotation", "Rotación", 0., -45, 45, .5), ("centerX", "Posición X", .5, 0, 1, .005),
+            ("centerY", "Posición Y", .3, 0, 1, .005),
+        ):
+            self.slider(label, d, key, value, low, high, step)
+        self.button("Separar hasta los bordes", lambda: self.set_value(d, "spread", 1., True))
+
+    def warp_controls(self):
+        clock = self.project.design["clock"]
+        current = list(clock.get("warp") or [0.] * 8)
+        def setcorner(value):
+            self.corner = value
+            self.refresh()
+        self.choice("Esquina", dict(enumerate(("Superior izquierda", "Superior derecha", "Inferior derecha", "Inferior izquierda"))), self.corner, setcorner)
+        for axis, label in enumerate(("Desplazamiento X", "Desplazamiento Y")):
+            index = self.corner * 2 + axis
+            proxy = {"value": current[index]}
+            self.slider(label, proxy, "value", 0., -.4, .4, .005)
+            control = self.controls.winfo_children()[-1]
+            command = control.cget("command")
+            def place(raw, i=index, cmd=command):
+                raw = float(raw)
+                self.app.root.tk.call(cmd, raw)
+                values = list(clock.get("warp") or [0.] * 8)
+                values[i] = round(raw, 3)
+                clock["warp"] = values
+            control.configure(command=place)
+        self.button("Perspectiva izquierda", lambda: self.set_value(clock, "warp", [0., .06, 0., 0., 0., 0., 0., -.06], True))
+        self.button("Perspectiva derecha", lambda: self.set_value(clock, "warp", [0., 0., 0., .06, 0., -.06, 0., 0.], True))
+        self.button("Quitar deformación", lambda: self.set_value(clock, "warp", [], True))
+
+    def material_controls(self):
+        clock = self.project.design["clock"]
+        def apply(value):
+            self.remember()
+            clock["material"] = value
+            clock.update(zip(("shadow", "depth", "bevel", "reflection", "glow"), MATERIALS[value][1:]))
+            self.refresh()
+        self.choice("Acabado", {k: v[0] for k, v in MATERIALS.items()}, clock.get("material", "METAL"), apply)
+        self.color_control(clock, "accentColor", "Color de acento")
+        for key, label, default, lower, upper in (
+            ("elementIntensity", "Intensidad", 70, 0, 100), ("textureScale", "Textura", 50, 0, 100),
+            ("opacity", "Opacidad", 100, 0, 100), ("lightAngle", "Dirección de la luz", 225, 0, 359),
+            ("shadow", "Sombra", 55, 0, 100), ("depth", "Relieve", 40, 0, 100),
+            ("bevel", "Bisel", 45, 0, 100), ("reflection", "Reflejo", 35, 0, 100),
+            ("glow", "Brillo", 0, 0, 100), ("chameleon", "Mimetización", 0, 0, 100),
+            ("chameleonLift", "Luz del camuflaje", 25, -100, 100),
+        ):
+            self.slider(label, clock, key, default, lower, upper, 1)
+
+    def info_controls(self):
+        clock = self.project.design["clock"]
+        mode = clock.get("informationMode") or "ORIGINAL"
+        self.select("Modo", {k: v[0] for k, v in MODES.items()}, clock, "informationMode", mode)
+        if mode == "PURE":
+            return
+        if mode == "ORIGINAL":
+            self.toggle("Fecha", clock, "showDate", True)
+            self.toggle("Clima", clock, "showWeather", True)
+            self.select("Formato de fecha", {"TEXT": "Palabras", "NUMERIC": "dd/mm/aaaa",
+                                             "WEEKDAY_NUMERIC": "Día y número"}, clock, "dateStyle", "TEXT")
+        def choose(value):
+            def score(set_id):
+                items = painter.info_styles(self.project, mode, set_id).values()
+                width, height = self.project.image.size
+                photo = self.project.image.convert("L")
+                cy = clock.get("centerY", .3)
+                total = 0.
+                for s in items:
+                    x, y = round(width*s["x"]), round(height*s["y"])
+                    area = photo.crop((max(0, x-100), max(0, y-35), min(width, x+100), min(height, y+35)))
+                    total += abs(s["y"]-cy)*150 - painter.ImageStat.Stat(area).stddev[0]
+                return total
+            actual = max(SETS, key=score) if value is None else value
+            arr = copy.deepcopy(clock.get("informationArrangement") or {"styles": {}})
+            arr.update(set=actual, automatic=value is None)
+            arr["styles"][mode] = painter.info_styles(self.project, mode, actual)
+            self.set_value(clock, "informationArrangement", arr, True)
+        arr = clock.get("informationArrangement") or {}
+        self.choice("Conjunto", {k: f"Conjunto {i}" for i, k in enumerate(SETS, 1)}, arr.get("set"), choose)
+        self.button("Elegir conjunto automáticamente", lambda: choose(None))
+        choices = {k: FIELDS[k] for k in MODES[mode][1]}
+        self.field = self.field if self.field in choices else next(iter(choices))
+        def select_field(value):
+            self.field = value
+            self.refresh()
+        self.choice("Campo", choices, self.field, select_field)
+        styles = arr["styles"].setdefault(mode, {}) if arr else clock.setdefault("informationStyles", {})
+        field = styles.setdefault(self.field, {})
+        self.toggle("Visible", field, "visible", True)
+        self.choose_font(field, "fontId")
+        self.color_control(field)
+        self.select("Alineación", {"LEFT": "Izquierda", "CENTER": "Centro", "RIGHT": "Derecha"}, field, "alignment", "CENTER")
+        for key, label, default, lo, hi, step in (
+            ("x", "Posición X", .5, 0, 1, .005), ("y", "Posición Y", .13, 0, 1, .005),
+            ("size", "Tamaño", .04, .015, .1, .001), ("opacity", "Opacidad", 90, 0, 100, 1),
+        ):
+            self.slider(label, field, key, default, lo, hi, step)
+
+    def atmosphere_controls(self):
+        a = self.project.design.setdefault("atmosphere", {})
+        self.toggle("Ambiente activo", a, "enabled", True)
+        self.select("Efecto", EFFECTS, a, "effect", "NONE")
+        self.slider("Intensidad", a, "intensity", 50, 0, 100, 1, "%")
+        self.toggle("Animar en el teléfono", a, "animate", True)
+        self.toggle("Seguir clima real en el teléfono", a, "followWeather")
+        self.toggle("Luz según la hora", a, "timeLight")
+        self.slider("Fuerza de la luz", a, "timeLightStrength", 50, 0, 100, 1, "%")
+        self.button("Detener animación" if self.show_motion else "Previsualizar animación", self.toggle_motion)
+
+    def toggle_motion(self):
+        if self.show_motion:
+            self.stop_motion()
+        else:
+            self.show_motion = True
+            self._animate()
+        self.render_controls()
+
+    def _animate(self):
+        self.motion_job = None
+        if self.show_motion and self.active:
+            self.phase += .24
+            self.draw(delay=0)
+            self.motion_job = self.frame.after(240, self._animate)
+
+    def stop_motion(self):
+        self.show_motion = False
+        self.phase = 0.
+        if self.motion_job is not None:
+            self.frame.after_cancel(self.motion_job)
+            self.motion_job = None
+
+    def mask_controls(self):
+        self.button("Detectar sujeto automáticamente", lambda: self.run_segmentation())
+        self.button("Importar máscara PNG", self.import_mask)
+        self.choice("Herramienta", {name: name for name in ("Inteligente", "Rectángulo", "Pincel", "Borrador")}, self.mode, self.set_mask_mode)
+        widths = {"radius": self.radius}
+        self.slider("Radio de pincel", widths, "radius", .026, .004, .14, .001)
+        control = self.controls.winfo_children()[-1]
+        control.bind("<ButtonRelease-1>", lambda _: setattr(self, "radius", widths["radius"]), add="+")
+        mask_settings = self.project.design.setdefault("maskSettings", {})
+        self.slider("Suavizado", mask_settings, "feather", 4, 0, 30, 1)
+        self.slider("Expandir / contraer", mask_settings, "grow", 0, -20, 20, 1)
+        self.toggle("Invertir máscara", mask_settings, "inverted")
+        self.toggle("Reloj detrás del sujeto", self.project.design["clock"], "behindSubject", True)
+        self.button("Ocultar guía de máscara" if self.show_mask else "Mostrar guía de máscara", self.toggle_mask)
+        self.button("Quitar máscara", lambda: self.replace_mask(None))
+
+    def set_mask_mode(self, mode):
+        self.mode = mode
+
+    def toggle_mask(self):
+        self.show_mask = not self.show_mask
+        self.refresh()
+
+    def import_mask(self):
+        path = filedialog.askopenfilename(title="Elegí una máscara para la foto", filetypes=[("Máscara PNG", "*.png")])
+        if path:
+            try:
+                self.replace_mask(open_mask(Path(path)))
+            except OSError as error:
+                self.error(error)
+
+    def replace_mask(self, result):
+        self.remember()
+        self.project.mask = result
+        self.refresh()
+
+    def run_segmentation(self, bounds=None, seed=None):
+        project = self.project
+        revision = self.project_revision
+        def finished(result):
+            if self.project_revision == revision:
+                self.replace_mask(result)
+        self.app.studio_job("Buscando bordes del protagonista…",
+                            lambda: segment(project.image, bounds, seed, project.mask), finished)
+
+    def export_controls(self):
+        self.button("Exportar diseño PNG", lambda: self.export(False))
+        self.button("Exportar solo foto", lambda: self.export(True))
+        self.button("Comparar foto y diseño", self.toggle_original)
+
+    def export(self, photo_only):
+        path = filedialog.asksaveasfilename(initialfile=self.project.title, defaultextension=".png",
+                                            filetypes=[("PNG", "*.png")], title="Exportar composición")
+        if path:
+            project = copy.copy(self.project)
+            project.design = copy.deepcopy(project.design)
+            hour = self.hour()
+            def save():
+                painter.render(project, 1440, hour, photo_only=photo_only).save(path)
+            self.app.studio_job("Exportando composición…", save, lambda _: self.app.log(f"Exportado a {Path(path).name}."))
+
+    def autodesign_controls(self):
+        self.button("Generar alternativas", self.new_proposals)
+        self.button("Aura Fusion · armonizar", self.harmonize)
+        for label, proposal in painter.alternatives(self.project, self.proposal_round):
+            project = copy.copy(self.project)
+            project.design = {**project.design, "clock": {**project.design["clock"], **proposal}}
+            thumbnail = ImageTk.PhotoImage(painter.render(project, 90, self.hour()))
+            self.thumbnail_images.append(thumbnail)
+            ttk.Button(self.controls, text=label, image=thumbnail, compound="left",
+                       command=lambda d=project.design["clock"]: self.set_value(self.project.design, "clock", d, True)).pack(fill="x", pady=3)
+
+    def new_proposals(self):
+        self.proposal_round += 3
+        self.render_controls()
+
+    def harmonize(self):
+        color = self.project.image.resize((1, 1)).getpixel((0, 0))
+        self.remember()
+        accent = tuple(round(c*.58 + 242*.42) for c in color)
+        clock = self.project.design["clock"]
+        clock["accentColor"] = from_hex("".join(f"{c:02x}" for c in accent))
+        clock["color"] = from_hex("EEE8E1" if sum(color)/3 < 148 else "30343A")
+        self.refresh()
+
+    def publish(self):
+        if not self.app.gallery:
+            self.app.settings()
+            return
+        project = self.project
+        popup = tk.Toplevel(self.app.root)
+        popup.title("Publicar en Signature")
+        popup.transient(self.app.root)
+        popup.grab_set()
+        popup.columnconfigure(1, weight=1)
+        preview = ImageTk.PhotoImage(painter.render(project, 130, self.hour()))
+        art = ttk.Label(popup, image=preview, padding=12)
+        art.image = preview
+        art.grid(row=0, column=0, rowspan=6, sticky="n")
+        title = tk.StringVar(value=project.title)
+        collection = tk.StringVar(value=project.collection)
+        ttk.Label(popup, text="Título").grid(row=0, column=1, sticky="sw", padx=12, pady=(12, 2))
+        ttk.Entry(popup, textvariable=title, width=32).grid(row=1, column=1, sticky="ew", padx=12)
+        ttk.Label(popup, text="Colección").grid(row=2, column=1, sticky="sw", padx=12, pady=(8, 2))
+        ttk.Combobox(popup, textvariable=collection, state="disabled" if project.work_id else "normal",
+                     values=[c["title"] for c in self.app.gallery.collections()]).grid(row=3, column=1, sticky="ew", padx=12)
+        with_clock = tk.BooleanVar(value=project.include_design)
+        with_photo = tk.BooleanVar(value=project.include_photo)
+        checks = ttk.Frame(popup)
+        checks.grid(row=4, column=1, sticky="w", padx=12)
+        ttk.Checkbutton(checks, text="Con reloj", variable=with_clock).pack(anchor="w")
+        ttk.Checkbutton(checks, text="Solo fondo", variable=with_photo).pack(anchor="w")
+        revision = self.project_revision
+        gallery = self.app.gallery
+        def commit():
+            if not title.get().strip() or not collection.get().strip() or not (with_clock.get() or with_photo.get()):
+                messagebox.showinfo("Publicar en Signature", "Completá el título, la colección y al menos una opción de publicación.", parent=popup)
+                return
+            self.pending = revision
+            project.title, project.collection = title.get().strip(), collection.get().strip()
+            project.include_design, project.include_photo = with_clock.get(), with_photo.get()
+            self.dirty = True
+            snapshot = copy.copy(project)
+            snapshot.design = copy.deepcopy(project.design)
+            snapshot.fonts = dict(project.fonts)
+            popup.destroy()
+            self.publish_button.configure(state="disabled")
+            def complete(work):
+                project.work_id = work["id"]
+                self.app.log(f"Se publicó «{work['title']}» en Signature.")
+                self.app._render_collections()
+                if self.project_revision == revision:
+                    self.refresh()
+            def done():
+                self.pending = None
+                if self.project is not None:
+                    self.publish_button.configure(state="normal")
+            self.app.studio_job("Publicando la obra y sus ajustes…",
+                                lambda: snapshot.publish(gallery, snapshot.include_design, snapshot.include_photo),
+                                complete, done)
+        ttk.Button(popup, text="Publicar", style="Accent.TButton", command=commit).grid(row=5, column=1, sticky="ew", padx=12, pady=12)
+
+    def hour(self):
+        value = self.preview_time.get()
+        return value if re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", value) else "06:42"
+
+    def reset_zoom(self):
+        self.zoom = 1.
+        self.zoom_label.configure(text="100%")
+        self.draw()
+
+    def zoom_by(self, multiplier):
+        self.zoom = max(.5, min(2.5, self.zoom*multiplier))
+        self.zoom_label.configure(text=f"{self.zoom:.0%}")
+        self.draw()
+
+    def _wheel_zoom(self, event):
+        self.zoom_by(1.15 if event.num == 4 or event.delta > 0 else 1/1.15)
+        return "break"
+
+    def scroll_controls(self, event):
+        widget = str(event.widget)
+        if not self.active or not (widget == str(self.settings_canvas) or widget.startswith(str(self.controls))):
+            return False
+        delta = -1 if event.num == 4 or event.delta > 0 else 1
+        self.settings_canvas.yview_scroll(delta, "units")
+        return True
+
+    def draw(self, delay=65):
+        if not self.active:
+            return
+        if self.draw_job is not None:
+            self.frame.after_cancel(self.draw_job)
+        self.draw_job = self.frame.after(delay, self._draw_now)
+
+    def _draw_now(self):
+        self.draw_job = None
+        if not self.active:
+            return
+        self.canvas.delete("all")
+        w, h = self.canvas.winfo_width(), self.canvas.winfo_height()
+        if self.project is None or w < 10 or h < 10:
+            self.canvas.create_text(w/2, h/2, text="Abrí una foto para diseñar", fill=self.colors["muted"])
+            return
+        base = min((w-24), (h-24)*6/13)
+        width = max(40, min(900, round(base*self.zoom)))
+        hour = self.hour()
+        photo = painter.render(self.project, min(width, 540), hour, self.phase,
+                               photo_only=self.photo_only, show_mask=self.tab == "Capas" and self.show_mask)
+        height = round(width*13/6)
+        if photo.size != (width, height):
+            photo = photo.resize((width, height), Image.Resampling.LANCZOS)
+        self.preview_image = ImageTk.PhotoImage(photo)
+        left, top = (w-width)/2, (h-height)/2
+        self.preview_bounds = left, top, width, height
+        self.canvas.create_image(left, top, image=self.preview_image, anchor="nw")
+        if self.tab == "Dígitos" and not self.photo_only:
+            obj = self.project.design["clock"]
+            pivot, _, runs = painter.runs(self.project, (width, height), hour)
+            selected = next((r for r in runs if r[0] == self.slot and not r[5].get("hidden")), None)
+            if selected:
+                _, text, x, y, font, style = selected
+                ax, ay = obj.get("stretchX", 1.), obj.get("stretchY", 1.)
+                cx = pivot[0] + (x+font.getlength(text)/2-pivot[0]+style.get("offsetX", 0)*width)*ax
+                cy = pivot[1] + (y-font.size*.35-pivot[1]+style.get("offsetY", 0)*height)*ay
+                sx = font.getlength(text)*ax*style.get("scaleX", 1)/2
+                sy = font.size*.36*ay*style.get("scaleY", 1)
+                self.canvas.create_rectangle(left+cx-sx, top+cy-sy, left+cx+sx, top+cy+sy,
+                                             outline=self.colors["accent"], dash=(3, 3))
+        if self.tab == "Deformar" and not self.photo_only:
+            self._draw_corners(left, top, width, height)
+
+    def _draw_corners(self, left, top, width, height):
+        _, _, runs = painter.runs(self.project, (width, height), self.hour())
+        if not runs:
+            return
+        x0 = min(run[2] for run in runs)
+        x1 = max(run[2]+run[4].getlength(run[1]) for run in runs)
+        y0 = min(run[3]-run[4].size*.73 for run in runs)
+        y1 = max(run[3] for run in runs)
+        center, _, _ = painter.runs(self.project, (width, height), self.hour())
+        clock = self.project.design["clock"]
+        corners = (clock.get("warp") or [0.] * 8)
+        self.corner_positions = []
+        for index, (x, y) in enumerate(((x0,y0), (x1,y0), (x1,y1), (x0,y1))):
+            x = left+center[0]+(x-center[0])*clock.get("stretchX", 1.)+corners[index*2]*width
+            y = top+center[1]+(y-center[1])*clock.get("stretchY", 1.)+corners[index*2+1]*height
+            self.corner_positions.append((x, y))
+            self.canvas.create_rectangle(x-4, y-4, x+4, y+4, outline=self.colors["accent"], fill=self.colors["accent"])
+
+    def _ratio(self, event):
+        left, top, w, h = self.preview_bounds
+        return (event.x-left)/w, (event.y-top)/h
+
+    def _source(self, x, y):
+        frame = self.project.design.get("frame", {})
+        zoom = frame.get("zoom", 1.)
+        margin = (zoom-1)/2
+        def shift(value):
+            return min(margin, max(-margin, value))
+        return (
+            max(0., min(.999, (x+margin-shift(frame.get("offsetX", 0)))/zoom)),
+            max(0., min(.999, (y+margin-shift(frame.get("offsetY", 0)))/zoom)),
+        )
+
+    def _press(self, event):
+        if not (self.project and self.preview_bounds):
+            return
+        self.canvas.focus_set()
+        x, y = self._ratio(event)
+        if not (0 <= x <= 1 and 0 <= y <= 1):
+            return
+        if self.color_target:
+            px, py = self._source(x, y)
+            rgb = self.project.image.getpixel((round(px*(self.project.image.width-1)), round(py*(self.project.image.height-1))))
+            self.color_target("#" + "".join(f"{c:02x}" for c in rgb))
+            self.color_target = None
+            self.canvas.configure(cursor="")
+            return
+        if self.tab == "Capas":
+            self.drag = {"kind": "mask", "points": [self._source(x, y)], "last": (event.x, event.y)}
+            return
+        design = self.project.design
+        if self.tab == "Encuadre":
+            obj, keys, fallback = design["frame"], ("offsetX", "offsetY"), (0., 0.)
+        elif self.tab == "Dígitos" and design["clock"].get("artistic", {}).get("enabled"):
+            obj = design["clock"]["artistic"].setdefault("digits", {}).setdefault(self.slot, {})
+            if obj.get("locked"):
+                return
+            keys, fallback = ("offsetX", "offsetY"), (0., 0.)
+        elif self.tab == "Deformar" and getattr(self, "corner_positions", []):
+            self.corner = min(range(4), key=lambda i: (event.x-self.corner_positions[i][0])**2 + (event.y-self.corner_positions[i][1])**2)
+            old = list(design["clock"].get("warp") or [0.] * 8)
+            self.drag = {"kind": "warp", "first": (x, y), "base": old, "changed": False}
+            return
+        else:
+            obj, keys, fallback = design["clock"], ("centerX", "centerY"), (.5, .3)
+        original = tuple(obj.get(key, value) for key, value in zip(keys, fallback))
+        self.drag = {"kind": "move", "obj": obj, "keys": keys, "base": original, "first": (x, y), "changed": False}
+
+    def _move(self, event):
+        if not self.drag:
+            return
+        x, y = self._ratio(event)
+        drag = self.drag
+        if drag["kind"] == "mask":
+            drag["points"].append(self._source(x, y))
+            old_x, old_y = drag["last"]
+            self.canvas.create_line(old_x, old_y, event.x, event.y, fill=self.colors["accent"], width=3, tags="stroke")
+            drag["last"] = event.x, event.y
+            return
+        if not drag["changed"]:
+            self.remember()
+            drag["changed"] = True
+        dx, dy = x-drag["first"][0], y-drag["first"][1]
+        if drag["kind"] == "warp":
+            corners = list(drag["base"])
+            index = self.corner * 2
+            corners[index] = min(.75, max(-.75, corners[index]+dx))
+            corners[index+1] = min(.75, max(-.75, corners[index+1]+dy))
+            self.project.design["clock"]["warp"] = corners
+        else:
+            low = 0. if drag["keys"][0] == "centerX" else -1.
+            for key, base, delta in zip(drag["keys"], drag["base"], (dx, dy)):
+                drag["obj"][key] = max(low, min(1., base+delta))
+        self.draw()
+
+    def _release(self, _):
+        if not self.drag:
+            return
+        drag, self.drag = self.drag, None
+        if drag["kind"] != "mask":
+            self.refresh()
+            return
+        points = drag["points"]
+        x, y = zip(*points)
+        if self.mode in ("Inteligente", "Rectángulo"):
+            left, top, right, bottom = min(x), min(y), max(x), max(y)
+            margin = .22 if self.mode == "Inteligente" else 0.
+            bounds = (max(0., left-margin), max(0., top-margin), min(.999, right+margin), min(.999, bottom+margin))
+            self.run_segmentation(bounds, points if self.mode == "Inteligente" else None)
+        else:
+            mask = self.project.mask.copy() if self.project.mask is not None else Image.new("L", self.project.image.size)
+            px = [(round(x*mask.width), round(y*mask.height)) for x, y in points]
+            radius = max(1, round(self.radius*mask.width))
+            shade = 255 if self.mode == "Pincel" else 0
+            draw = ImageDraw.Draw(mask)
+            draw.line(px, fill=shade, width=radius*2, joint="curve")
+            for x, y in px:
+                draw.ellipse((x-radius, y-radius, x+radius, y+radius), fill=shade)
+            self.replace_mask(mask)
+        self.canvas.delete("stroke")
