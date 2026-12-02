@@ -50,6 +50,11 @@ class Studio:
         self.rendering = False
         self.dirty = False
         self.background = True
+        # Lo que termina en segundo plano se entrega a la ventana por esta cola (Tk no admite llamadas desde otro hilo).
+        import queue
+        self.done = queue.SimpleQueue()
+        self.polling = False
+        self.sharp_busy = False
         self.preview_time = tk.StringVar(value="06:42")
         self.preview_time.trace_add("write", lambda *_: self.draw())
         self.color_target = None
@@ -909,11 +914,18 @@ class Studio:
                 photo = render()
             except Exception as error:  # se informa en la ventana
                 photo = error
-            try:
-                self.frame.after(0, lambda: self._rendered(seq, photo, w, h, width, height, hour, show_mask))
-            except RuntimeError:
-                pass
+            self.done.put(lambda: self._rendered(seq, photo, w, h, width, height, hour, show_mask))
         threading.Thread(target=work, daemon=True).start()
+        if not self.polling:
+            self._poll()
+
+    def _poll(self):
+        """Entrega a la ventana lo que terminó en segundo plano; sigue mirando mientras haya trabajo."""
+        while not self.done.empty():
+            self.done.get()()
+        self.polling = self.rendering or self.sharp_busy
+        if self.polling:
+            self.frame.after(25, self._poll)
 
     def _rendered(self, seq, photo, w, h, width, height, hour, show_mask):
         self.rendering = False
@@ -965,8 +977,10 @@ class Studio:
                 if image.size != (width, height):
                     image = image.resize((width, height), Image.Resampling.LANCZOS)
             except Exception:
+                self.done.put(lambda: setattr(self, "sharp_busy", False))
                 return
             def show():
+                self.sharp_busy = False
                 if seq != self.draw_seq or not self.active or not self.preview_bounds:
                     return
                 self.preview_image = ImageTk.PhotoImage(image)
@@ -974,11 +988,11 @@ class Studio:
                 self.canvas.delete("photo")
                 self.canvas.create_image(left, top, image=self.preview_image, anchor="nw", tags="photo")
                 self.canvas.tag_lower("photo")
-            try:
-                self.frame.after(0, show)
-            except RuntimeError:
-                pass
+            self.done.put(show)
+        self.sharp_busy = True
         threading.Thread(target=work, daemon=True).start()
+        if not self.polling:
+            self._poll()
 
     def _draw_corners(self, left, top, width, height):
         _, _, runs = painter.runs(self.project, (width, height), self.hour())
