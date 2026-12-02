@@ -78,6 +78,34 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
         // Luz desde un punto de la foto (en píxeles de la pantalla): cada número la recibe desde su lado.
         val lightPoint = if (d.lightX >= 0f && d.lightY >= 0f) floatArrayOf(d.lightX * width, d.lightY * height) else null
 
+        // Sombra sobre la foto: el reloj proyecta su silueta del lado contrario a la luz, difusa y más larga
+        // cuanto más baja la luz. Va debajo de todo (y del sujeto si el reloj está detrás).
+        if (d.castShadow > 0 && pass != Pass.FRONT) {
+            var sx = -light[0]
+            var sy = -light[1]
+            lightPoint?.let { lp ->
+                val dx = cx - lp[0]
+                val dy = cy - lp[1]
+                val len = kotlin.math.hypot(dx, dy)
+                if (len > 1f) { sx = dx / len; sy = dy / len }
+            }
+            val reach = textSize * (0.15f + 1.1f * d.castLength / 100f)
+            val shadowLayer = canvas.saveLayerAlpha(null, (d.castShadow * 2.2f).roundToInt().coerceAtMost(220))
+            canvas.translate(sx * reach, sy * reach)
+            canvas.concat(full)
+            for (r in lay.runs) {
+                if (r.style?.hidden == true) continue
+                val saved = canvas.save()
+                r.matrix?.let { canvas.concat(it) }
+                paint.reset(textSize, r.face, d.letterSpacing)
+                paint.color = Color.BLACK
+                paint.maskFilter = BlurMaskFilter(textSize * (0.04f + 0.10f * d.castLength / 100f), BlurMaskFilter.Blur.NORMAL)
+                canvas.drawText(r.text, r.x, r.baseline, paint)
+                canvas.restoreToCount(saved)
+            }
+            canvas.restoreToCount(shadowLayer)
+        }
+
         val outer = canvas.save()
         canvas.concat(full)
         val layer = canvas.saveLayerAlpha(null, (d.opacity * 255 / 100f).roundToInt())

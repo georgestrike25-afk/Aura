@@ -874,6 +874,35 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** «Poner luz a mano»: tocar o arrastrar sobre la vista previa mueve el ☀ (la luz) en vez del reloj. */
+    private val _placingLight = MutableStateFlow(false)
+    val placingLight: StateFlow<Boolean> = _placingLight.asStateFlow()
+
+    fun setPlacingLight(on: Boolean) {
+        _placingLight.value = on
+    }
+
+    /** Pone la luz en ([fx], [fy]) (fracciones de la pantalla): cada número se ilumina desde ahí. */
+    fun placeLightLive(fx: Float, fy: Float) {
+        val aspect = previewSize.let { it.second / it.first.toFloat() }
+        designLive { d ->
+            val x = fx.coerceIn(0f, 1f)
+            val y = fy.coerceIn(0f, 1f)
+            val source = PhotoLight.Source(x, y, d.lightColor, 1f)
+            d.copy(
+                lightX = x, lightY = y, lightAngle = PhotoLight.angleFrom(d.centerX, d.centerY, source, aspect),
+                lightGlow = d.lightGlow.takeIf { it > 0 } ?: 35,
+            )
+        }
+    }
+
+    fun moveLightLive(dx: Float, dy: Float) {
+        val d = current?.design ?: return
+        val x = if (d.lightX >= 0f) d.lightX else 0.5f
+        val y = if (d.lightY >= 0f) d.lightY else 0.25f
+        placeLightLive(x + dx, y + dy)
+    }
+
     /** Aplica la propuesta en un solo paso (se puede deshacer y seguir editando a mano). */
     fun applyHarmony() {
         val hm = _harmony.value?.second ?: return
@@ -1206,7 +1235,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     // ---------------------------------------------------------------- render
 
     private suspend fun renderPreview(p: StudioProject) {
-        val w = PREVIEW_WIDTH
+        // Mientras se arrastra o se mueve un control: más liviana (más fluida); al soltar, nítida.
+        val w = if (gestureBase != null) PREVIEW_WIDTH * 3 / 5 else PREVIEW_WIDTH
         val h = (w * screen.height / screen.width.toFloat()).roundToInt()
         val bmp = renderAt(w, h, p, preview = true)
         _preview.value = bmp.asImageBitmap()

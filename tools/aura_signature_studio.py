@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import re
 from pathlib import Path
 
@@ -16,7 +17,21 @@ from aura_studio_project import (
 )
 
 SLOT_LABELS = dict(zip(SLOTS, ("Horas · decenas", "Horas · unidades", "Minutos · decenas", "Minutos · unidades")))
-TABS = ("AutoDesign", "Encuadre", "Reloj", "Dígitos", "Ajuste", "Deformar", "Materiales", "Fecha y clima", "Ambiente", "Capas", "Exportar")
+TABS = ("AutoDesign", "Encuadre", "Reloj", "Dígitos", "Ajuste", "Deformar", "Materiales", "Fecha y clima", "Ambiente", "Capas", "Exportar",
+        "Luz y sombra")
+# Menú en grupos (igual que en el celular): grupo → secciones (nombre interno, nombre visible).
+GROUPS = (
+    ("AutoDesign", (("AutoDesign", "AutoDesign"),)),
+    ("Foto", (("Encuadre", "Encuadre"), ("Capas", "Sujeto"), ("Ambiente", "Ambiente"))),
+    ("Reloj", (("Reloj", "Fuente y color"), ("Ajuste", "Tamaño y lugar"), ("Dígitos", "Cada número"))),
+    ("Estilo", (("Luz y sombra", "Luz y sombra"), ("Materiales", "Material"), ("Deformar", "Deformar"))),
+    ("Fecha y clima", (("Fecha y clima", "Fecha y clima"),)),
+    ("Listo", (("Exportar", "Exportar"),)),
+)
+
+
+def group_of(tab):
+    return next(name for name, sections in GROUPS if any(tab == key for key, _ in sections))
 PIC_TYPES = [("Imágenes", "*.png *.jpg *.jpeg *.webp")]
 
 
@@ -45,6 +60,7 @@ class Studio:
         self.pan = [0., 0.]
         self.space = False
         self.pan_drag = None
+        self.placing_light = False
         self.sharp_job = None
         self.draw_seq = 0
         self.rendering = False
@@ -85,13 +101,20 @@ class Studio:
             ("Rehacer", self.redo), ("Deshacer", self.undo),
         ):
             ttk.Button(toolbar, text=label, command=fn).pack(side="right", padx=3)
-        tabs = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
-        tabs.pack(fill="x")
+        groups = ttk.Frame(self.frame, padding=(12, 0, 12, 4))
+        groups.pack(fill="x")
+        self.group_buttons = {}
+        for index, (name, sections) in enumerate(GROUPS):
+            button = ttk.Button(groups, text=name, command=lambda first=sections[0][0]: self.set_tab(first))
+            button.grid(row=0, column=index, sticky="ew", padx=1)
+            groups.columnconfigure(index, weight=1)
+            self.group_buttons[name] = button
+        # Secciones del grupo elegido (se muestran solo las de ese grupo).
+        self.sections = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
+        self.sections.pack(fill="x")
+        labels = {key: label for _, sections in GROUPS for key, label in sections}
         for name in TABS:
-            button = ttk.Button(tabs, text=name, command=lambda n=name: self.set_tab(n))
-            self.choice_buttons[name] = button
-        tabs.bind("<Configure>", lambda event: self.layout_tabs(tabs, event.width))
-        self.layout_tabs(tabs, 1200)
+            self.choice_buttons[name] = ttk.Button(self.sections, text=labels.get(name, name), command=lambda n=name: self.set_tab(n))
         body = ttk.Frame(self.frame, padding=(12, 0, 12, 10))
         body.pack(fill="both", expand=True)
         left = ttk.Frame(body, width=190, padding=(10, 8), style="Sidebar.TFrame")
@@ -142,15 +165,16 @@ class Studio:
         self.canvas.bind("<B2-Motion>", self._pan_move)
         self.canvas.bind("<ButtonRelease-2>", lambda _: self._pan_end())
 
-    def layout_tabs(self, frame, width):
-        columns = len(TABS) if width >= 1070 else 6
-        if columns == self.tab_columns:
-            return
-        self.tab_columns = columns
-        for column in range(len(TABS)):
-            frame.columnconfigure(column, weight=1 if column < columns else 0)
-        for index, button in enumerate(self.choice_buttons.values()):
-            button.grid(row=index // columns, column=index % columns, sticky="ew", padx=1, pady=1)
+    def layout_sections(self):
+        group = group_of(self.tab)
+        for name, button in self.group_buttons.items():
+            button.configure(style="Accent.TButton" if name == group else "TButton")
+        keys = [key for name, sections in GROUPS if name == group for key, _ in sections]
+        for button in self.choice_buttons.values():
+            button.grid_forget()
+        if len(keys) > 1:
+            for index, key in enumerate(keys):
+                self.choice_buttons[key].grid(row=0, column=index, sticky="ew", padx=1)
 
     def activate(self, active):
         self.active = active
@@ -250,6 +274,7 @@ class Studio:
         self.title.configure(text=self.project.title if self.project else "Studio")
         for name, button in self.choice_buttons.items():
             button.configure(style="Accent.TButton" if name == self.tab else "TButton")
+        self.layout_sections()
         self.publish_button.configure(state="normal" if self.project and self.pending is None else "disabled")
         for widget in self.layers.winfo_children():
             widget.destroy()
@@ -279,7 +304,7 @@ class Studio:
         handlers = (
             self.autodesign_controls, self.frame_controls, self.clock_controls, self.digit_controls,
             self.adjust_controls, self.warp_controls, self.material_controls, self.info_controls,
-            self.atmosphere_controls, self.mask_controls, self.export_controls,
+            self.atmosphere_controls, self.mask_controls, self.export_controls, self.light_controls,
         )
         handlers[TABS.index(self.tab)]()
         return True
@@ -540,6 +565,18 @@ class Studio:
             self.refresh()
         self.choice("Acabado", {k: v[0] for k, v in MATERIALS.items()}, clock.get("material", "METAL"), apply)
         self.color_control(clock, "accentColor", "Color de acento")
+        for key, label, default, lower, upper in (
+            ("elementIntensity", "Intensidad", 70, 0, 100), ("textureScale", "Textura", 50, 0, 100),
+            ("opacity", "Opacidad", 100, 0, 100), ("shadow", "Sombra pegada", 55, 0, 100), ("depth", "Relieve", 40, 0, 100),
+            ("bevel", "Bisel", 45, 0, 100), ("reflection", "Reflejo", 35, 0, 100),
+            ("glow", "Brillo", 0, 0, 100), ("chameleon", "Mimetización", 0, 0, 100),
+            ("chameleonLift", "Luz del camuflaje", 25, -100, 100),
+        ):
+            self.slider(label, clock, key, default, lower, upper, 1)
+
+    def light_controls(self):
+        """Luz y sombra: de dónde sale la luz (de la foto o puesta a mano), su color y la sombra sobre la foto."""
+        clock = self.project.design["clock"]
         # Luz de la foto: de dónde sale y de qué color (igual que en el celular).
         def take_light():
             light = painter.light_settings(self.project.image, clock.get("centerX", .5), clock.get("centerY", .3))
@@ -556,17 +593,21 @@ class Studio:
                 clock.update(lightX=-1, lightY=-1)
                 self.refresh()
             self.button("Quitar el punto de luz", drop_light)
+        def toggle_placing():
+            self.placing_light = not self.placing_light
+            self.canvas.configure(cursor="crosshair" if self.placing_light else "")
+            self.refresh()
+        self.button("Listo, dejar la luz ahí" if self.placing_light else "Poner luz a mano (clic en la foto)", toggle_placing)
+        if self.placing_light:
+            ttk.Label(self.controls, text="Hacé clic o arrastrá sobre la foto donde está la luz.", wraplength=240,
+                      style="Muted.TLabel").pack(anchor="w")
         self.color_control(clock, "lightColor", "Color de la luz")
-        self.slider("Baño de luz", clock, "lightGlow", 0, 0, 100, 1)
-        for key, label, default, lower, upper in (
-            ("elementIntensity", "Intensidad", 70, 0, 100), ("textureScale", "Textura", 50, 0, 100),
-            ("opacity", "Opacidad", 100, 0, 100), ("lightAngle", "Dirección de la luz", 225, 0, 359),
-            ("shadow", "Sombra", 55, 0, 100), ("depth", "Relieve", 40, 0, 100),
-            ("bevel", "Bisel", 45, 0, 100), ("reflection", "Reflejo", 35, 0, 100),
-            ("glow", "Brillo", 0, 0, 100), ("chameleon", "Mimetización", 0, 0, 100),
-            ("chameleonLift", "Luz del camuflaje", 25, -100, 100),
-        ):
-            self.slider(label, clock, key, default, lower, upper, 1)
+        self.slider("Intensidad de la luz", clock, "lightGlow", 0, 0, 100, 1)
+        self.slider("Sombra sobre la foto", clock, "castShadow", 0, 0, 100, 1)
+        self.slider("Largo de la sombra", clock, "castLength", 40, 0, 100, 1)
+        def manual_angle(_):
+            clock["lightX"] = clock["lightY"] = -1  # moverla a mano deja de usar el punto de la foto
+        self.slider("Dirección de la luz", clock, "lightAngle", 225, 0, 359, 1, setter=manual_angle)
 
     def info_controls(self):
         clock = self.project.design["clock"]
@@ -965,6 +1006,11 @@ class Studio:
                                              outline=self.colors["accent"], dash=(3, 3))
         if self.tab == "Deformar" and not self.photo_only:
             self._draw_corners(left, top, width, height)
+        light = self.project.design["clock"]
+        if self.tab == "Luz y sombra" and light.get("lightX", -1) >= 0:
+            lx, ly = left + light["lightX"]*width, top + light["lightY"]*height
+            self.canvas.create_oval(lx-16, ly-16, lx+16, ly+16, outline=self.colors["accent"], width=2, fill="#1a1a1a")
+            self.canvas.create_text(lx, ly, text="☀", fill=self.colors["accent"], font=("Segoe UI Symbol", 14))
 
     def _sharpen(self, seq, width, height, hour, show_mask):
         """Vuelve a dibujar la vista ampliada con más detalle, sin trabar la ventana."""
@@ -1027,6 +1073,14 @@ class Studio:
             max(0., min(.999, (y+margin-shift(frame.get("offsetY", 0)))/zoom)),
         )
 
+    def _place_light(self, x, y):
+        clock = self.project.design["clock"]
+        x, y = max(0., min(1., x)), max(0., min(1., y))
+        aspect = 13/6
+        angle = round(math.degrees(math.atan2((y-clock.get("centerY", .3))*aspect, x-clock.get("centerX", .5)))) % 360
+        clock.update(lightX=x, lightY=y, lightAngle=angle, lightGlow=clock.get("lightGlow") or 35)
+        self.draw(delay=15)
+
     def _press(self, event):
         if not (self.project and self.preview_bounds):
             return
@@ -1043,6 +1097,11 @@ class Studio:
             self.color_target("#" + "".join(f"{c:02x}" for c in rgb))
             self.color_target = None
             self.canvas.configure(cursor="")
+            return
+        if self.tab == "Luz y sombra" and self.placing_light:
+            self.remember()
+            self._place_light(x, y)
+            self.drag = {"kind": "light"}
             return
         if self.tab == "Capas":
             self.drag = {"kind": "mask", "points": [self._source(x, y)], "last": (event.x, event.y)}
@@ -1073,6 +1132,9 @@ class Studio:
             return
         x, y = self._ratio(event)
         drag = self.drag
+        if drag["kind"] == "light":
+            self._place_light(x, y)
+            return
         if drag["kind"] == "mask":
             drag["points"].append(self._source(x, y))
             old_x, old_y = drag["last"]

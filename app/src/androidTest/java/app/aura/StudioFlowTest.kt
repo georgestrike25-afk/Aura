@@ -547,10 +547,21 @@ class StudioFlowTest {
             return if (n == 0) 0.0 else sum / n
         }
         assertTrue("el lado de la luz toma su color: ${warmth(before)} → ${warmth(after)}", warmth(after) > warmth(before) + 10)
-        val sheet = Bitmap.createBitmap(w * 2 + 20, h, Bitmap.Config.ARGB_8888)
-        Canvas(sheet).apply { drawColor(Color.BLACK); drawBitmap(before, 0f, 0f, null); drawBitmap(after, w + 20f, 0f, null) }
+        // Sombra sobre la foto: cae del lado contrario a la luz (a la derecha del reloj) y oscurece la foto.
+        val shaded = render(lit.copy(castShadow = 80, castLength = 60))
+        fun dark(b: Bitmap): Double {
+            var sum = 0.0
+            var n = 0
+            for (y in 380 until 790 step 4) for (x in 470 until 538 step 2) { val c = b.getPixel(x, y); sum += Color.red(c) + Color.green(c) + Color.blue(c); n++ }
+            return sum / n
+        }
+        assertTrue("la sombra oscurece la foto del otro lado: ${dark(after)} → ${dark(shaded)}", dark(shaded) < dark(after) - 3)
+        val sheet = Bitmap.createBitmap(w * 3 + 40, h, Bitmap.Config.ARGB_8888)
+        Canvas(sheet).apply {
+            drawColor(Color.BLACK); drawBitmap(before, 0f, 0f, null); drawBitmap(after, w + 20f, 0f, null); drawBitmap(shaded, w * 2 + 40f, 0f, null)
+        }
         save("studio_luz_de_la_foto", sheet)
-        listOf(photo, small, before, after, sheet).forEach { it.recycle() }
+        listOf(photo, small, before, after, shaded, sheet).forEach { it.recycle() }
     }
 
     /** AutoDesign: 4 propuestas grandes que se deslizan, solo la hora o con fecha y clima, y composición a mano. */

@@ -108,6 +108,18 @@ class StudioTest(unittest.TestCase):
         for _, design in renderer.alternatives(self.project, 0):
             self.assertIn("lightX", design)
 
+    def test_cast_shadow_falls_on_the_photo_away_from_the_light(self):
+        clock = self.project.design["clock"]
+        clock.update(centerX=.5, centerY=.3, lightX=.1, lightY=.3, castShadow=0)
+        plain = renderer.render(self.project, 180, photo_only=False)
+        clock["castShadow"] = 80
+        shaded = renderer.render(self.project, 180)
+        diff = ImageChops.difference(plain.convert("RGB"), shaded.convert("RGB")).convert("L").point(lambda v: 255 if v > 12 else 0)
+        box = diff.getbbox()
+        self.assertIsNotNone(box)
+        # La luz está a la izquierda: la sombra cae a la derecha del reloj.
+        self.assertGreater((box[0] + box[2]) / 2, 90)
+
     def test_automatic_selection_finds_the_subject(self):
         # Con el modelo local (U²-Net) encuentra la figura y deja afuera el fondo.
         mask = segment(self.project.image)

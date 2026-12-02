@@ -454,6 +454,7 @@ def render(project, width: int, hour="06:42", phase=0., photo_only=False, show_m
     clock = settings["clock"]
     point, spacing, text_runs = runs(project, size, hour)
     buffers = [Image.new("RGBA", size), Image.new("RGBA", size)]
+    silhouette = Image.new("L", size)
     for slot, text, x, y, face, style in text_runs:
         if style.get("hidden"):
             continue
@@ -466,6 +467,7 @@ def render(project, width: int, hour="06:42", phase=0., photo_only=False, show_m
                 1, 0, -style.get("offsetX", 0)*width, 0, 1, -style.get("offsetY", 0)*size[1],
             ), RESAMPLE)
         transformed = _transform(mask, point, clock.get("stretchX", 1), clock.get("stretchY", 1), clock.get("rotation", 0))
+        silhouette = ImageChops.lighter(silhouette, transformed)
         material = dict(clock)
         for key in ("color", "material"):
             if style.get(key) is not None:
@@ -480,6 +482,7 @@ def render(project, width: int, hour="06:42", phase=0., photo_only=False, show_m
     whole = ImageChops.lighter(buffers[0].getchannel("A"), buffers[1].getchannel("A")).getbbox()
     out = photo.copy()
     warp = clock.get("warp", [])
+    _cast_shadow(out, _perspective(silhouette.convert("RGBA"), warp, whole).getchannel("R") if warp else silhouette, clock, size)
     out.alpha_composite(_perspective(buffers[0], warp, whole))
     if project.mask is not None:
         prefs = settings.get("maskSettings", {})
@@ -533,6 +536,31 @@ def light_settings(image, center_x, center_y, glow=None):
     angle = round(math.degrees(math.atan2((ly-center_y)*image.height/image.width, lx-center_x))) % 360
     return {"lightAngle": angle, "lightColor": color, "lightX": lx, "lightY": ly,
             "lightGlow": glow if glow is not None else max(25, min(55, round(25+strength*70)))}
+
+
+def _cast_shadow(out, silhouette, clock, size):
+    """Sombra que el reloj proyecta sobre la foto, del lado contrario a la luz (igual que en el celular)."""
+    amount = clock.get("castShadow", 0) / 100
+    if amount <= 0 or not silhouette.getbbox():
+        return
+    w, h = size
+    box = silhouette.getbbox()
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    angle = math.radians(clock.get("lightAngle", 225))
+    sx, sy = -math.cos(angle), -math.sin(angle)
+    lx, ly = clock.get("lightX", -1), clock.get("lightY", -1)
+    if lx >= 0 and ly >= 0:
+        dx, dy = cx - lx * w, cy - ly * h
+        length = math.hypot(dx, dy)
+        if length > 1:
+            sx, sy = dx / length, dy / length
+    text_size = clock.get("size", .28) * w
+    length = clock.get("castLength", 40) / 100
+    reach = text_size * (.15 + 1.1 * length)
+    shadow = Image.new("L", size)
+    shadow.paste(silhouette, (round(sx * reach), round(sy * reach)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(text_size * (.04 + .10 * length)))
+    out.alpha_composite(_colored(shadow.point(lambda a: a * min(.86, amount * .86)), (0, 0, 0)))
 
 
 def alternatives(project, round_number):

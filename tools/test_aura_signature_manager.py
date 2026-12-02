@@ -108,6 +108,17 @@ class GalleryWindowTest(unittest.TestCase):
                 scale.event_generate("<ButtonRelease-1>", x=5, y=5)
             root.update()
             self.assertAlmostEqual(start, float(scale.get()), delta=1)
+            # Estilo → Luz y sombra: con «Poner luz a mano», un clic en la foto pone la luz ahí.
+            studio.set_tab("Luz y sombra")
+            studio.placing_light = True
+            redraw()
+            left, top, width, height = studio.preview_bounds
+            studio._press(type("E", (), {"x": left + width * .2, "y": top + height * .4, "num": 1})())
+            studio._release(None)
+            clock = studio.project.design["clock"]
+            self.assertAlmostEqual(.2, clock["lightX"], delta=.02)
+            self.assertAlmostEqual(.4, clock["lightY"], delta=.02)
+            self.assertTrue(studio.group_buttons["Estilo"].cget("style").startswith("Accent"))
             # En la app real se dibuja en segundo plano: la ventana sigue respondiendo y la imagen llega igual.
             import time
             studio.background = True

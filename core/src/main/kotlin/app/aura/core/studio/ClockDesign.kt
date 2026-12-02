@@ -83,6 +83,10 @@ data class ClockDesign(
     val lightY: Float = -1f,
     /** 0–100: cuánto se nota el baño de luz de color sobre los números, más fuerte cerca de la luz. */
     val lightGlow: Int = 0,
+    /** 0–100: sombra que el reloj proyecta sobre la foto, del lado contrario a la luz (lo integra a la escena). */
+    val castShadow: Int = 0,
+    /** 0–100: qué tan larga es esa sombra (luz baja = sombra larga). */
+    val castLength: Int = 40,
     /** Intensidades 0–100. */
     val shadow: Int = 55,
     val depth: Int = 40,
@@ -129,6 +133,8 @@ data class ClockDesign(
         lightX = if (lightX < 0f || lightY < 0f) -1f else lightX.coerceIn(0f, 1f),
         lightY = if (lightX < 0f || lightY < 0f) -1f else lightY.coerceIn(0f, 1f),
         lightGlow = lightGlow.coerceIn(0, 100),
+        castShadow = castShadow.coerceIn(0, 100),
+        castLength = castLength.coerceIn(0, 100),
         shadow = shadow.coerceIn(0, 100),
         depth = depth.coerceIn(0, 100),
         bevel = bevel.coerceIn(0, 100),

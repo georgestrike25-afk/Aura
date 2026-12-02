@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -94,7 +95,21 @@ import app.aura.ui.theme.Aura
 import kotlin.math.roundToInt
 
 private enum class EditorTab(val label: String) {
-    FRAME("Encuadre"), CLOCK("Reloj"), INFORMATION("Fecha y clima"), DIGITS("Dígitos"), ADJUST("Ajuste"), WARP("Deformar"), EFFECTS("Efectos"), ATMOSPHERE("Ambiente"), DEPTH("Capas"), EXPORT("Exportar")
+    FRAME("Encuadre"), CLOCK("Fuente y color"), INFORMATION("Fecha y clima"), DIGITS("Cada número"), ADJUST("Tamaño y lugar"),
+    WARP("Deformar"), LIGHT("Luz y sombra"), EFFECTS("Material"), ATMOSPHERE("Ambiente"), DEPTH("Sujeto"), EXPORT("Listo"),
+}
+
+/** Menú en cinco grupos (lo más usado a mano); cada grupo con sus secciones. */
+private enum class EditorGroup(val label: String, val tabs: List<EditorTab>) {
+    PHOTO("Foto", listOf(EditorTab.FRAME, EditorTab.DEPTH, EditorTab.ATMOSPHERE)),
+    CLOCK("Reloj", listOf(EditorTab.CLOCK, EditorTab.ADJUST, EditorTab.DIGITS)),
+    STYLE("Estilo", listOf(EditorTab.LIGHT, EditorTab.EFFECTS, EditorTab.WARP)),
+    INFORMATION("Fecha y clima", listOf(EditorTab.INFORMATION)),
+    DONE("Listo", listOf(EditorTab.EXPORT));
+
+    companion object {
+        fun of(tab: EditorTab) = entries.first { tab in it.tabs }
+    }
 }
 
 @Composable
@@ -109,6 +124,8 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
     var advanced by rememberSaveable(projectId) { mutableStateOf(!autoDesign) }
     val snackbar = remember { SnackbarHostState() }
     var tab by rememberSaveable { mutableStateOf(EditorTab.CLOCK) }
+    var panelOpen by rememberSaveable { mutableStateOf(true) }
+    val placingLight by viewModel.placingLight.collectAsStateWithLifecycle()
     LaunchedEffect(projectId) {
         viewModel.takeStartTab()?.let { name -> EditorTab.entries.firstOrNull { it.name == name }?.let { tab = it } }
     }
@@ -167,7 +184,11 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
-                Spacer(Modifier.weight(1f))
+                // El nombre va en la barra (así la foto que se edita gana alto).
+                Text(
+                    project?.name ?: "Editor", style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
                 IconButton(onClick = viewModel::openFullPreview, enabled = busy == null) {
                     Icon(painterResource(R.drawable.ic_ui_preview), contentDescription = "Vista previa en pantalla completa")
                 }
@@ -178,15 +199,8 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 IconButton(onClick = viewModel::redo, enabled = history?.canRedo == true) { Icon(painterResource(R.drawable.ic_ui_redo), contentDescription = "Rehacer") }
                 IconButton(onClick = { viewModel.save() }) { Icon(painterResource(R.drawable.ic_ui_check), contentDescription = "Guardar", tint = Aura.tokens.accent) }
             }
-            // El nombre completo en su propia línea (en la barra de arriba no entraba con los botones).
-            Text(
-                project?.name ?: "Editor", style = MaterialTheme.typography.titleMedium, maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            )
-
             // Vista previa con la proporción real de la pantalla.
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                 val ratio = viewModel.screen.width / viewModel.screen.height.toFloat()
                 Box(
                     Modifier
@@ -196,7 +210,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                         .onSizeChanged { area = it }
                         .then(if (tab == EditorTab.WARP) Modifier.cornerDrag(viewModel, area) else Modifier)
                         .transformGesture(
-                            key = tab,
+                            key = listOf(tab, placingLight),
                             onTransform = { pan, zoom, rotation ->
                                 if (area.width == 0 || tab == EditorTab.WARP) return@transformGesture
                                 when (tab) {
@@ -204,6 +218,8 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                                         viewModel.moveDigitsLive(pan.x / area.width, pan.y / area.height, zoom, rotation)
                                     }
                                     EditorTab.INFORMATION -> viewModel.moveInfoLive(pan.x / area.width, pan.y / area.height, zoom)
+                                    EditorTab.LIGHT -> if (placingLight) viewModel.moveLightLive(pan.x / area.width, pan.y / area.height)
+                                        else viewModel.designLive { it.copy(size = it.size * zoom, centerX = it.centerX + pan.x / area.width, centerY = it.centerY + pan.y / area.height) }
                                     EditorTab.FRAME -> viewModel.frameLive {
                                         it.copy(zoom = it.zoom * zoom, offsetX = it.offsetX + pan.x / area.width, offsetY = it.offsetY + pan.y / area.height)
                                     }
@@ -229,6 +245,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                             onTap = when (tab) {
                                 EditorTab.DIGITS -> { off -> if (area.width > 0) viewModel.selectAt(off.x / area.width, off.y / area.height) }
                                 EditorTab.INFORMATION -> { off -> if (area.width > 0) viewModel.selectInfoAt(off.x / area.width, off.y / area.height) }
+                                EditorTab.LIGHT -> if (placingLight) { off -> if (area.width > 0) { viewModel.placeLightLive(off.x / area.width, off.y / area.height); viewModel.commit() } } else null
                                 else -> null
                             },
                         ),
@@ -237,6 +254,20 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                     if (tab == EditorTab.WARP && preview != null) WarpHandles(viewModel, area)
                     if (tab == EditorTab.DIGITS && preview != null && project?.design?.artistic?.enabled == true) DigitOverlay(viewModel, area)
                     if (tab == EditorTab.INFORMATION && preview != null) InfoOverlay(viewModel, area)
+                    // La luz: un ☀ donde está (se arrastra con «Poner luz a mano»).
+                    val design = project?.design
+                    if (tab == EditorTab.LIGHT && preview != null && design != null && design.lightX >= 0f && area.width > 0) {
+                        val density = androidx.compose.ui.platform.LocalDensity.current
+                        Text(
+                            "☀", color = Color(design.lightColor), style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.offset {
+                                androidx.compose.ui.unit.IntOffset(
+                                    (design.lightX * area.width - with(density) { 14.dp.toPx() }).roundToInt(),
+                                    (design.lightY * area.height - with(density) { 18.dp.toPx() }).roundToInt(),
+                                )
+                            }.background(Color.Black.copy(alpha = 0.35f), androidx.compose.foundation.shape.CircleShape).padding(2.dp),
+                        )
+                    }
                     if (preview != null && project != null) {
                         val atmosphere = project.atmosphere.resolved(weather?.data?.current)
                         if (atmosphere.active) AtmosphereOverlay(atmosphere, area)
@@ -271,22 +302,40 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 }
             }
 
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                EditorTab.entries.forEach { t ->
-                    val on = t == tab
-                    Text(
-                        t.label,
-                        color = if (on) Aura.tokens.accent else Aura.tokens.mutedText,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { tab = t }.padding(horizontal = 12.dp, vertical = 10.dp),
-                    )
+            val group = EditorGroup.of(tab)
+            Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    EditorGroup.entries.forEach { g ->
+                        val on = g == group
+                        Text(
+                            g.label,
+                            color = if (on) Aura.tokens.onAccent else Aura.tokens.mutedText,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                                .background(if (on) Aura.tokens.accent else Color.Transparent)
+                                .clickable { tab = if (g == group) tab else g.tabs.first(); panelOpen = true }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+                // Ocultar los controles: la foto ocupa casi toda la pantalla.
+                TextButton(onClick = { panelOpen = !panelOpen }) { Text(if (panelOpen) "▾" else "▴") }
+            }
+            if (panelOpen && group.tabs.size > 1) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    group.tabs.forEach { t ->
+                        FilterChip(
+                            selected = t == tab, onClick = { tab = t }, label = { Text(t.label) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+                        )
+                    }
                 }
             }
 
-            Column(
+            if (panelOpen) Column(
                 Modifier
                     .fillMaxWidth()
-                    .height(268.dp)
+                    .height(230.dp)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .windowInsetsPadding(WindowInsets.navigationBars),
@@ -305,6 +354,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                         EditorTab.DIGITS -> DigitsPanel(viewModel, project)
                         EditorTab.ADJUST -> AdjustPanel(viewModel, project)
                         EditorTab.WARP -> WarpPanel(viewModel, project)
+                        EditorTab.LIGHT -> LightPanel(viewModel, project)
                         EditorTab.EFFECTS -> EffectsPanel(viewModel, project)
                         EditorTab.ATMOSPHERE -> AtmospherePanel(viewModel, project)
                         EditorTab.DEPTH -> DepthPanel(viewModel, project, onEditMask)
@@ -574,6 +624,45 @@ private fun ColumnScope.WarpPanel(vm: StudioViewModel, p: StudioProject) {
 }
 
 @Composable
+private fun ColumnScope.LightPanel(vm: StudioViewModel, p: StudioProject) {
+    val d = p.design
+    val placing by vm.placingLight.collectAsStateWithLifecycle()
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        Button(
+            onClick = { vm.lightFromPhoto() },
+            colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
+        ) { Text("Tomar de la foto") }
+        OutlinedButton(onClick = { vm.setPlacingLight(!placing) }) { Text(if (placing) "Listo" else "Poner luz a mano") }
+    }
+    if (placing) {
+        Text("Tocá o arrastrá el ☀ sobre la foto hasta donde está la luz.", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.accent)
+    } else if (d.lightX >= 0f) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "La luz sale de un punto de la foto: cada número se ilumina de su lado.",
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { vm.design { it.copy(lightX = -1f, lightY = -1f) } }) { Text("Quitar") }
+        }
+    }
+    Text("Color de la luz", style = MaterialTheme.typography.bodyMedium)
+    val harmony by vm.harmony.collectAsStateWithLifecycle()
+    val lightChoices = (listOf(Color.White, Color(0xFFFFB061), Color(0xFFFF7A3D), Color(0xFFFFD98A), Color(0xFF9CC8FF), Color(0xFFC9A2FF)) +
+        harmony?.first?.palette.orEmpty().map { Color(it) }).distinct()
+    ColorSwatches(lightChoices, Color(d.lightColor), { c -> vm.design { it.copy(lightColor = c.toArgb()) } }, Modifier.padding(vertical = 6.dp))
+    StudioSlider("Intensidad de la luz", d.lightGlow.toFloat(), 0f..100f, "${d.lightGlow}", { v -> vm.designLive { it.copy(lightGlow = v.roundToInt()) } }, vm::commit)
+    StudioSlider("Sombra sobre la foto", d.castShadow.toFloat(), 0f..100f, "${d.castShadow}", { v -> vm.designLive { it.copy(castShadow = v.roundToInt()) } }, vm::commit)
+    if (d.castShadow > 0) {
+        StudioSlider("Largo de la sombra", d.castLength.toFloat(), 0f..100f, "${d.castLength}", { v -> vm.designLive { it.copy(castLength = v.roundToInt()) } }, vm::commit)
+    }
+    StudioSlider(
+        "Dirección de la luz", d.lightAngle.toFloat(), 0f..359f, "${d.lightAngle}°",
+        // Moverla a mano deja de usar el punto de la foto.
+        { v -> vm.designLive { it.copy(lightAngle = v.roundToInt(), lightX = -1f, lightY = -1f) } }, vm::commit,
+    )
+}
+
+@Composable
 private fun ColumnScope.EffectsPanel(vm: StudioViewModel, p: StudioProject) {
     val d = p.design
     FusionSection(vm)
@@ -602,32 +691,6 @@ private fun ColumnScope.EffectsPanel(vm: StudioViewModel, p: StudioProject) {
         Text(if (d.material == ClockMaterial.NEON) "Color del neón" else "Tinte", style = MaterialTheme.typography.bodyMedium)
         ColorSwatches(INKS.map { Color(it) }, Color(d.accentColor), { c -> vm.design { it.copy(accentColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
     }
-    // Luz: desde la foto (dónde está y de qué color) o a mano.
-    Button(
-        onClick = { vm.lightFromPhoto() },
-        colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
-        modifier = Modifier.padding(top = 6.dp),
-    ) { Text("Tomar la luz de la foto") }
-    if (d.lightX >= 0f) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "La luz sale de un punto de la foto: cada número se ilumina de su lado.",
-                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = { vm.design { it.copy(lightX = -1f, lightY = -1f) } }) { Text("Quitar") }
-        }
-    }
-    StudioSlider(
-        "Dirección de la luz", d.lightAngle.toFloat(), 0f..359f, "${d.lightAngle}°",
-        // Moverla a mano deja de usar el punto de la foto.
-        { v -> vm.designLive { it.copy(lightAngle = v.roundToInt(), lightX = -1f, lightY = -1f) } }, vm::commit,
-    )
-    Text("Color de la luz", style = MaterialTheme.typography.bodyMedium)
-    val harmony by vm.harmony.collectAsStateWithLifecycle()
-    val lightChoices = (listOf(Color.White, Color(0xFFFFB061), Color(0xFFFF7A3D), Color(0xFFFFD98A), Color(0xFF9CC8FF), Color(0xFFC9A2FF)) +
-        harmony?.first?.palette.orEmpty().map { Color(it) }).distinct()
-    ColorSwatches(lightChoices, Color(d.lightColor), { c -> vm.design { it.copy(lightColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
-    StudioSlider("Baño de luz", d.lightGlow.toFloat(), 0f..100f, "${d.lightGlow}", { v -> vm.designLive { it.copy(lightGlow = v.roundToInt()) } }, vm::commit)
     StudioSlider("Sombra", d.shadow.toFloat(), 0f..100f, "${d.shadow}", { v -> vm.designLive { it.copy(shadow = v.roundToInt()) } }, vm::commit)
     StudioSlider("Profundidad (relieve)", d.depth.toFloat(), 0f..100f, "${d.depth}", { v -> vm.designLive { it.copy(depth = v.roundToInt()) } }, vm::commit)
     StudioSlider("Bisel", d.bevel.toFloat(), 0f..100f, "${d.bevel}", { v -> vm.designLive { it.copy(bevel = v.roundToInt()) } }, vm::commit)
