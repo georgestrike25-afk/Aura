@@ -154,6 +154,7 @@ internal fun ColumnScope.DigitsPanel(vm: StudioViewModel, p: StudioProject) {
     StudioSlider("Rotación", first.rotation, -180f..180f, "${first.rotation.roundToInt()}°", { v -> vm.artisticLive { a -> a.edit(targets) { it.copy(rotation = v) } } }, vm::commit)
     StudioSlider("Inclinación", first.skewX, -1f..1f, "${(first.skewX * 100).roundToInt()}", { v -> vm.artisticLive { a -> a.edit(targets) { it.copy(skewX = v) } } }, vm::commit)
     StudioSlider("Opacidad", first.opacity.toFloat(), 0f..100f, "${first.opacity} %", { v -> vm.artisticLive { a -> a.edit(targets) { it.copy(opacity = v.roundToInt()) } } }, vm::commit)
+    StudioSlider("Brillo", first.brightness.toFloat(), -100f..100f, if (first.brightness > 0) "+${first.brightness}" else "${first.brightness}", { v -> vm.artisticLive { a -> a.edit(targets) { it.copy(brightness = v.roundToInt()) } } }, vm::commit)
     Text("Ajuste fino de posición", style = MaterialTheme.typography.bodyMedium)
     val n = app.aura.core.studio.ClockDesign.NUDGE
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {

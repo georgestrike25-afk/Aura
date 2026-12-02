@@ -38,9 +38,9 @@ class ArtisticClockTest {
 
     @Test
     fun `values are clamped and layer order moves`() {
-        val a = ArtisticClock().edit(DigitSlot.HOUR_TENS) { it.copy(scaleX = 99f, offsetX = Float.NaN, skewX = -5f, opacity = 300) }
+        val a = ArtisticClock().edit(DigitSlot.HOUR_TENS) { it.copy(scaleX = 99f, offsetX = Float.NaN, skewX = -5f, opacity = 300, brightness = -500) }
         val s = a.style(DigitSlot.HOUR_TENS)
-        assertEquals(3f, s.scaleX); assertEquals(0f, s.offsetX); assertEquals(-1f, s.skewX); assertEquals(100, s.opacity)
+        assertEquals(3f, s.scaleX); assertEquals(0f, s.offsetX); assertEquals(-1f, s.skewX); assertEquals(100, s.opacity); assertEquals(-100, s.brightness)
         val b = a.moveLayer(DigitSlot.HOUR_TENS, +2)
         assertEquals(listOf(DigitSlot.HOUR_UNITS, DigitSlot.MINUTE_TENS, DigitSlot.HOUR_TENS, DigitSlot.MINUTE_UNITS), b.drawOrder())
         assertEquals(DigitSlot.entries, ArtisticClock(order = listOf(DigitSlot.HOUR_TENS)).drawOrder())

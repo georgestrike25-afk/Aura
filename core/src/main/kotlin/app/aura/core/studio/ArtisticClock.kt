@@ -31,6 +31,8 @@ data class DigitStyle(
     /** Inclinación (deformación) horizontal, −1 a 1. */
     val skewX: Float = 0f,
     val opacity: Int = 100,
+    /** Brillo del dígito, −100 (negro) a 100 (blanco); 0 = como está. */
+    val brightness: Int = 0,
     val color: Int? = null,
     val fontId: String? = null,
     val material: ClockMaterial? = null,
@@ -48,6 +50,7 @@ data class DigitStyle(
         rotation = rotation.finiteOr(0f).coerceIn(-180f, 180f),
         skewX = skewX.finiteOr(0f).coerceIn(-1f, 1f),
         opacity = opacity.coerceIn(0, 100),
+        brightness = brightness.coerceIn(-100, 100),
         intensity = intensity.coerceIn(0, 100),
     )
 }

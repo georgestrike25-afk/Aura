@@ -5,6 +5,8 @@ import android.graphics.BitmapShader
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
@@ -209,7 +211,22 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             }
         }
         val lightColor = d.lightColor
-        if (st != null && st.opacity < 100) canvas.saveLayerAlpha(null, (st.opacity * 255 / 100f).roundToInt())
+        if (st != null && st.brightness != 0) {
+            // Brillo propio del dígito: aclara hacia blanco u oscurece hacia negro todo lo que se dibuja (cara, canto, brillo).
+            val k = st.brightness / 100f
+            val scale = if (k < 0) 1f + k else 1f - k
+            val offset = if (k < 0) 0f else 255f * k
+            val layerPaint = Paint().apply {
+                alpha = (st.opacity * 255 / 100f).roundToInt()
+                colorFilter = ColorMatrixColorFilter(ColorMatrix(floatArrayOf(
+                    scale, 0f, 0f, 0f, offset,
+                    0f, scale, 0f, 0f, offset,
+                    0f, 0f, scale, 0f, offset,
+                    0f, 0f, 0f, 1f, 0f,
+                )))
+            }
+            canvas.saveLayer(null, layerPaint)
+        } else if (st != null && st.opacity < 100) canvas.saveLayerAlpha(null, (st.opacity * 255 / 100f).roundToInt())
         val baseline = r.baseline
         val px = r.x
         val element = d.material.isElement

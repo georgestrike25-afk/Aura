@@ -86,12 +86,12 @@ fun StudioHomeScreen(viewModel: StudioViewModel, onOpen: (String) -> Unit, onAut
     ClipboardShareEffect(viewModel)
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Adaptive(minSize = 150.dp), // celular: 2 columnas; acostado o tablet: más y más chicas
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(span = { GridItemSpan(2) }) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 ScreenHeader("Aura Studio")
                 Text("Fondos con reloj 3D, hechos con tus fotos. Todo se procesa en el teléfono.", style = MaterialTheme.typography.bodyMedium, color = Aura.tokens.mutedText)
@@ -122,7 +122,7 @@ fun StudioHomeScreen(viewModel: StudioViewModel, onOpen: (String) -> Unit, onAut
             }
         }
         if (projects.isEmpty()) {
-            item(span = { GridItemSpan(2) }) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     "Elegí una foto: Aura detecta el sujeto principal para que quede delante del reloj, y podés ajustar todo después.",
                     style = MaterialTheme.typography.bodySmall,
@@ -134,7 +134,7 @@ fun StudioHomeScreen(viewModel: StudioViewModel, onOpen: (String) -> Unit, onAut
         items(projects, key = { it.id }) { p ->
             ProjectTile(p, active = p.id == activeId, ratio = ratio, viewModel = viewModel, onOpen = { onOpen(p.id) })
         }
-        item(span = { GridItemSpan(2) }) { Spacer(Modifier.height(24.dp)) }
+        item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(24.dp)) }
     }
 }
 
