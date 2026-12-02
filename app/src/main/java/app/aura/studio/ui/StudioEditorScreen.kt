@@ -807,7 +807,7 @@ private fun ColumnScope.DepthPanel(vm: StudioViewModel, p: StudioProject, onEdit
             onClick = { vm.detectSubject() },
             colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
         ) {
-            Icon(painterResource(R.drawable.ic_ui_auto), null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Automático")
+            Icon(painterResource(R.drawable.ic_ui_auto), null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Detectar sujeto")
         }
         OutlinedButton(onClick = onEditMask) {
             Icon(painterResource(R.drawable.ic_ui_brush), null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Editar a mano")
@@ -1041,7 +1041,7 @@ private fun AutoDesignScreen(
         }
         if (proposals.isNotEmpty() && project?.hasMask == false) {
             Text(
-                "Para ubicar el reloj según el sujeto, creá la máscara desde Capas.",
+                "Para ubicar el reloj según el sujeto: Avanzado → Foto → Sujeto → «Detectar sujeto».",
                 style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(horizontal = 16.dp),
             )
         }

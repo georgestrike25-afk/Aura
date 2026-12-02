@@ -989,7 +989,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     }
                     is SubjectSegmenter.Result.Unavailable -> {
                         _history.value = _history.value?.let { it.replace(it.current.copy(autoMask = true)) }
-                        if (!silent) _message.value = "Detección automática no disponible. Usá el pincel."
+                        if (!silent) _message.value = "La detección automática no está disponible en este dispositivo (necesita los servicios de Google). Marcá el sujeto con el pincel."
                     }
                 }
             } catch (e: CancellationException) {

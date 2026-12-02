@@ -96,7 +96,7 @@ object AutoDesign {
             return if (subjectSide < 0) "El sujeto está a la izquierda: el reloj va en columna a la derecha."
             else "El sujeto está a la derecha: el reloj va en columna a la izquierda."
         }
-        if (reading == null) return "No se detectó un sujeto en la foto: elegí una composición (o creá la máscara desde Capas)."
+        if (reading == null) return "No se detectó un sujeto en la foto: elegí una composición (o detectalo en Foto → Sujeto → «Detectar sujeto»)."
         val subjectSide = if (reading.freeSide > 0) "izquierda" else "derecha"
         val clockSide = if (reading.freeSide > 0) "derecha" else "izquierda"
         return when (composition) {
