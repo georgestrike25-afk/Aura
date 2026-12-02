@@ -564,6 +564,44 @@ class StudioFlowTest {
         listOf(photo, small, before, after, shaded, sheet).forEach { it.recycle() }
     }
 
+    /** Horizontal (BlueStacks, tablet): foto a la izquierda, controles a la derecha; flechas del teclado mueven el reloj. */
+    @Test
+    fun editorInLandscapeWithKeyboard(): Unit = runBlocking {
+        val repo = context.aura.studio
+        val project = repo.create(syntheticPhoto(), "Horizontal de prueba")
+        val device = UiDevice.getInstance(instrumentation)
+        device.setOrientationLeft()
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        try {
+            lateinit var model: StudioViewModel
+            scenario.onActivity { activity ->
+                model = ViewModelProvider(activity)[StudioViewModel::class.java]
+                activity.setContentView(ComposeView(activity).apply {
+                    setContent { AuraTheme { StudioEditorScreen(model, project.id, false, {}, {}) } }
+                })
+            }
+            val preview = device.wait(Until.findObject(By.desc("Vista previa del fondo")), 20_000)
+            assertNotNull("vista previa", preview)
+            val estilo = device.wait(Until.findObject(By.text("Estilo")), 10_000)
+            assertNotNull("menú a la derecha", estilo)
+            assertTrue("foto a la izquierda y controles a la derecha", preview!!.visibleBounds.right <= estilo!!.visibleBounds.left)
+            assertTrue("es horizontal", device.displayWidth > device.displayHeight)
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "studio_horizontal.png"))
+            // Flecha derecha del teclado: el reloj se corre a la derecha.
+            preview.click()
+            device.waitForIdle()
+            val before = model.current!!.design.centerX
+            repeat(4) { device.pressKeyCode(android.view.KeyEvent.KEYCODE_DPAD_RIGHT) }
+            withTimeout(5_000) { while (model.current!!.design.centerX <= before) delay(50) }
+            assertTrue(model.current!!.design.centerX > before)
+        } finally {
+            scenario.close()
+            device.setOrientationNatural()
+            repo.delete(project.id)
+        }
+    }
+
     /** AutoDesign: 4 propuestas grandes que se deslizan, solo la hora o con fecha y clima, y composición a mano. */
     @Test
     fun autoDesignShowsFourProposalsWithOrWithoutDateAndWeather(): Unit = runBlocking {

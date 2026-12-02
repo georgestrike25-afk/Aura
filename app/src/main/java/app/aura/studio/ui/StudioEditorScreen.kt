@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,6 +58,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
@@ -180,7 +190,51 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
         )
         return
     }
-    Box(Modifier.fillMaxSize()) {
+    // Mouse y teclado (BlueStacks, tablets con teclado): rueda = zoom de la vista, espacio + arrastrar = mover
+    // la vista, flechas = mover el reloj, + / − = tamaño, Ctrl+Z / Ctrl+Y / Ctrl+S.
+    var viewZoom by remember { mutableStateOf(1f) }
+    var viewPan by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var spaceHeld by remember { mutableStateOf(false) }
+    val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
+    var keyNudging by remember { mutableStateOf(false) }
+    fun onKey(event: androidx.compose.ui.input.key.KeyEvent): Boolean {
+        val down = event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown
+        val k = event.key
+        if (k == androidx.compose.ui.input.key.Key.Spacebar) { spaceHeld = down; return true }
+        if (!down) {
+            if (keyNudging) { keyNudging = false; viewModel.commit() }
+            return false
+        }
+        val step = if (event.isShiftPressed) 0.025f else 0.005f
+        fun nudge(dx: Float, dy: Float) {
+            keyNudging = true
+            viewModel.designLive { it.copy(centerX = (it.centerX + dx).coerceIn(0f, 1f), centerY = (it.centerY + dy).coerceIn(0f, 1f)) }
+        }
+        when {
+            event.isCtrlPressed && k == androidx.compose.ui.input.key.Key.Z -> viewModel.undo()
+            event.isCtrlPressed && k == androidx.compose.ui.input.key.Key.Y -> viewModel.redo()
+            event.isCtrlPressed && k == androidx.compose.ui.input.key.Key.S -> viewModel.save()
+            k == androidx.compose.ui.input.key.Key.DirectionLeft -> nudge(-step, 0f)
+            k == androidx.compose.ui.input.key.Key.DirectionRight -> nudge(step, 0f)
+            k == androidx.compose.ui.input.key.Key.DirectionUp -> nudge(0f, -step)
+            k == androidx.compose.ui.input.key.Key.DirectionDown -> nudge(0f, step)
+            k == androidx.compose.ui.input.key.Key.Plus || k == androidx.compose.ui.input.key.Key.Equals || k == androidx.compose.ui.input.key.Key.NumPadAdd -> {
+                keyNudging = true; viewModel.designLive { it.copy(size = it.size * 1.04f) }
+            }
+            k == androidx.compose.ui.input.key.Key.Minus || k == androidx.compose.ui.input.key.Key.NumPadSubtract -> {
+                keyNudging = true; viewModel.designLive { it.copy(size = it.size / 1.04f) }
+            }
+            k == androidx.compose.ui.input.key.Key.Zero -> { viewZoom = 1f; viewPan = androidx.compose.ui.geometry.Offset.Zero }
+            else -> return false
+        }
+        return true
+    }
+    Box(
+        Modifier.fillMaxSize()
+            .onKeyEvent { onKey(it) }
+            .focusRequester(keyFocus).focusable(),
+    ) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = leave) { Icon(painterResource(R.drawable.ic_ui_back), contentDescription = "Volver") }
@@ -199,12 +253,40 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 IconButton(onClick = viewModel::redo, enabled = history?.canRedo == true) { Icon(painterResource(R.drawable.ic_ui_redo), contentDescription = "Rehacer") }
                 IconButton(onClick = { viewModel.save() }) { Icon(painterResource(R.drawable.ic_ui_check), contentDescription = "Guardar", tint = Aura.tokens.accent) }
             }
-            // Vista previa con la proporción real de la pantalla.
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+            // Vista previa (en vertical arriba; en horizontal a la izquierda, a todo lo alto).
+            val previewArea: @Composable (Modifier) -> Unit = { outer ->
+            Box(
+                outer.padding(horizontal = 8.dp, vertical = 4.dp).clipToBounds()
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                // Tocar la foto le devuelve el teclado al editor (flechas = mover el reloj).
+                                if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press) runCatching { keyFocus.requestFocus() }
+                                if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Scroll) {
+                                    val dy = event.changes.firstOrNull()?.scrollDelta?.y ?: 0f
+                                    val before = viewZoom
+                                    viewZoom = (viewZoom * if (dy < 0) 1.15f else 1f / 1.15f).coerceIn(1f, 6f)
+                                    viewPan = if (viewZoom <= 1f) androidx.compose.ui.geometry.Offset.Zero else viewPan * (viewZoom / before)
+                                    event.changes.forEach { it.consume() }
+                                } else if (spaceHeld && event.type == androidx.compose.ui.input.pointer.PointerEventType.Move) {
+                                    // Espacio apretado: arrastrar mueve la vista ampliada (no el reloj).
+                                    event.changes.forEach { c ->
+                                        if (c.pressed) { viewPan += c.position - c.previousPosition; c.consume() }
+                                    }
+                                } else if (spaceHeld) {
+                                    event.changes.forEach { it.consume() }
+                                }
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
                 val ratio = viewModel.screen.width / viewModel.screen.height.toFloat()
                 Box(
                     Modifier
                         .aspectRatio(ratio)
+                        .graphicsLayer { scaleX = viewZoom; scaleY = viewZoom; translationX = viewPan.x; translationY = viewPan.y }
                         .clip(RoundedCornerShape(22.dp))
                         .background(Color.Black)
                         .onSizeChanged { area = it }
@@ -302,6 +384,9 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 }
             }
 
+            }
+            // Menú y controles (en vertical abajo; en horizontal a la derecha, siempre abiertos).
+            val controlsArea: @Composable ColumnScope.(Boolean) -> Unit = { wide ->
             val group = EditorGroup.of(tab)
             Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -320,9 +405,9 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                     }
                 }
                 // Ocultar los controles: la foto ocupa casi toda la pantalla.
-                TextButton(onClick = { panelOpen = !panelOpen }) { Text(if (panelOpen) "▾" else "▴") }
+                if (!wide) TextButton(onClick = { panelOpen = !panelOpen }) { Text(if (panelOpen) "▾" else "▴") }
             }
-            if (panelOpen && group.tabs.size > 1) {
+            if ((panelOpen || wide) && group.tabs.size > 1) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     group.tabs.forEach { t ->
                         FilterChip(
@@ -333,10 +418,9 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 }
             }
 
-            if (panelOpen) Column(
-                Modifier
+            if (panelOpen || wide) Column(
+                (if (wide) Modifier.weight(1f) else Modifier.height(230.dp))
                     .fillMaxWidth()
-                    .height(230.dp)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .windowInsetsPadding(WindowInsets.navigationBars),
@@ -363,6 +447,19 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+            }
+            }
+
+            // Horizontal (BlueStacks, tablet): foto a la izquierda y controles a la derecha.
+            val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+            if (configuration.screenWidthDp > configuration.screenHeightDp) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    previewArea(Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.width(440.dp).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars)) { controlsArea(true) }
+                }
+            } else {
+                previewArea(Modifier.weight(1f).fillMaxWidth())
+                controlsArea(false)
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
