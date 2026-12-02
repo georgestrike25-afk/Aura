@@ -91,6 +91,23 @@ class StudioTest(unittest.TestCase):
             artwork = renderer.render(self.project, 88)
             self.assertEqual((88, 191), artwork.size, effect)
 
+    def test_light_of_the_photo_and_date_with_the_clock_style(self):
+        # La luz de la foto (la figura naranja) ilumina el reloj desde su lado, con su color.
+        light = renderer.light_settings(self.project.image, .85, .3)
+        self.assertTrue(0 <= light["lightX"] <= 1 and light["lightColor"] != -1)
+        clock = self.project.design["clock"]
+        clock.update(light, material="METAL", informationMode="ESSENTIAL", informationLikeClock=False,
+                     informationStyles={"DATE": {"x": .5, "y": .62, "size": .07}, "TEMPERATURE": {"x": .5, "y": .7, "size": .05}})
+        flat = renderer.render(self.project, 180)
+        clock["informationLikeClock"] = True
+        styled = renderer.render(self.project, 180)
+        # Con el estilo del reloj la fecha cambia (material, borde y sombra), y todo sigue del mismo tamaño.
+        region = (0, round(191*2*.55), 180, round(191*2*.75))
+        self.assertIsNotNone(ImageChops.difference(flat.crop(region).convert("RGB"), styled.crop(region).convert("RGB")).getbbox())
+        self.assertEqual(flat.size, styled.size)
+        for _, design in renderer.alternatives(self.project, 0):
+            self.assertIn("lightX", design)
+
     def test_seeded_selection_respects_a_foreground_stroke(self):
         try:
             import cv2  # noqa: F401

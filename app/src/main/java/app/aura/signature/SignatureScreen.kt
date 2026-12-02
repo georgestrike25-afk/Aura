@@ -387,7 +387,10 @@ fun SignatureScreen(
     // Lo nuevo primero: una fila «Nuevas» arriba con lo publicado en las últimas dos semanas.
     // Buscador: filtra por el nombre de la obra o de la colección (sin importar mayúsculas ni tildes).
     var query by rememberSaveable { mutableStateOf("") }
-    var section by rememberSaveable { mutableStateOf(SignatureSection.CLOCK) }
+    // «Con reloj» abre primero cuando hay diseños publicados; si todavía no hay ninguno, «Solo fondo».
+    var chosenSection by rememberSaveable { mutableStateOf<SignatureSection?>(null) }
+    val hasDesigns = published.any { col -> col.items.any { SignatureSection.CLOCK.includes(it.work) } }
+    val section = chosenSection ?: if (hasDesigns) SignatureSection.CLOCK else SignatureSection.PHOTO
     val catalog = remember(published, query, section) {
         val works = published.map { col -> col.copy(items = col.items.filter { section.includes(it.work) }) }
             .filter { it.items.isNotEmpty() }
@@ -515,7 +518,7 @@ fun SignatureScreen(
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SignatureSection.entries.forEach { choice ->
-                        val select = { section = choice; previewKey = null; selected = emptyList() }
+                        val select = { chosenSection = choice; previewKey = null; selected = emptyList() }
                         if (section == choice) Button(onClick = select, modifier = Modifier.weight(1f)) { Text(choice.label) }
                         else OutlinedButton(onClick = select, modifier = Modifier.weight(1f)) { Text(choice.label) }
                     }
@@ -540,7 +543,7 @@ fun SignatureScreen(
                     if (loading) CircularProgressIndicator(color = Aura.tokens.accent)
                     else if (section == SignatureSection.CLOCK) {
                         Text("Todavía no hay diseños publicados con reloj.", style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { section = SignatureSection.PHOTO }) { Text("Explorar Solo fondo") }
+                        TextButton(onClick = { chosenSection = SignatureSection.PHOTO }) { Text("Explorar Solo fondo") }
                     } else {
                         Text("Todavía no hay fotos en la galería.", style = MaterialTheme.typography.bodyMedium)
                     }

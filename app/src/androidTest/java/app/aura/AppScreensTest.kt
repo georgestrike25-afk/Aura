@@ -154,7 +154,7 @@ class AppScreensTest {
             tap("Solo fondo")
             val photo = findDesc(titles.first())
             assertNotNull("La foto importada no aparece en Solo fondo", photo)
-            photo.click()
+            photo!!.click()
             assertNotNull("No se abrió el visor", device.wait(Until.findObject(By.text("Diseñar en Studio")), 15_000))
             shot("signature_viewer")
             // Los botones del visor se ven enteros y responden (en algunos teléfonos quedaban bajo la barra).

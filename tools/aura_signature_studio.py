@@ -508,6 +508,24 @@ class Studio:
             self.refresh()
         self.choice("Acabado", {k: v[0] for k, v in MATERIALS.items()}, clock.get("material", "METAL"), apply)
         self.color_control(clock, "accentColor", "Color de acento")
+        # Luz de la foto: de dónde sale y de qué color (igual que en el celular).
+        def take_light():
+            light = painter.light_settings(self.project.image, clock.get("centerX", .5), clock.get("centerY", .3))
+            if not light:
+                self.app.log("No encontré una luz en la foto.")
+                return
+            self.remember()
+            clock.update(light, reflection=max(clock.get("reflection", 35), 30), bevel=max(clock.get("bevel", 45), 22))
+            self.refresh()
+        self.button("Tomar la luz de la foto", take_light)
+        if clock.get("lightX", -1) >= 0:
+            def drop_light():
+                self.remember()
+                clock.update(lightX=-1, lightY=-1)
+                self.refresh()
+            self.button("Quitar el punto de luz", drop_light)
+        self.color_control(clock, "lightColor", "Color de la luz")
+        self.slider("Baño de luz", clock, "lightGlow", 0, 0, 100, 1)
         for key, label, default, lower, upper in (
             ("elementIntensity", "Intensidad", 70, 0, 100), ("textureScale", "Textura", 50, 0, 100),
             ("opacity", "Opacidad", 100, 0, 100), ("lightAngle", "Dirección de la luz", 225, 0, 359),
@@ -524,6 +542,7 @@ class Studio:
         self.select("Modo", {k: v[0] for k, v in MODES.items()}, clock, "informationMode", mode)
         if mode == "PURE":
             return
+        self.toggle("Con el estilo del reloj (material, luz y sombra)", clock, "informationLikeClock", False)
         if mode == "ORIGINAL":
             self.toggle("Fecha", clock, "showDate", True)
             self.toggle("Clima", clock, "showWeather", True)

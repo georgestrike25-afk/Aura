@@ -100,6 +100,8 @@ data class ClockDesign(
     val dateStyle: DateStyle = DateStyle.TEXT,
     val showWeather: Boolean = true,
     val informationMode: ClockInformationMode? = null,
+    /** Fecha y clima con el mismo acabado que el reloj grande: material, luz (dirección y color), reflejo, borde y sombra. */
+    val informationLikeClock: Boolean = false,
     val informationStyles: Map<ClockInformationField, ClockInformationStyle> = emptyMap(),
     val informationArrangement: ClockInformationArrangement? = null,
     val hourFormat: HourFormat = HourFormat.SYSTEM,

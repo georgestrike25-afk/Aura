@@ -142,6 +142,19 @@ def _colored(mask, color):
     return layer
 
 
+def _field(size, value):
+    """Imagen en escala de grises con value(x, y) por píxel (0–255), con numpy si está; si no, píxel a píxel."""
+    w, h = size
+    try:
+        import numpy as np
+        j, i = np.mgrid[0:h, 0:w].astype(np.float32)
+        return Image.fromarray(np.clip(value(i, j), 0, 255).astype(np.uint8), "L")
+    except ImportError:
+        out = Image.new("L", size)
+        out.putdata([max(0, min(255, round(value(i, j)))) for j in range(h) for i in range(w)])
+        return out
+
+
 def material_layer(mask, background, settings):
     box = mask.getbbox()
     if not box:
@@ -152,6 +165,15 @@ def material_layer(mask, background, settings):
     dark, white = (0, 0, 0), (255, 255, 255)
     out = Image.new("RGBA", mask.size)
     x, y = math.cos(math.radians(settings.get("lightAngle", 225))), math.sin(math.radians(settings.get("lightAngle", 225)))
+    # Luz desde un punto de la foto: la dirección es la de estos números hacia la luz (igual que en Android).
+    lx, ly = settings.get("lightX", -1), settings.get("lightY", -1)
+    point = (lx*w, ly*h) if lx >= 0 and ly >= 0 else None
+    if point:
+        cx, cy = (box[0]+box[2])/2, (box[1]+box[3])/2
+        length = math.hypot(point[0]-cx, point[1]-cy)
+        if length > 1:
+            x, y = (point[0]-cx)/length, (point[1]-cy)/length
+    light_color = ink(settings.get("lightColor", -1))
     shadow = settings.get("shadow", 55) / 100
     relief = settings.get("depth", 40) / 100
     glow = settings.get("glow", 0) / 100
@@ -201,14 +223,26 @@ def material_layer(mask, background, settings):
     if bevel:
         dist = max(.65, size*.022*bevel)
         rim = ImageChops.subtract(mask, translated(-x*dist, -y*dist))
-        out.alpha_composite(_colored(rim.point(lambda a: a*bevel), white))
+        out.alpha_composite(_colored(rim.point(lambda a: a*bevel), _mix(white, light_color, .75)))
         lower = ImageChops.subtract(mask, translated(x*dist, y*dist))
         out.alpha_composite(_colored(lower.point(lambda a: a*bevel*.8), dark))
+    # Baño de luz: el color de la luz sobre la cara, más fuerte del lado y cerca de la luz.
+    wash = settings.get("lightGlow", 0) / 100
+    if wash:
+        bw, bh = box[2]-box[0], box[3]-box[1]
+        gx, gy = (point[0]-box[0], point[1]-box[1]) if point else (bw/2+x*bw, bh/2+y*bh)
+        radius = max(math.hypot(gx-bw/2, gy-bh/2)*1.25, max(bw, bh)*.6)
+        falloff = _field((bw, bh), lambda i, j: 255*(1-((i-gx)**2+(j-gy)**2)**.5/radius))
+        alpha = ImageChops.multiply(face_mask, falloff).point(lambda a: a*wash*.92)
+        out.alpha_composite(_colored(alpha, light_color), box[:2])
     reflection = settings.get("reflection", 35) / 100
     if reflection:
-        highlight = _gradient(face_mask.size, [(0, white), (.36, dark), (1, dark)]).convert("L")
+        # Brillo del lado que mira a la luz, con su color.
+        bw, bh = face_mask.size
+        reach = max(bw, bh)/2
+        highlight = _field((bw, bh), lambda i, j: 255*((i-bw/2)*x+(j-bh/2)*y)/reach)
         alpha = ImageChops.multiply(face_mask, highlight).point(lambda a: a*reflection*.32)
-        out.alpha_composite(_colored(alpha, white), box[:2])
+        out.alpha_composite(_colored(alpha, _mix(white, light_color, .8)), box[:2])
     opacity = settings.get("opacity", 100) / 100
     out.putalpha(out.getchannel("A").point(lambda a: a*opacity))
     return out
@@ -349,8 +383,17 @@ def _information(output, project, hour):
         style = styles.get(field, {})
         if not style.get("visible", True) or not values[field]:
             continue
-        anchor = {"LEFT": "ls", "RIGHT": "rs"}.get(style.get("alignment"), "ms")
+        anchor = {"LEFT": "ls", "RIGHT": "rs", "START": "ls", "END": "rs"}.get(style.get("alignment"), "ms")
         color = ink(style.get("color") if style.get("color") is not None else clock.get("color", -1))
+        if clock.get("informationLikeClock"):
+            # Mismo acabado que el reloj grande: material, luz (dirección y color), reflejo, borde y sombra.
+            mask = Image.new("L", output.size)
+            ImageDraw.Draw(mask).text((style.get("x", .5)*w, style.get("y", .13+index*.034)*h), values[field], 255,
+                                      font=font(project, style.get("fontId") or "clock_roboto", style.get("size", .04)*w), anchor=anchor)
+            look = dict(clock, color=style.get("color") if style.get("color") is not None else clock.get("color", -1),
+                        size=style.get("size", .04), opacity=style.get("opacity", 90))
+            layer.alpha_composite(material_layer(mask, output, look))
+            continue
         draw.text((style.get("x", .5)*w, style.get("y", .13+index*.034)*h),
                   values[field], (*color, round(style.get("opacity", 90)*2.55)),
                   font=font(project, style.get("fontId") or "clock_roboto", style.get("size", .04)*w), anchor=anchor)
@@ -454,6 +497,41 @@ def render(project, width: int, hour="06:42", phase=0., photo_only=False, show_m
     return out
 
 
+def photo_light(image, min_strength=.18):
+    """Zona más luminosa de la foto (una vela, el sol, un zorro de brasas): (x, y, color ARGB, fuerza) o None."""
+    small = image.convert("RGB").resize((72, max(1, round(72*image.height/image.width))))
+    w, h = small.size
+    px = list(small.getdata())
+    lum = [math.sqrt(.299*(r/255)**2 + .587*(g/255)**2 + .114*(b/255)**2) for r, g, b in px]
+    ordered = sorted(lum)
+    threshold = ordered[int((len(ordered)-1)*.99)]
+    strength = max(0., min(1., threshold - sum(lum)/len(lum)))
+    if strength < min_strength:
+        return None
+    sx = sy = sw = r = g = b = 0.
+    for i, (l, c) in enumerate(zip(lum, px)):
+        if l < threshold:
+            continue
+        k = l - threshold + .02
+        sx += (i % w + .5)*k; sy += (i // w + .5)*k; sw += k
+        r += c[0]*k; g += c[1]*k; b += c[2]*k
+    r, g, b = r/sw, g/sw, b/sw
+    top = max(r, g, b, 1)
+    rgb = (255, 246, 232) if (top - min(r, g, b))/top < .12 else tuple(round(v/top*255) for v in (r, g, b))
+    return sx/sw/w, sy/sw/h, from_hex("".join(f"{v:02x}" for v in rgb)), strength
+
+
+def light_settings(image, center_x, center_y, glow=None):
+    """Ajustes para iluminar el reloj desde la luz de la foto (dirección según dónde está la hora)."""
+    found = photo_light(image, 0.)
+    if not found:
+        return {}
+    lx, ly, color, strength = found
+    angle = round(math.degrees(math.atan2((ly-center_y)*image.height/image.width, lx-center_x))) % 360
+    return {"lightAngle": angle, "lightColor": color, "lightX": lx, "lightY": ly,
+            "lightGlow": glow if glow is not None else max(25, min(55, round(25+strength*70)))}
+
+
 def alternatives(project, round_number):
     photo = project.image.resize((48, 104))
     palette = [ImageStat.Stat(photo.crop((0, a, 48, b))).mean for a, b in ((12, 38), (33, 64), (61, 94))]
@@ -484,4 +562,10 @@ def alternatives(project, round_number):
             informationMode="PURE", showDate=False, showWeather=False, showColon=False,
             behindSubject=True, rotation=0, artistic={}, warp=[], opacity=95, stretchX=1.,
         )))
+        # Todas las propuestas se iluminan desde la luz de la foto.
+        light = light_settings(project.image, result[-1][1]["centerX"], result[-1][1]["centerY"])
+        result[-1][1].update(light)
+        if light:
+            result[-1][1]["reflection"] = max(result[-1][1].get("reflection", 0), 30)
+            result[-1][1]["bevel"] = max(result[-1][1].get("bevel", 0), 22)
     return result

@@ -99,6 +99,18 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
                 if (!style.visible) continue
                 val (left, baseline) = placeInformation(width, height, style, text)
                 val alpha = style.opacity.coerceIn(0, 100) * 255 / 100
+                if (d.informationLikeClock) {
+                    // Igual que el reloj grande: su material, su luz (del mismo punto y color), reflejo, borde y sombra.
+                    val size = paint.textSize
+                    val run = Run(text, paint.typeface ?: Typeface.DEFAULT, left, baseline, paint.measureText(text))
+                    val layer = canvas.saveLayerAlpha(null, alpha)
+                    drawRun(
+                        canvas, run, d.copy(color = style.color ?: d.color, letterSpacing = 0.01f), size, light,
+                        android.graphics.Matrix(), backdrop, camoTone, phase, lightPoint,
+                    )
+                    canvas.restoreToCount(layer)
+                    continue
+                }
                 paint.color = withAlpha(style.color ?: d.color, alpha)
                 val shadow = if (Color.luminance(paint.color) < 0.15f) Color.WHITE else Color.BLACK
                 paint.setShadowLayer(width * 0.004f, 0f, width * 0.002f, withAlpha(shadow, alpha / 2))

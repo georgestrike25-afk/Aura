@@ -256,6 +256,8 @@ object AutoDesign {
         )
         return d.copy(
             informationMode = ClockInformationMode.ESSENTIAL,
+            // La fecha y el clima siguen la luz y el acabado del reloj.
+            informationLikeClock = true,
             informationArrangement = null,
             informationStyles = mapOf(
                 ClockInformationField.DATE to style(dateY, dateSize),

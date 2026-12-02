@@ -407,6 +407,9 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
     val mode = d.selectedInformationMode
     val arrangement = d.informationArrangement
     if (mode != ClockInformationMode.PURE) {
+        LabeledRow("Con el estilo del reloj", supporting = "Mismo material, luz, colores, reflejo y sombra que los números grandes") {
+            Switch(d.informationLikeClock, { v -> vm.design { it.copy(informationLikeClock = v) } })
+        }
         val together by vm.infoTogether.collectAsStateWithLifecycle()
         LabeledRow("Mover todo junto", supporting = "Arrastrá para reubicar la fecha y el clima completos; pellizcá para agrandarlos") {
             Switch(together, { vm.setInfoTogether(it) })
