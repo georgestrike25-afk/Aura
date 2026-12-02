@@ -3,6 +3,52 @@
   "license": "",
   "collections": [
     {
+      "id": "donde-el-sonido-llega",
+      "title": "Donde el sonido llega",
+      "items": [
+        {
+          "id": "el-piano-sobre-la-nube-0064011ad5b1",
+          "title": "El piano sobre la nube",
+          "image": "photos/3ec340482fcd3b605e5ad243.webp",
+          "thumb": "photos/3ec340482fcd3b605e5ad243-thumb.webp",
+          "dhash": "fcfffdfff978fe0d9771988b68907f5f867b5d84b185a5a0799d906d918d698fcb93a1a777887c576a916a89a87686a070858d647f876280",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-surco-de-la-bajamar-4f1eba6f3ef0",
+          "title": "El surco de la bajamar",
+          "image": "photos/628f848f9f8066aa037136a9.webp",
+          "thumb": "photos/628f848f9f8066aa037136a9-thumb.webp",
+          "dhash": "ffff7f3fbf3f37397f9fa2668d96527a86446b775078814c7580426b783a626f3a555938565c2f4f5827464f31352f32383327312e1f2d2c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-violonchelo-de-la-cant-4b65088aaa48",
+          "title": "El violonchelo de la cantera invertida",
+          "image": "photos/4b2060ed5d260ba25179b635.webp",
+          "thumb": "photos/4b2060ed5d260ba25179b635-thumb.webp",
+          "dhash": "ffff7f1f1b3b7b3f775d4545382c2d251e1e1a1556483a564536362d24231f1b463c326145314131232e2922463b304c3d2e3e3328332c23",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "los-auriculares-del-salar-944574c80cdc",
+          "title": "Los auriculares del salar",
+          "image": "photos/d911acedc580e25eb3ebe2e9.webp",
+          "thumb": "photos/d911acedc580e25eb3ebe2e9-thumb.webp",
+          "dhash": "210c1004083c3117919b85959f89969f8999a1899aa18aa5aa92aaaa91b5af969e9b84a99d858f7b63a484698b7f69937e679472599f755a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        }
+      ]
+    },
+    {
       "id": "la-luz-de-lo-negro",
       "title": "La luz de lo negro",
       "items": [
