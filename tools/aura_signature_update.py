@@ -122,6 +122,13 @@ def _stage(zip_path: Path) -> Path:
     return staging
 
 
+def _close_stuck(target: Path) -> str:
+    """A los 5 s, si otra copia abierta (colgada o en la bandeja) sigue trabando el programa, se cierra."""
+    ps = (f"Get-Process -Name '{Path(EXE_NAME).stem}' -ErrorAction SilentlyContinue | "
+          f"Where-Object {{ $_.Path -eq '{target}' }} | Stop-Process -Force")
+    return f'if %n% equ 5 powershell -NoProfile -WindowStyle Hidden -Command "{ps}" >nul 2>&1\r\n'
+
+
 def _swap_script(staging: Path, after_args: str = "") -> None:
     """Espera a que se cierre el gestor, pone la versión nueva en la carpeta fija y la abre."""
     target = installed_exe()
@@ -132,9 +139,10 @@ def _swap_script(staging: Path, after_args: str = "") -> None:
         "@echo off\r\n"
         "set n=0\r\n"
         ":wait\r\n"
-        "timeout /t 1 /nobreak >nul\r\n"
+        "ping -n 2 127.0.0.1 >nul\r\n"
         f'move /y "{staging / EXE_NAME}" "{target}" >nul 2>&1 && goto files\r\n'
         "set /a n+=1\r\n"
+        + _close_stuck(target) +
         "if %n% lss 60 goto wait\r\n"
         "goto open\r\n"
         ":files\r\n"
@@ -169,7 +177,11 @@ def clean_env(env: dict[str, str] | None = None) -> dict[str, str]:
 
 
 def _launch(args: list[str]) -> None:
-    subprocess.Popen(args, close_fds=True, env=clean_env(), creationflags=DETACHED | NO_WINDOW if IS_WINDOWS else 0)
+    # Los scripts .cmd van con consola oculta (CREATE_NO_WINDOW): con DETACHED_PROCESS cada comando de consola
+    # que corrían (la espera de 1 s) abría su propia ventana negra, una y otra vez.
+    script = bool(args) and args[0].lower() == "cmd"
+    flags = (NO_WINDOW if script else DETACHED | NO_WINDOW) if IS_WINDOWS else 0
+    subprocess.Popen(args, close_fds=True, env=clean_env(), creationflags=flags)
 
 
 def install_self() -> bool:
@@ -285,9 +297,10 @@ def apply_update_and_restart(new_exe: Path) -> None:
         "@echo off\r\n"
         "set n=0\r\n"
         ":wait\r\n"
-        "timeout /t 1 /nobreak >nul\r\n"
+        "ping -n 2 127.0.0.1 >nul\r\n"
         f'move /y "{new_exe}" "{target}" >nul 2>&1 && goto done\r\n'
         "set /a n+=1\r\n"
+        + _close_stuck(target) +
         "if %n% lss 60 goto wait\r\n"
         ":done\r\n"
         f'start "" "{target}"\r\n'

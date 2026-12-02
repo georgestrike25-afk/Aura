@@ -46,3 +46,18 @@ class UpdaterTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SwapScriptTest(unittest.TestCase):
+    def test_waits_without_console_windows_and_closes_stuck_copy(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(updater, "tempfile") as fake_tmp, patch.object(updater, "_launch") as launch, \
+                patch.dict(updater.os.environ, {"LOCALAPPDATA": tmp}):
+            fake_tmp.gettempdir.return_value = tmp
+            updater._swap_script(Path(tmp) / ".nueva")
+            script = Path(launch.call_args[0][0][2]).read_text()
+        self.assertNotIn("timeout", script)  # «timeout» abría una ventana negra en cada vuelta
+        self.assertIn("ping -n 2 127.0.0.1", script)
+        self.assertIn("Get-Process -Name 'AuraSignature'", script)
