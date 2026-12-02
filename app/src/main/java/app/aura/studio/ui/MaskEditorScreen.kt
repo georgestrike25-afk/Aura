@@ -45,6 +45,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.isTertiaryPressed
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
@@ -84,6 +95,12 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val live = remember { mutableStateListOf<Offset>() }
     var cursor by remember { mutableStateOf<Offset?>(null) }
+    // Con mouse (BlueStacks, tablet con mouse) no hay dos dedos: la vista ampliada se mueve con la herramienta
+    // «Mover», con espacio + arrastrar, o arrastrando con el botón derecho o la rueda apretada; la rueda hace zoom.
+    var spaceHeld by remember { mutableStateOf(false) }
+    val panOnly by rememberUpdatedState(tool == MaskTool.MOVE || spaceHeld)
+    val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
     // Al mover el tamaño del pincel se muestra un círculo del tamaño real en el centro de la foto.
     var brushPreview by remember { mutableStateOf(0L) }
     LaunchedEffect(brushPreview) { if (brushPreview != 0L) { kotlinx.coroutines.delay(1200); brushPreview = 0L } }
@@ -96,7 +113,33 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
             IconButton(onClick = viewModel::redo, enabled = busy == null && history?.canRedo == true) { Icon(painterResource(R.drawable.ic_ui_redo), "Rehacer", tint = Color.White) }
         }
 
-        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+        Box(
+            Modifier.weight(1f).fillMaxWidth().clipToBounds()
+                .onKeyEvent { e ->
+                    if (e.key == Key.Spacebar) { spaceHeld = e.type == KeyEventType.KeyDown; true }
+                    else if (e.type == KeyEventType.KeyDown && e.key == Key.Zero) { zoom = 1f; pan = Offset.Zero; true }
+                    else false
+                }
+                .focusRequester(keyFocus).focusable()
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.type == PointerEventType.Press) runCatching { keyFocus.requestFocus() }
+                            if (event.type == PointerEventType.Scroll) {
+                                val c = event.changes.firstOrNull() ?: continue
+                                val before = zoom
+                                val after = (zoom * if (c.scrollDelta.y < 0) 1.15f else 1f / 1.15f).coerceIn(1f, 8f)
+                                // El punto bajo el mouse queda quieto al acercar o alejar.
+                                val mid = Offset(size.width / 2f, size.height / 2f)
+                                pan = if (after <= 1.01f) Offset.Zero else c.position - mid - (c.position - mid - pan) * (after / before)
+                                zoom = after
+                                event.changes.forEach { it.consume() }
+                            }
+                        }
+                    }
+                },
+        ) {
             if (photo == null || project == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center), color = Aura.tokens.accent)
                 return@Box
@@ -120,6 +163,18 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
                     .pointerInput(project.id) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
+                            val buttons = currentEvent.buttons
+                            // Mover la vista con un solo dedo o con el mouse (no pinta).
+                            if (panOnly || buttons.isSecondaryPressed || buttons.isTertiaryPressed) {
+                                do {
+                                    val event = awaitPointerEvent()
+                                    if (event.changes.count { it.pressed } > 1) zoom = (zoom * event.calculateZoom()).coerceIn(1f, 8f)
+                                    pan += event.calculatePan()
+                                    event.changes.forEach { if (it.positionChanged()) it.consume() }
+                                } while (event.changes.any { it.pressed })
+                                if (zoom <= 1.01f) pan = Offset.Zero
+                                return@awaitEachGesture
+                            }
                             var drawing = !handlingStroke
                             live.clear()
                             if (drawing) {
@@ -220,6 +275,10 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
                     onClick = { tool = MaskTool.ERASE }, label = { Text("Borrador") },
                 )
                 FilterChip(
+                    selected = tool == MaskTool.MOVE, enabled = busy == null,
+                    onClick = { tool = MaskTool.MOVE }, label = { Text("✋ Mover") },
+                )
+                FilterChip(
                     selected = project?.mask?.inverted == true, enabled = busy == null,
                     onClick = { viewModel.edit { it.copy(mask = it.mask.copy(inverted = !it.mask.inverted)) } },
                     label = { Text("Invertir") },
@@ -252,6 +311,7 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
                 MaskTool.SMART_ERASE -> "Pasá el dedo por lo que sobra: se quita con su borde."
                 MaskTool.BRUSH -> "Pintá lo que va delante del reloj. Dos dedos o la barra Zoom para acercar."
                 MaskTool.ERASE -> "Borrá lo que no va delante del reloj. Dos dedos o la barra Zoom para acercar."
+                MaskTool.MOVE -> "Arrastrá para mover la foto ampliada. Con mouse: rueda = zoom; espacio, botón derecho o rueda apretada + arrastrar = mover."
             }
             Text(hint, style = MaterialTheme.typography.labelSmall, color = Aura.tokens.mutedText, maxLines = 2)
         }
@@ -274,4 +334,4 @@ private fun SliderRow(
     }
 }
 
-private enum class MaskTool { SMART, SMART_ERASE, BRUSH, ERASE }
+private enum class MaskTool { SMART, SMART_ERASE, BRUSH, ERASE, MOVE }

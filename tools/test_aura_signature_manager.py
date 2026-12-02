@@ -177,3 +177,25 @@ class GalleryWindowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SingleInstanceTest(unittest.TestCase):
+    def test_second_launch_shows_the_open_window(self):
+        import os, threading
+        import socket
+        with socket.socket() as probe:  # un puerto libre de esta máquina
+            probe.bind(("127.0.0.1", 0))
+            os.environ["AURA_SINGLE_PORT"] = str(probe.getsockname()[1])
+        try:
+            first = manager.claim_single_instance()
+            self.assertTrue(first)
+            shown = threading.Event()
+            manager.listen_single_instance(first, shown.set)
+            self.assertIsNone(manager.claim_single_instance())
+            self.assertTrue(shown.wait(3))
+            shown.clear()
+            self.assertIsNone(manager.claim_single_instance(show=False))
+            self.assertFalse(shown.wait(0.5))
+            first.close()
+        finally:
+            del os.environ["AURA_SINGLE_PORT"]

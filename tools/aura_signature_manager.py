@@ -11,6 +11,7 @@ import json
 import os
 import queue
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -532,12 +533,28 @@ class ManagerApp:
         path = getattr(self, "pending_update", None)
         if not path:
             return
-        try:
-            updater.apply_update_and_restart(Path(path))
-        except Exception as e:  # noqa: BLE001
-            messagebox.showerror(APP, f"No se pudo actualizar: {e}")
+        if getattr(self, "updating", False):
             return
-        self.quit()
+        # Descomprimir la versión nueva tarda (y el antivirus la revisa): se hace en otro hilo para que la
+        # ventana no quede «No responde»; al terminar se cierra del todo y el script abre la versión nueva.
+        self.updating = True
+        self.update_button.configure(state="disabled", text="Actualizando…")
+        self.events.put(("busy", "Preparando la actualización… (Aura Signature se reinicia sola)"))
+
+        def job():
+            try:
+                updater.apply_update_and_restart(Path(path))
+                self.events.put(("restart", None))
+            except Exception as e:  # noqa: BLE001
+                self.events.put(("update_failed", str(e)))
+        threading.Thread(target=job, daemon=True).start()
+
+    def _restart_now(self):
+        """Cierra el proceso entero (bandeja e hilos incluidos) para que el script pueda reemplazar el programa."""
+        try:
+            self.quit()
+        finally:
+            os._exit(0)
 
     def _first_run_shortcut(self):
         """La primera vez deja el acceso directo en el escritorio."""
@@ -621,6 +638,15 @@ class ManagerApp:
                     refresh = True
                 elif kind == "update":
                     self._offer_update(value)
+                elif kind == "restart":
+                    self._restart_now()
+                    return
+                elif kind == "update_failed":
+                    self.updating = False
+                    self.busy = False
+                    self.progress.stop()
+                    self.update_button.configure(state="normal", text="Actualizar y reiniciar")
+                    messagebox.showerror(APP, f"No se pudo actualizar: {value}")
                 elif kind == "tray":
                     {"open": self.show_window, "sync": self.refresh_catalog, "quit": self.quit}[value]()
                     if value == "quit":
@@ -1646,6 +1672,68 @@ def dark_title_bar(window) -> None:
         pass
 
 
+# ---------- una sola ventana
+
+def _single_port() -> int:
+    """Puerto local fijo con el que se reconoce un gestor ya abierto (el canal de prueba usa otro)."""
+    if os.environ.get("AURA_SINGLE_PORT"):
+        return int(os.environ["AURA_SINGLE_PORT"])
+    try:
+        return 47614 if updater.is_test_channel() else 47613
+    except Exception:
+        return 47613
+
+
+def claim_single_instance(show: bool = True):
+    """Devuelve el socket que identifica a este gestor, o None si ya había uno abierto.
+
+    Si ya había uno, le pide que muestre su ventana (salvo al arrancar con Windows, `show=False`).
+    Si el puerto lo usa otro programa, devuelve «libre» (un socket falso) para no impedir el arranque.
+    """
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+    else:  # Linux/macOS: sin esto, al reabrir enseguida el puerto sigue «ocupado» por conexiones viejas
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        server.bind(("127.0.0.1", _single_port()))
+        server.listen(4)
+        return server
+    except OSError:
+        server.close()
+    try:
+        with socket.create_connection(("127.0.0.1", _single_port()), timeout=2) as other:
+            other.settimeout(2)
+            other.sendall(b"AURA-SIGNATURE mostrar\n" if show else b"AURA-SIGNATURE nada\n")
+            if other.recv(16).startswith(b"ok"):
+                return None
+    except OSError:
+        pass
+    return False  # el puerto es de otro programa: se abre igual
+
+
+def listen_single_instance(server, on_show) -> None:
+    """Atiende a los gestores que se abren después: les responde «ok» y llama on_show (desde otro hilo)."""
+    def loop():
+        while True:
+            try:
+                conn, _ = server.accept()
+            except OSError:
+                return
+            try:
+                conn.settimeout(2)
+                msg = conn.recv(64)
+                if msg.startswith(b"AURA-SIGNATURE"):
+                    conn.sendall(b"ok")
+                    if b"mostrar" in msg:
+                        on_show()
+            except OSError:
+                pass
+            finally:
+                conn.close()
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def main():
     # Primera vez desde Descargas (o cualquier otra carpeta): se copia a su carpeta fija y abre esa copia.
     try:
@@ -1659,6 +1747,10 @@ def main():
             ctypes.windll.shcore.SetProcessDpiAwareness(1)  # nítida en pantallas con escala (antes de crear la ventana)
         except Exception:
             pass
+    # Si ya está abierto (por ejemplo en la bandeja), se trae esa ventana al frente en vez de abrir otra.
+    instance = claim_single_instance(show="--minimized" not in sys.argv)
+    if instance is None:
+        return
     root = TkinterDnD.Tk() if TkinterDnD is not None else tk.Tk()
     # Se arma oculta y con la barra de título en grafito antes de mostrarse (antes se veía blanca un momento).
     root.withdraw()
@@ -1666,8 +1758,15 @@ def main():
     dark_title_bar(root)
     # Todas las ventanas (la principal, el visor, Configuración y los diálogos) con la barra en grafito.
     root.bind_class("Toplevel", "<Map>", lambda e: dark_title_bar(e.widget) if e.widget.winfo_class() == "Toplevel" else None, add="+")
-    ManagerApp(root, start_minimized="--minimized" in sys.argv)
+    app = ManagerApp(root, start_minimized="--minimized" in sys.argv)
+    if instance:
+        listen_single_instance(instance, lambda: app.events.put(("tray", "open")))
     root.mainloop()
+    # Al salir se termina el proceso entero: si quedaba vivo un hilo (bandeja, descarga), el programa no se
+    # podía reemplazar al actualizar y un clic en el ícono «encontraba» una ventana que ya no existía.
+    if instance:
+        instance.close()
+    os._exit(0)
 
 
 if __name__ == "__main__":
