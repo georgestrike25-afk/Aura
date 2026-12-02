@@ -223,13 +223,47 @@ class Project:
         return project
 
 
+MODEL = Path(__file__).resolve().parent / "models" / "u2netp.onnx"
+_net = None
+
+
+def _salient(photo: Image.Image, cv2, np):
+    """Probabilidad de sujeto (0–1) con U²-Net liviano, local; None si el modelo no está."""
+    global _net
+    if not MODEL.is_file():
+        return None
+    if _net is None:
+        _net = cv2.dnn.readNetFromONNX(str(MODEL))
+    pixels = np.asarray(photo.convert("RGB").resize((320, 320), Image.Resampling.BILINEAR), np.float32) / 255.
+    pixels = (pixels - (0.485, 0.456, 0.406)) / (0.229, 0.224, 0.225)
+    _net.setInput(pixels.transpose(2, 0, 1)[None].astype(np.float32))
+    out = _net.forward()[0, 0]
+    return (out - out.min()) / max(1e-6, float(out.max() - out.min()))
+
+
 def segment(photo: Image.Image, box=None, seed=None, existing=None) -> Image.Image:
-    """GrabCut local. Un trazo explícito fija el interior y limita la búsqueda al entorno."""
+    """
+    Sujeto de la foto. Sin trazo: U²-Net (red local que encuentra al protagonista; si se marcó una zona, solo ahí).
+    Con trazo, o si el modelo no está: GrabCut, que fija el interior marcado y busca en el entorno.
+    """
     try:
         import cv2
         import numpy as np
     except ImportError as error:
         raise RuntimeError("El motor de selección automática no está disponible.") from error
+    if not seed:
+        probability = _salient(photo, cv2, np)
+        if probability is not None:
+            p = np.asarray(Image.fromarray((probability * 255).astype(np.uint8)).resize(SIZE, Image.Resampling.BILINEAR), np.float32) / 255.
+            # Borde nítido pero suave: transición entre 0,35 y 0,65.
+            alpha = np.clip((p - .35) / .30, 0, 1)
+            if box:
+                left, top, right, bottom = box
+                inside = np.zeros_like(alpha)
+                inside[round(top * SIZE[1]):round(bottom * SIZE[1]), round(left * SIZE[0]):round(right * SIZE[0])] = 1
+                alpha *= inside
+            if (alpha > .5).mean() > .002:
+                return Image.fromarray((alpha * 255).astype(np.uint8))
     width, height = 360, 780
     rgb = np.array(photo.resize((width, height), Image.Resampling.LANCZOS))
     colors = cv2.cvtColor(rgb, cv2.COLOR_RGB2Lab)

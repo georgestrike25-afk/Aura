@@ -51,6 +51,63 @@ class GalleryWindowTest(unittest.TestCase):
             self.assertIs(app.studio.project, project)
             self.assertEqual([], errors)
 
+    def test_studio_wheel_zoom_space_pan_and_slider_reset(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = tk.Tk()
+            self.addCleanup(self.close_root, root)
+            errors = []
+            root.report_callback_exception = lambda *error: errors.append(error)
+            with (
+                patch.object(manager, "data_dir", return_value=Path(folder)),
+                patch.object(manager.ManagerApp, "_connect"),
+                patch.object(manager, "pystray", None),
+            ):
+                app = manager.ManagerApp(root)
+            studio = app.studio
+            studio.accept_project(Project("Prueba", "Bosque", Image.new("RGB", SIZE, "#354352")))
+            app.show_workspace(True)
+            root.geometry("1200x900")
+            studio.set_tab("Materiales")
+            root.update()
+            def redraw():
+                if studio.draw_job:
+                    studio.frame.after_cancel(studio.draw_job)
+                studio._draw_now()
+                root.update()
+            redraw()
+            # Rueda del mouse: acerca hacia donde está el puntero (ese punto queda quieto).
+            left, top, width, height = studio.preview_bounds
+            point = (left + width * .25, top + height * .25)
+            studio.zoom_by(1.5, at=point)
+            redraw()
+            l2, t2, w2, h2 = studio.preview_bounds
+            self.assertAlmostEqual(.25, (point[0] - l2) / w2, delta=.02)
+            self.assertAlmostEqual(.25, (point[1] - t2) / h2, delta=.02)
+            # Barra espaciadora + arrastrar: mueve la imagen.
+            before = list(studio.pan)
+            studio._space_down(None)
+            studio._press(type("E", (), {"x": 300, "y": 300, "num": 1})())
+            studio._move(type("E", (), {"x": 340, "y": 280})())
+            studio._release(None)
+            studio._space_up(None)
+            self.assertEqual([before[0] + 40, before[1] - 20], studio.pan)
+            # Deslizador: las flechas suben y bajan, el doble clic vuelve al valor de fábrica.
+            scales = [w for w in studio.controls.winfo_children() if isinstance(w, manager.ttk.Scale)]
+            self.assertTrue(scales)
+            scale = scales[0]
+            start = float(scale.get())
+            scale.focus_force()
+            root.update()
+            scale.event_generate("<Right>")
+            root.update()
+            self.assertGreater(float(scale.get()), start)
+            for _ in range(2):  # dos clics seguidos en el mismo lugar = doble clic
+                scale.event_generate("<ButtonPress-1>", x=5, y=5)
+                scale.event_generate("<ButtonRelease-1>", x=5, y=5)
+            root.update()
+            self.assertAlmostEqual(start, float(scale.get()), delta=1)
+            self.assertEqual([], errors)
+
     def test_selection_double_click_and_fullscreen_zoom(self):
         with tempfile.TemporaryDirectory() as folder:
             root = tk.Tk()

@@ -41,6 +41,12 @@ class Studio:
         self.show_mask = True
         self.photo_only = False
         self.zoom = 1.
+        # Vista ampliada: desplazamiento (píxeles), barra espaciadora apretada y dibujo nítido en segundo plano.
+        self.pan = [0., 0.]
+        self.space = False
+        self.pan_drag = None
+        self.sharp_job = None
+        self.draw_seq = 0
         self.preview_time = tk.StringVar(value="06:42")
         self.preview_time.trace_add("write", lambda *_: self.draw())
         self.color_target = None
@@ -120,6 +126,13 @@ class Studio:
         self.canvas.bind("<ButtonRelease-1>", self._release)
         for event in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.canvas.bind(event, self._wheel_zoom)
+        # Barra espaciadora apretada (o botón del medio): arrastrar mueve la imagen ampliada.
+        self.canvas.bind("<Enter>", lambda _: self.canvas.focus_set())
+        self.canvas.bind("<KeyPress-space>", self._space_down)
+        self.canvas.bind("<KeyRelease-space>", self._space_up)
+        self.canvas.bind("<ButtonPress-2>", self._pan_start)
+        self.canvas.bind("<B2-Motion>", self._pan_move)
+        self.canvas.bind("<ButtonRelease-2>", lambda _: self._pan_end())
 
     def layout_tabs(self, frame, width):
         columns = len(TABS) if width >= 1070 else 6
@@ -336,6 +349,17 @@ class Studio:
         control.configure(command=update)
         control.bind("<ButtonRelease-1>", finish)
         control.bind("<KeyRelease>", finish)
+        def set_to(new):
+            new = max(lower, min(upper, new))
+            control.set(new)
+            update(new)
+            finish(None)
+            return "break"
+        # Doble clic: vuelve al valor de fábrica. Flechas: de a un paso (con Mayús, de a diez).
+        control.bind("<Double-Button-1>", lambda _: set_to(default))
+        for key, sign in (("<Left>", -1), ("<Down>", -1), ("<Right>", 1), ("<Up>", 1)):
+            control.bind(key, lambda e, sign=sign: set_to(float(control.get()) + sign*step*(10 if e.state & 1 else 1)))
+        control.bind("<Enter>", lambda _: control.focus_set())
 
     def textbox(self, label, obj, key, fallback):
         ttk.Label(self.controls, text=label).pack(anchor="w", pady=(6, 1))
@@ -768,17 +792,58 @@ class Studio:
 
     def reset_zoom(self):
         self.zoom = 1.
+        self.pan = [0., 0.]
         self.zoom_label.configure(text="100%")
         self.draw()
 
-    def zoom_by(self, multiplier):
-        self.zoom = max(.5, min(2.5, self.zoom*multiplier))
+    def zoom_by(self, multiplier, at=None):
+        """Acerca o aleja; con [at] (punto del lienzo) ese punto de la imagen queda bajo el mouse."""
+        old = self.zoom
+        self.zoom = max(.5, min(8., self.zoom*multiplier))
+        if at is not None and self.preview_bounds:
+            left, top, width, height = self.preview_bounds
+            fx, fy = (at[0]-left)/width, (at[1]-top)/height
+            k = self.zoom/old
+            cw, ch = self.canvas.winfo_width(), self.canvas.winfo_height()
+            new_w, new_h = width*k, height*k
+            self.pan = [at[0]-fx*new_w-(cw-new_w)/2, at[1]-fy*new_h-(ch-new_h)/2]
+        if self.zoom <= 1.:
+            self.pan = [0., 0.]
         self.zoom_label.configure(text=f"{self.zoom:.0%}")
-        self.draw()
+        self.draw(delay=15)
 
     def _wheel_zoom(self, event):
-        self.zoom_by(1.15 if event.num == 4 or event.delta > 0 else 1/1.15)
+        self.zoom_by(1.15 if event.num == 4 or event.delta > 0 else 1/1.15, at=(event.x, event.y))
         return "break"
+
+    def _space_down(self, _):
+        if not self.space:
+            self.space = True
+            self.canvas.configure(cursor="fleur")
+        return "break"
+
+    def _space_up(self, _):
+        self.space = False
+        self.canvas.configure(cursor="")
+        self._pan_end()
+        return "break"
+
+    def _pan_start(self, event):
+        self.pan_drag = (event.x, event.y, *self.pan)
+        self.canvas.configure(cursor="fleur")
+
+    def _pan_move(self, event):
+        if not self.pan_drag:
+            return
+        x0, y0, px, py = self.pan_drag
+        self.pan = [px+event.x-x0, py+event.y-y0]
+        self.draw(delay=10)
+
+    def _pan_end(self):
+        if self.pan_drag:
+            self.pan_drag = None
+            if not self.space:
+                self.canvas.configure(cursor="")
 
     def scroll_controls(self, event):
         widget = str(event.widget)
@@ -805,17 +870,28 @@ class Studio:
             self.canvas.create_text(w/2, h/2, text="Abrí una foto para diseñar", fill=self.colors["muted"])
             return
         base = min((w-24), (h-24)*6/13)
-        width = max(40, min(900, round(base*self.zoom)))
+        width = max(40, round(base*self.zoom))
         hour = self.hour()
-        photo = painter.render(self.project, min(width, 540), hour, self.phase,
-                               photo_only=self.photo_only, show_mask=self.tab == "Capas" and self.show_mask)
+        show_mask = self.tab == "Capas" and self.show_mask
         height = round(width*13/6)
+        # Rápido mientras se edita; si está ampliada, después se vuelve a dibujar nítida en segundo plano.
+        photo = painter.render(self.project, min(width, 540), hour, self.phase, photo_only=self.photo_only, show_mask=show_mask)
         if photo.size != (width, height):
-            photo = photo.resize((width, height), Image.Resampling.LANCZOS)
+            photo = photo.resize((width, height), Image.Resampling.BILINEAR if width > 1200 else Image.Resampling.LANCZOS)
         self.preview_image = ImageTk.PhotoImage(photo)
-        left, top = (w-width)/2, (h-height)/2
+        # Que la imagen ampliada no se pierda del todo al moverla.
+        limit_x, limit_y = max(0., (width-w)/2+w*.4), max(0., (height-h)/2+h*.4)
+        self.pan = [max(-limit_x, min(limit_x, self.pan[0])), max(-limit_y, min(limit_y, self.pan[1]))]
+        left, top = (w-width)/2+self.pan[0], (h-height)/2+self.pan[1]
+        self.draw_seq += 1
+        if self.sharp_job is not None:
+            self.frame.after_cancel(self.sharp_job)
+            self.sharp_job = None
+        if width > 560:
+            seq = self.draw_seq
+            self.sharp_job = self.frame.after(450, lambda: self._sharpen(seq, width, height, hour, show_mask))
         self.preview_bounds = left, top, width, height
-        self.canvas.create_image(left, top, image=self.preview_image, anchor="nw")
+        self.canvas.create_image(left, top, image=self.preview_image, anchor="nw", tags="photo")
         if self.tab == "Dígitos" and not self.photo_only:
             obj = self.project.design["clock"]
             pivot, _, runs = painter.runs(self.project, (width, height), hour)
@@ -831,6 +907,32 @@ class Studio:
                                              outline=self.colors["accent"], dash=(3, 3))
         if self.tab == "Deformar" and not self.photo_only:
             self._draw_corners(left, top, width, height)
+
+    def _sharpen(self, seq, width, height, hour, show_mask):
+        """Vuelve a dibujar la vista ampliada con más detalle, sin trabar la ventana."""
+        self.sharp_job = None
+        import threading
+        project, phase, photo_only = self.project, self.phase, self.photo_only
+        def work():
+            try:
+                image = painter.render(project, min(width, 1080), hour, phase, photo_only=photo_only, show_mask=show_mask)
+                if image.size != (width, height):
+                    image = image.resize((width, height), Image.Resampling.LANCZOS)
+            except Exception:
+                return
+            def show():
+                if seq != self.draw_seq or not self.active or not self.preview_bounds:
+                    return
+                self.preview_image = ImageTk.PhotoImage(image)
+                left, top, _, _ = self.preview_bounds
+                self.canvas.delete("photo")
+                self.canvas.create_image(left, top, image=self.preview_image, anchor="nw", tags="photo")
+                self.canvas.tag_lower("photo")
+            try:
+                self.frame.after(0, show)
+            except RuntimeError:
+                pass
+        threading.Thread(target=work, daemon=True).start()
 
     def _draw_corners(self, left, top, width, height):
         _, _, runs = painter.runs(self.project, (width, height), self.hour())
@@ -869,6 +971,9 @@ class Studio:
         if not (self.project and self.preview_bounds):
             return
         self.canvas.focus_set()
+        if self.space:
+            self._pan_start(event)
+            return
         x, y = self._ratio(event)
         if not (0 <= x <= 1 and 0 <= y <= 1):
             return
@@ -901,6 +1006,9 @@ class Studio:
         self.drag = {"kind": "move", "obj": obj, "keys": keys, "base": original, "first": (x, y), "changed": False}
 
     def _move(self, event):
+        if self.pan_drag:
+            self._pan_move(event)
+            return
         if not self.drag:
             return
         x, y = self._ratio(event)
@@ -928,6 +1036,9 @@ class Studio:
         self.draw()
 
     def _release(self, _):
+        if self.pan_drag:
+            self._pan_end()
+            return
         if not self.drag:
             return
         drag, self.drag = self.drag, None

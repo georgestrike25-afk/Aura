@@ -108,6 +108,15 @@ class StudioTest(unittest.TestCase):
         for _, design in renderer.alternatives(self.project, 0):
             self.assertIn("lightX", design)
 
+    def test_automatic_selection_finds_the_subject(self):
+        # Con el modelo local (U²-Net) encuentra la figura y deja afuera el fondo.
+        mask = segment(self.project.image)
+        self.assertEqual(SIZE, mask.size)
+        w, h = SIZE
+        self.assertGreater(mask.getpixel((w // 2, h // 2)), 128)
+        self.assertLess(mask.getpixel((w // 12, h // 12)), 64)
+        self.assertLess(mask.getpixel((w - w // 12, h - h // 12)), 64)
+
     def test_seeded_selection_respects_a_foreground_stroke(self):
         try:
             import cv2  # noqa: F401

@@ -8,6 +8,7 @@ on:
     paths:
       - "tools/aura_signature*.py"
       - "tools/aura_studio_*.py"
+      - "tools/models/**"
       - "tools/test_aura_signature*.py"
       - "tools/requirements-signature.txt"
       - ".github/workflows/signature-manager.yml"
@@ -62,6 +63,7 @@ jobs:
             --add-data "tools/aura_signature.ico;." \
             --add-data "app/src/main/res/font;studio-fonts" \
             --add-data "docs/licencias/fuentes;studio-font-licenses" \
+            --add-data "tools/models;models" \
             tools/aura_signature_manager.py
           ls -la dist
       - name: Probar que arranca, se instala solo y borra la copia descargada
