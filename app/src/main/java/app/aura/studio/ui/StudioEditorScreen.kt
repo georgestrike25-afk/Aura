@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -1107,6 +1108,23 @@ private fun ProposalPager(
                             modifier = Modifier.fillMaxSize().clickable { close() },
                         )
                     }
+                    // Tanda nueva sin salir de la pantalla completa: vuelve a la primera.
+                    LaunchedEffect(proposals) { fullPager.scrollToPage(0) }
+                    // «Sorpréndeme» discreto: vidrio oscuro y borde dorado finito, para no tapar la vista previa.
+                    Text(
+                        if (busy != null) "Componiendo…" else "✦ Sorpréndeme",
+                        color = Aura.tokens.accent, fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), blurRadius = 6f),
+                        ),
+                        modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 58.dp).clip(RoundedCornerShape(20.dp))
+                            .background(Color.Black.copy(alpha = 0.32f))
+                            .border(1.dp, Aura.tokens.accent.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                            .clickable(enabled = busy == null) { viewModel.generateProposals() }
+                            .padding(horizontal = 18.dp, vertical = 8.dp)
+                            .semantics { contentDescription = "Sorpréndeme" },
+                    )
                     Text(
                         "${fullPager.currentPage + 1} de ${proposals.size}",
                         color = Color.White, style = MaterialTheme.typography.labelLarge,
