@@ -165,6 +165,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-afinador-de-la-duna-462269f2d4d0",
+          "title": "El afinador de la duna",
+          "image": "photos/5da84a878e3a5cb66d8ff167.webp",
+          "thumb": "photos/5da84a878e3a5cb66d8ff167-thumb.webp",
+          "dhash": "010000100c12b3f8bca6c6bca6c6bda6c7bda6c7ccb0c9cdb0c8cdafc8cdafc8cdadbccba9b8caa9b8d0adbeac8f899e7f79997a77ad8d8c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-pedal-de-la-costa-de-b-d447217e0475",
+          "title": "El pedal de la costa de basalto",
+          "image": "photos/41d6a78db68d0ec62b1cd6bc.webp",
+          "thumb": "photos/41d6a78db68d0ec62b1cd6bc-thumb.webp",
+          "dhash": "0003170e0f7fdef83865614a706c6e8380727c7835645f456b67505f593b443d2f5c573f5c555145383c3024234e49233a331e261f1b221d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-batuta-del-ventisquero-a542a1736d6e",
+          "title": "La batuta del ventisquero",
+          "image": "photos/5f57b7512ed478f337342648.webp",
+          "thumb": "photos/5f57b7512ed478f337342648-thumb.webp",
+          "dhash": "003430070f0fb2326e7f937281937887987b8c9e7385978493a38d9bab8393a44d596362707b6878854d5d6b414c56424a514c525954595d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-caja-musical-de-la-gru-dd6fcab538ff",
+          "title": "La caja musical de la gruta de lava",
+          "image": "photos/b0e5f8f24cc50fbb1d649516.webp",
+          "thumb": "photos/b0e5f8f24cc50fbb1d649516-thumb.webp",
+          "dhash": "0200030769698dc0937a5da58b6cb99f80bea384b3997ac3aa8bd3bc9fcab1929d876d886e55896f55836f56483b2e4835265742305e4e3f",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
