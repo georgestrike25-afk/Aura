@@ -665,6 +665,12 @@ class StudioFlowTest {
             device.waitForIdle()
             device.takeScreenshot(File(out, "studio_fecha_clima_automatico.png"))
 
+            // Con más opciones en el panel, los conjuntos quedan más abajo: se baja hasta verlos.
+            repeat(6) {
+                if (device.hasObject(By.desc("Conjunto 1"))) return@repeat
+                device.swipe(device.displayWidth / 2, device.displayHeight * 9 / 10, device.displayWidth / 2, device.displayHeight * 7 / 10, 25)
+                device.waitForIdle()
+            }
             val manual = device.wait(Until.findObject(By.desc("Conjunto 1")), 10_000)
             assertNotNull("selector manual", manual)
             manual!!.click()
