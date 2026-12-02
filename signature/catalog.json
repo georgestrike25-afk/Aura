@@ -3,6 +3,258 @@
   "license": "",
   "collections": [
     {
+      "id": "donde-el-sonido-llega",
+      "title": "Donde el sonido llega",
+      "items": [
+        {
+          "id": "el-piano-sobre-la-nube-0064011ad5b1",
+          "title": "El piano sobre la nube",
+          "image": "photos/3ec340482fcd3b605e5ad243.webp",
+          "thumb": "photos/3ec340482fcd3b605e5ad243-thumb.webp",
+          "dhash": "fcfffdfff978fe0d9771988b68907f5f867b5d84b185a5a0799d906d918d698fcb93a1a777887c576a916a89a87686a070858d647f876280",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-surco-de-la-bajamar-4f1eba6f3ef0",
+          "title": "El surco de la bajamar",
+          "image": "photos/628f848f9f8066aa037136a9.webp",
+          "thumb": "photos/628f848f9f8066aa037136a9-thumb.webp",
+          "dhash": "ffff7f3fbf3f37397f9fa2668d96527a86446b775078814c7580426b783a626f3a555938565c2f4f5827464f31352f32383327312e1f2d2c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-violonchelo-de-la-cant-4b65088aaa48",
+          "title": "El violonchelo de la cantera invertida",
+          "image": "photos/4b2060ed5d260ba25179b635.webp",
+          "thumb": "photos/4b2060ed5d260ba25179b635-thumb.webp",
+          "dhash": "ffff7f1f1b3b7b3f775d4545382c2d251e1e1a1556483a564536362d24231f1b463c326145314131232e2922463b304c3d2e3e3328332c23",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "los-auriculares-del-salar-944574c80cdc",
+          "title": "Los auriculares del salar",
+          "image": "photos/d911acedc580e25eb3ebe2e9.webp",
+          "thumb": "photos/d911acedc580e25eb3ebe2e9-thumb.webp",
+          "dhash": "210c1004083c3117919b85959f89969f8999a1899aa18aa5aa92aaaa91b5af969e9b84a99d858f7b63a484698b7f69937e679472599f755a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-amplificador-del-bosqu-763db567b31c",
+          "title": "El amplificador del bosque sumergido",
+          "image": "photos/2cdcea1b370e2ea2eda72625.webp",
+          "thumb": "photos/2cdcea1b370e2ea2eda72625-thumb.webp",
+          "dhash": "ffffff5f0b360ec74f8e9643858f367b862c727f356f6e2d6d7024676d1d6066374e41465b4e41574a2a41353f3a244d492f4f4d37333629",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-bandoneon-de-la-gruta-134628f520f9",
+          "title": "El bandoneón de la gruta",
+          "image": "photos/e42c32eecaac3b3611131577.webp",
+          "thumb": "photos/e42c32eecaac3b3611131577-thumb.webp",
+          "dhash": "18fcbeb6780a1c78363e24323a212c301b3e3923394127373e2430351f413d273a4026494830453c29493e2b4d422f5f503b4d412f4d4230",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-tambor-de-la-planicie--d2d87a392427",
+          "title": "El tambor de la planicie helada",
+          "image": "photos/7b684d656c5b372f25df9984.webp",
+          "thumb": "photos/7b684d656c5b372f25df9984-thumb.webp",
+          "dhash": "fffff30f1be6ce4bc09bcebc98cdb996ccb693cabd9cb7c3a2c0bc9ab9b18fac62555b675b64705c5f5e50554f3e3a4b3f41524241473d40",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-trompeta-de-la-morrena-0be59df067b6",
+          "title": "La trompeta de la morrena",
+          "image": "photos/509c09f1a3fdcf42ebe12986.webp",
+          "thumb": "photos/509c09f1a3fdcf42ebe12986-thumb.webp",
+          "dhash": "03011bf0c04413446886a86a88aa6c8aab6b89aa6985a4667e9667819c6c89a84e565c4b4d4b505354525f6a383a3a3e3c3843413b403e36",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-acordeon-de-la-turbera-a498f4b7d59a",
+          "title": "El acordeón de la turbera",
+          "image": "photos/861b8d48c334c82a1b799eca.webp",
+          "thumb": "photos/861b8d48c334c82a1b799eca-thumb.webp",
+          "dhash": "830180c0c02032647c765585886995a18997a7906d624a6e6854899179909f874134204238225e5b426f755c43341945361b4940284e4c36",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-arpa-del-hayedo-a1526aa8955a",
+          "title": "El arpa del hayedo",
+          "image": "photos/9ff4c50837f1bb01f8b6e70a.webp",
+          "thumb": "photos/9ff4c50837f1bb01f8b6e70a-thumb.webp",
+          "dhash": "3b7f3e272f2b3337677d806d8b8e5a7e884f7788708b94748d996585944d7588516b75647077646e7348657343413e4d463f4846423b403e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-metronomo-de-la-estepa-cc8a759d77cf",
+          "title": "El metrónomo de la estepa",
+          "image": "photos/32c1e0e080a06a5b290d463b.webp",
+          "thumb": "photos/32c1e0e080a06a5b290d463b-thumb.webp",
+          "dhash": "8da50311a466c37087589a86579a855699845598996baa9a6baa9c6dac9c6dad7c59746e4d657f5b757e5b75533b494d3640563f455b4345",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-organo-del-canon-5deb83bf01c0",
+          "title": "El órgano del cañón",
+          "image": "photos/75dddf77fc5346038c3a52ae.webp",
+          "thumb": "photos/75dddf77fc5346038c3a52ae-thumb.webp",
+          "dhash": "61dffce88eb87b07a46f4c925c3c8956377b4d319c6d4e84573a724a306a442c805d45825e4575543d6e4e3b97755ea0795f9e775e8f6c57",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-microfono-del-geiser-cd9de7febe27",
+          "title": "El micrófono del géiser",
+          "image": "photos/00eb190c32185510b04df3b3.webp",
+          "thumb": "photos/00eb190c32185510b04df3b3-thumb.webp",
+          "dhash": "ffff173734b7133b8899a8788b9b6478895064756c7c8b70808f6072815063726b7b896c7b8962727f57677433404a39475134424d2c3943",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-cinta-del-estuario-8c02bfbe4e11",
+          "title": "La cinta del estuario",
+          "image": "photos/6529b54fb26e2c99c66a8512.webp",
+          "thumb": "photos/6529b54fb26e2c99c66a8512-thumb.webp",
+          "dhash": "000101070b11c10387917e96a2909ba7959ca997767a648d9785949f8c929e8b594c346f68537f7c668c866f48391e4e3d28795f458b7056",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-partitura-del-pedregal-05d7b19fc5b5",
+          "title": "La partitura del pedregal",
+          "image": "photos/d7f6e9c892e932294be710fd.webp",
+          "thumb": "photos/d7f6e9c892e932294be710fd-thumb.webp",
+          "dhash": "102718f8430bc8d3ede0d3eee0d3e9dbcdeee0d2d2c8bec6baada79989cabba98a8175988b7c9d8e7b96856e625643685b4a71624d74644e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-pua-de-la-quebrada-sec-13eb7d0b5f36",
+          "title": "La púa de la quebrada seca",
+          "image": "photos/632dd75177483add8c02d14f.webp",
+          "thumb": "photos/632dd75177483add8c02d14f-thumb.webp",
+          "dhash": "fffff5e51898c4c5b37d8ba974849d6b7c926579a0737c9a6f7b9369778f66738666678b696f855665956e74654d516c5156825f658a696c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "la-luz-de-lo-negro",
+      "title": "La luz de lo negro",
+      "items": [
+        {
+          "id": "el-guardian-de-basalto-47a9cc7c8bda",
+          "title": "El guardián de basalto",
+          "image": "photos/0b93e5b173e3bd2d0c4dfe2e.webp",
+          "thumb": "photos/0b93e5b173e3bd2d0c4dfe2e-thumb.webp",
+          "dhash": "0008000c1e1e3d370000000000000000000000000101010807070403040000000a08082a2122100e0e010101241c1d292122110f0f0b0a0a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-bailarina-de-la-ultima-a9fa1efb26cf",
+          "title": "La bailarina de la última luz",
+          "image": "photos/ea64ddc98c27f2324f7483d0.webp",
+          "thumb": "photos/ea64ddc98c27f2324f7483d0-thumb.webp",
+          "dhash": "08100c0616062d0f0101010201010201010101010201010905030b06040201010202010805030a0603020201030201050302060402030201",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-barca-en-la-noche-quie-a13e7abfa17c",
+          "title": "La barca en la noche quieta",
+          "image": "photos/8e3bb3dc18133cf14fa32ad0.webp",
+          "thumb": "photos/8e3bb3dc18133cf14fa32ad0-thumb.webp",
+          "dhash": "000000040016070b0000000000000000000000000000000000000000000000000101010203020506040101010203020508050b100b030503",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-pantera-del-borde-azul-e5204fc1ada6",
+          "title": "La pantera del borde azul",
+          "image": "photos/fc0dab409c14d7c9cbb3ec21.webp",
+          "thumb": "photos/fc0dab409c14d7c9cbb3ec21-thumb.webp",
+          "dhash": "00041b0507070100000000010101010101000000000000030405040608030507000000010101050709030406000000000000020203010202",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-arco-de-la-cantera-neg-5c42933d8555",
+          "title": "El arco de la cantera negra",
+          "image": "photos/6fa5730aa7be557f695bf09f.webp",
+          "thumb": "photos/6fa5730aa7be557f695bf09f-thumb.webp",
+          "dhash": "000000000e2d70690000000000000000000000000000000000000000000000000404040606050505050404040b0b0b070707050505080808",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-contrabajo-de-medianoc-473ace6361d6",
+          "title": "El contrabajo de medianoche",
+          "image": "photos/dd6bb3e65af7b2c05ec52541.webp",
+          "thumb": "photos/dd6bb3e65af7b2c05ec52541-thumb.webp",
+          "dhash": "000808089a1e3b0c0000000201000201000000000101000e08040604020000000905022616090906030000000804010e0803040201010000",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-buza-sin-superficie-80974fd1d9f0",
+          "title": "La buza sin superficie",
+          "image": "photos/76e5d088abd6490ab9303d89.webp",
+          "thumb": "photos/76e5d088abd6490ab9303d89-thumb.webp",
+          "dhash": "a018185860980810020202040605000101000000030403060907010101000000020504020505000000000000000101020505000101000000",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-polilla-del-ultimo-res-59130014404b",
+          "title": "La polilla del último rescoldo",
+          "image": "photos/ee7bf6bf1fb031922455a905.webp",
+          "thumb": "photos/ee7bf6bf1fb031922455a905-thumb.webp",
+          "dhash": "0019150000000000010101040202010101010100020101040203010101010100000000000000000000000000000000000000000000000000",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        }
+      ]
+    },
+    {
       "id": "comunidad",
       "title": "Comunidad",
       "items": [
@@ -4094,16 +4346,6 @@
           "height": 3120
         },
         {
-          "id": "el-cormoran-de-la-bajamar-818517542820",
-          "title": "El cormorán de la bajamar",
-          "image": "photos/d05d31bbba4538ee24c657c9.webp",
-          "thumb": "photos/d05d31bbba4538ee24c657c9-thumb.webp",
-          "dhash": "ffffdbf3e7672727b7bcc3a8b1bb9aa7b291a0acb6bdc5939ba288949d97a5b19fa9b16c737387949b8e9ea7626c6b4e554f627074617176",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-11-29"
-        },
-        {
           "id": "la-boya-que-guarda-el-ole-66bb3a99f7ae",
           "title": "La boya que guarda el oleaje",
           "image": "photos/1a3bf14ee5442765dd54d484.webp",
@@ -4151,15 +4393,6 @@
           "height": 3120
         },
         {
-          "id": "la-red-de-vidrio-e7788c8d60fb",
-          "title": "La red de vidrio",
-          "image": "photos/5f45a377c014f684cafd92d4.webp",
-          "thumb": "photos/5f45a377c014f684cafd92d4-thumb.webp",
-          "dhash": "000303171315111b132c31172f332535352a3736383d36454136574632514434403526523d27624023573e272c21123b2a15372a193a301f",
-          "width": 1440,
-          "height": 3120
-        },
-        {
           "id": "retrato-5-cac9e19ae803",
           "title": "Retrato 5",
           "image": "photos/3ba61827b779616eeb46741f.webp",
@@ -4183,15 +4416,6 @@
           "image": "photos/7aa5c193712878f9c1430ddd.webp",
           "thumb": "photos/7aa5c193712878f9c1430ddd-thumb.webp",
           "dhash": "070743190e866e0d162829182a2c192b2c17292b1b292927312d1f2d2c19292a3b382856462c423c2b232a242c2a1c3b33213b3829303328",
-          "width": 1440,
-          "height": 3120
-        },
-        {
-          "id": "el-vigia-de-la-espuma-567fc0dd138d",
-          "title": "El vigía de la espuma",
-          "image": "photos/f72ea82a177cf88585df7cb7.webp",
-          "thumb": "photos/f72ea82a177cf88585df7cb7-thumb.webp",
-          "dhash": "03000510302663631d35352942403f534c46574f2a3f3c2d403c3548423d4f482f413b29322a3f43354b51422b3932242a203d3e2e454c3e",
           "width": 1440,
           "height": 3120
         }
