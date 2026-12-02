@@ -155,6 +155,8 @@ class Studio:
         self.canvas.bind("<ButtonPress-1>", self._press)
         self.canvas.bind("<B1-Motion>", self._move)
         self.canvas.bind("<ButtonRelease-1>", self._release)
+        self.canvas.bind("<Motion>", self._brush_cursor)
+        self.canvas.bind("<Leave>", lambda _: self.canvas.delete("brushcursor"))
         for event in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.canvas.bind(event, self._wheel_zoom)
         # Barra espaciadora apretada (o botón del medio): arrastrar mueve la imagen ampliada.
@@ -390,8 +392,9 @@ class Studio:
             return "break"
         # Doble clic: vuelve al valor de fábrica. Flechas: de a un paso (con Mayús, de a diez).
         control.bind("<Double-Button-1>", lambda _: set_to(default))
-        for key, sign in (("<Left>", -1), ("<Down>", -1), ("<Right>", 1), ("<Up>", 1)):
-            control.bind(key, lambda e, sign=sign: set_to(float(control.get()) + sign*step*(10 if e.state & 1 else 1)))
+        # (Ojo: no usar «key» acá; es el ajuste que cambia este deslizador.)
+        for arrow, sign in (("<Left>", -1), ("<Down>", -1), ("<Right>", 1), ("<Up>", 1)):
+            control.bind(arrow, lambda e, sign=sign: set_to(float(control.get()) + sign*step*(10 if e.state & 1 else 1)))
         control.bind("<Enter>", lambda _: control.focus_set())
 
     def textbox(self, label, obj, key, fallback):
@@ -695,7 +698,19 @@ class Studio:
     def mask_controls(self):
         self.button("Detectar sujeto automáticamente", lambda: self.run_segmentation())
         self.button("Importar máscara PNG", self.import_mask)
-        self.choice("Herramienta", {name: name for name in ("Inteligente", "Rectángulo", "Pincel", "Borrador")}, self.mode, self.set_mask_mode)
+        # Herramientas a la vista: pincel y borrador libres (pintás sobre la foto) y selección asistida.
+        ttk.Label(self.controls, text="Herramienta").pack(anchor="w", pady=(7, 1))
+        tools = ttk.Frame(self.controls)
+        tools.pack(fill="x", pady=(0, 4))
+        for index, (name, hint) in enumerate((("Pincel", "suma al sujeto"), ("Borrador", "quita del sujeto"),
+                                              ("Inteligente", "marcá adentro y busca el borde"), ("Rectángulo", "encerrá el sujeto"))):
+            ttk.Button(tools, text=name, style="Accent.TButton" if self.mode == name else "TButton",
+                       command=lambda n=name: (self.set_mask_mode(n), self.refresh())).grid(row=index // 2, column=index % 2, sticky="ew", padx=1, pady=1)
+            tools.columnconfigure(index % 2, weight=1)
+        ttk.Label(self.controls, text={"Pincel": "Pintá sobre la foto lo que es sujeto.", "Borrador": "Pintá sobre la foto lo que no es sujeto.",
+                                       "Inteligente": "Pintá adentro del sujeto: busca su borde solo.",
+                                       "Rectángulo": "Arrastrá un rectángulo alrededor del sujeto."}[self.mode],
+                  wraplength=240, style="Muted.TLabel").pack(anchor="w")
         widths = {"radius": self.radius}
         self.slider("Radio de pincel", widths, "radius", .026, .004, .14, .001,
                     setter=lambda radius: setattr(self, "radius", radius), edits=False)
@@ -767,13 +782,45 @@ class Studio:
         self.proposal_round += 3
         self.render_controls()
 
+    HARMONIES = ("Tono sobre tono", "Complementario", "Análogo", "Acento de la foto")
+
     def harmonize(self):
-        color = self.project.image.resize((1, 1)).getpixel((0, 0))
-        self.remember()
-        accent = tuple(round(c*.58 + 242*.42) for c in color)
+        """Aura Fusion: color del reloj en armonía con la foto (cada clic, otra armonía) y la luz de la foto."""
+        import colorsys
         clock = self.project.design["clock"]
+        photo = self.project.image.convert("RGB")
+        # Zona donde está el reloj: su tono manda y su brillo decide claro u oscuro (para que se lea).
+        cx, cy = clock.get("centerX", .5), clock.get("centerY", .3)
+        w, h = photo.size
+        area = photo.crop((round(max(0, cx-.3)*w), round(max(0, cy-.12)*h), round(min(1, cx+.3)*w), round(min(1, cy+.12)*h)))
+        small = area.resize((40, 20))
+        base = small.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+        bright = sum(base) / 3 / 255
+        # El color más intenso de toda la foto (para «Acento de la foto»).
+        pal = photo.resize((48, 104)).quantize(8)
+        colors = [tuple(pal.getpalette()[i*3:i*3+3]) for _, i in sorted(pal.getcolors(), reverse=True)]
+        vivid = max(colors, key=lambda c: colorsys.rgb_to_hsv(*(v/255 for v in c))[1])
+        hue, sat, _ = colorsys.rgb_to_hls(*(v/255 for v in base))
+        light = .86 if bright < .55 else .16
+        index = getattr(self, "harmony_round", 0) % len(self.HARMONIES)
+        self.harmony_round = index + 1
+        scheme = self.HARMONIES[index]
+        if scheme == "Tono sobre tono":
+            rgb = colorsys.hls_to_rgb(hue, light, min(.30, sat + .1))
+        elif scheme == "Complementario":
+            rgb = colorsys.hls_to_rgb((hue + .5) % 1, light if bright < .55 else .22, .45)
+        elif scheme == "Análogo":
+            rgb = colorsys.hls_to_rgb((hue + .08) % 1, light, .42)
+        else:
+            vh, _, vs = colorsys.rgb_to_hls(*(v/255 for v in vivid))
+            rgb = colorsys.hls_to_rgb(vh, .72 if bright < .55 else .28, max(.5, vs))
+        main = tuple(round(v*255) for v in rgb)
+        accent = tuple(round(c*.6 + (255 if bright < .55 else 0)*.4) for c in main)
+        self.remember()
+        clock["color"] = from_hex("".join(f"{c:02x}" for c in main))
         clock["accentColor"] = from_hex("".join(f"{c:02x}" for c in accent))
-        clock["color"] = from_hex("EEE8E1" if sum(color)/3 < 148 else "30343A")
+        clock.update(painter.light_settings(self.project.image, cx, cy))
+        self.app.log(f"Aura Fusion: {scheme}. Tocá otra vez para probar otra armonía.")
         self.refresh()
 
     def publish(self):
@@ -1073,6 +1120,15 @@ class Studio:
             max(0., min(.999, (y+margin-shift(frame.get("offsetY", 0)))/zoom)),
         )
 
+    def _brush_cursor(self, event):
+        """En Sujeto, con pincel o borrador: un círculo del tamaño del pincel sigue al mouse."""
+        self.canvas.delete("brushcursor")
+        if self.tab != "Capas" or self.mode not in ("Pincel", "Borrador") or not self.preview_bounds:
+            return
+        r = max(2, self.radius*self.preview_bounds[2])
+        color = self.colors["accent"] if self.mode == "Pincel" else "#E05A5A"
+        self.canvas.create_oval(event.x-r, event.y-r, event.x+r, event.y+r, outline=color, width=2, tags="brushcursor")
+
     def _place_light(self, x, y):
         clock = self.project.design["clock"]
         x, y = max(0., min(1., x)), max(0., min(1., y))
@@ -1138,7 +1194,11 @@ class Studio:
         if drag["kind"] == "mask":
             drag["points"].append(self._source(x, y))
             old_x, old_y = drag["last"]
-            self.canvas.create_line(old_x, old_y, event.x, event.y, fill=self.colors["accent"], width=3, tags="stroke")
+            # Pincel y borrador: el trazo se ve con su ancho real mientras se pinta.
+            brush = self.mode in ("Pincel", "Borrador") and self.preview_bounds
+            width = max(3, round(self.radius*2*self.preview_bounds[2])) if brush else 3
+            color = self.colors["accent"] if self.mode != "Borrador" else "#E05A5A"
+            self.canvas.create_line(old_x, old_y, event.x, event.y, fill=color, width=width, capstyle="round", tags="stroke")
             drag["last"] = event.x, event.y
             return
         if not drag["changed"]:

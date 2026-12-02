@@ -108,6 +108,36 @@ class GalleryWindowTest(unittest.TestCase):
                 scale.event_generate("<ButtonRelease-1>", x=5, y=5)
             root.update()
             self.assertAlmostEqual(start, float(scale.get()), delta=1)
+            # Cada deslizador cambia SU ajuste (antes las flechas pisaban la clave y ninguno funcionaba).
+            studio.set_tab("Encuadre")
+            redraw()
+            zoom = [w for w in studio.controls.winfo_children() if isinstance(w, manager.ttk.Scale)][0]
+            zoom.set(2.5)
+            root.call(zoom.cget("command"), 2.5)
+            self.assertEqual(2.5, studio.project.design["frame"]["zoom"])
+            self.assertFalse(any(k.startswith("<") for k in studio.project.design["frame"]))
+            # Pincel libre: pintar sobre la foto suma al sujeto; el borrador lo quita.
+            studio.set_tab("Capas")
+            studio.set_mask_mode("Pincel")
+            redraw()
+            left, top, width, height = studio.preview_bounds
+            def stroke(x0, x1, y):
+                studio._press(type("E", (), {"x": left + width * x0, "y": top + height * y, "num": 1})())
+                studio._move(type("E", (), {"x": left + width * x1, "y": top + height * y})())
+                studio._release(None)
+            stroke(.3, .7, .5)
+            mask = studio.project.mask
+            self.assertGreater(mask.getpixel((mask.width // 2, mask.height // 2)), 200)
+            studio.set_mask_mode("Borrador")
+            stroke(.3, .7, .5)
+            self.assertLess(studio.project.mask.getpixel((mask.width // 2, mask.height // 2)), 50)
+            # Aura Fusion: cada clic propone otra armonía (cambia el color del reloj).
+            studio.set_tab("AutoDesign")
+            seen = set()
+            for _ in range(3):
+                studio.harmonize()
+                seen.add(studio.project.design["clock"]["color"])
+            self.assertGreaterEqual(len(seen), 2)
             # Estilo → Luz y sombra: con «Poner luz a mano», un clic en la foto pone la luz ahí.
             studio.set_tab("Luz y sombra")
             studio.placing_light = True
