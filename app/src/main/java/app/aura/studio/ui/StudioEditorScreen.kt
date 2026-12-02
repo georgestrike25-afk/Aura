@@ -311,10 +311,11 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                             g.label,
                             color = if (on) Aura.tokens.onAccent else Aura.tokens.mutedText,
                             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            style = MaterialTheme.typography.labelLarge, maxLines = 1,
                             modifier = Modifier.clip(RoundedCornerShape(16.dp))
                                 .background(if (on) Aura.tokens.accent else Color.Transparent)
                                 .clickable { tab = if (g == group) tab else g.tabs.first(); panelOpen = true }
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                         )
                     }
                 }
