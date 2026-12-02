@@ -263,3 +263,29 @@ class GalleryPerformanceTest(unittest.TestCase):
             app._drain()
             root.update()
             self.assertIs(first, app.cards["w0"])
+
+
+class RealThumbnailsTest(unittest.TestCase):
+    def test_cards_and_covers_show_real_thumbnails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = tk.Tk()
+            self.addCleanup(root.destroy)
+            with (
+                patch.object(manager, "data_dir", return_value=Path(folder)),
+                patch.object(manager.ManagerApp, "_connect"),
+                patch.object(manager, "pystray", None),
+            ):
+                app = manager.ManagerApp(root)
+            app.cache.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (1080, 2340), "#336699").save(app.cache / "a.jpg")
+            Image.new("RGB", (1080, 2340), "#993366").save(app.cache / "b.png")
+            items = [{"id": "a", "title": "Jpg", "thumb": "a.jpg"}, {"id": "b", "title": "Png", "thumb": "b.png"}]
+            app.gallery = SimpleNamespace(collections=lambda: [{"id": "c", "title": "Fotos", "items": items}])
+            root.update()
+            app._render_collections()
+            root.update()
+            self.assertTrue(app.cols.exists("c"))
+            self.assertTrue(app.cols.item("c", "image"))
+            for wid in ("a", "b"):
+                self.assertTrue(app.cards[wid].find_withtag("thumb"))
+                self.assertEqual("image", app.cards[wid].type(app.cards[wid].find_withtag("thumb")[0]))

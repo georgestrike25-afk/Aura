@@ -1117,10 +1117,12 @@ class ManagerApp:
             with Image.open(path) as source:
                 source.draft("RGB", (size[0] * 2, size[1] * 2))  # JPEG: decodifica ya achicada (mucho más rápido)
                 image = source.convert("RGB")
-            tile = ImageOps.fit(image, size, Image.Resampling.BILINEAR, reducing_gap=2.0)
+            if image.width > size[0] * 3 and image.height > size[1] * 3:  # PNG grande: achicar rápido primero
+                image = image.reduce(max(1, min(image.width // (size[0] * 2), image.height // (size[1] * 2))))
+            tile = ImageOps.fit(image, size, Image.Resampling.BILINEAR)
             self.images[key] = ImageTk.PhotoImage(tile, master=self.root)
             return self.images[key]
-        except (OSError, ValueError):
+        except Exception:  # noqa: BLE001 — una miniatura rota nunca puede frenar la galería
             return None
 
     def _render_works(self):
