@@ -1413,7 +1413,7 @@ class ManagerApp:
             path = Path(picked)
         try:
             design = phone_design.read(path)
-        except (OSError, ValueError, KeyError) as error:
+        except Exception as error:  # noqa: BLE001 — cualquier archivo raro avisa, nunca falla en silencio
             messagebox.showerror(APP, f"No se pudo abrir el diseño: {error}", parent=self.root)
             return
         popup = tk.Toplevel(self.root)

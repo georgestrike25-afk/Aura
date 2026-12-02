@@ -32,6 +32,11 @@ class PhoneDesign:
 
 def read(path: Path) -> PhoneDesign:
     """Lee un .aura de la app. Las fuentes importadas en el teléfono no viajan (se usan las de Aura)."""
+    if path.stat().st_size == 0:
+        raise ValueError("El archivo está vacío (0 bytes): la app no llegó a guardarlo. Volvé a guardarlo desde "
+                         "Studio con «Compartir → Guardar el archivo .aura» (con la versión nueva de la app).")
+    if not zipfile.is_zipfile(path):
+        raise ValueError("No es un diseño de Aura: el archivo está dañado o no es un .aura.")
     with zipfile.ZipFile(path) as z:
         names = set(z.namelist())
         if "project.json" not in names or "photo.jpg" not in names:

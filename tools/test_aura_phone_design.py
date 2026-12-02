@@ -66,6 +66,14 @@ class PhoneDesignTest(unittest.TestCase):
                 z.writestr("hola.txt", "x")
             with self.assertRaises(ValueError):
                 phone.read(bad)
+            empty = Path(folder) / "vacio.aura"
+            empty.write_bytes(b"")
+            with self.assertRaisesRegex(ValueError, "vacío"):
+                phone.read(empty)
+            broken = Path(folder) / "roto.aura"
+            broken.write_bytes(b"no es zip")
+            with self.assertRaises(ValueError):
+                phone.read(broken)
 
 
 if __name__ == "__main__":
