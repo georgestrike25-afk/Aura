@@ -553,7 +553,14 @@ class ManagerApp:
                 self.root.update_idletasks()
                 self._collection_menu().show(event.x_root, event.y_root)
         self.cols.bind("<Button-3>", context_menu)
-        self.search.trace_add("write", lambda *_: self._render_collections())
+        # Buscar espera a que se deje de escribir un momento (antes redibujaba todo con cada letra).
+        self._search_job = None
+
+        def searched(*_):
+            if self._search_job:
+                self.root.after_cancel(self._search_job)
+            self._search_job = self.root.after(220, self._render_collections)
+        self.search.trace_add("write", searched)
 
         # ---------- obras (derecha)
         right = ttk.Frame(body, padding=(22, 16, 18, 0))
@@ -700,6 +707,11 @@ class ManagerApp:
 
     def _resize_gallery(self, event):
         self.canvas.itemconfigure(self.grid_window, width=event.width)
+        # Solo se vuelve a armar la grilla si cambia cuántas obras entran por fila (no al cambiar el alto:
+        # antes, mostrar la barra de selección redibujaba todas las obras en cada clic).
+        per_row = max(1, (event.width - 8) // (self.thumb_size[0] + 18))
+        if per_row == getattr(self, "_per_row", None):
+            return
         if self.resize_job:
             self.root.after_cancel(self.resize_job)
         self.resize_job = self.root.after(85, self._render_works)
@@ -861,6 +873,7 @@ class ManagerApp:
 
     def _drain(self):
         refresh = False
+        thumbs = set()
         try:
             while True:
                 kind, value = self.events.get_nowait()
@@ -876,8 +889,11 @@ class ManagerApp:
                     self.busy = False
                     self.progress.stop()
                     self.status_dot.configure(fg=PALETTE["ok"])
-                elif kind in ("catalog", "thumb"):
+                elif kind == "catalog":
                     refresh = True
+                elif kind == "thumb":
+                    # Una miniatura que terminó de bajar: se pone en su tarjeta, sin redibujar toda la galería.
+                    thumbs.add(value)
                 elif kind == "update":
                     self._offer_update(value)
                 elif kind == "restart":
@@ -914,8 +930,34 @@ class ManagerApp:
         except queue.Empty:
             pass
         if refresh:
-            self._render_collections()
+            # Releer la galería cada 2 minutos no redibuja nada si no cambió.
+            signature = json.dumps(self._collections(), sort_keys=True, ensure_ascii=False)
+            if signature != getattr(self, "_rendered_signature", None):
+                self._render_collections()
+                thumbs.clear()
+        if thumbs:
+            self._place_thumbs(thumbs)
         self.root.after(150, self._drain)
+
+    def _place_thumbs(self, thumbs: set):
+        width, height = self.thumb_size
+        for wid, item in getattr(self, "card_items", {}).items():
+            if None not in thumbs and item.get("thumb") not in thumbs:
+                continue
+            art = self.cards.get(wid)
+            image = self._thumb_image(item)
+            if art is None or image is None:
+                continue
+            art.delete("thumb")
+            art.create_image(width // 2, height // 2, image=image, tags="thumb")
+            art.tag_raise("selection")
+        # La tapa de cada colección en la lista de la izquierda.
+        for col in self._collections():
+            items = col["items"]
+            if items and self.cols.exists(col["id"]) and (None in thumbs or items[0].get("thumb") in thumbs):
+                cover = self._thumb_image(items[0], (38, 38))
+                if cover is not None:
+                    self.cols.item(col["id"], image=cover)
 
     def _tick(self):
         """Cada 4 s mira la carpeta; cada 2 min vuelve a leer la galería publicada."""
@@ -950,7 +992,7 @@ class ManagerApp:
                 if data:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(data)
-                    self.events.put(("thumb", None))
+                    self.events.put(("thumb", item["thumb"]))
 
     def _publish(self, items):
         r = self.gallery.publish(items, progress=lambda m: self.events.put(("log", m)))
@@ -1017,6 +1059,7 @@ class ManagerApp:
     def _render_collections(self):
         self.cols.delete(*self.cols.get_children())
         collections = self._collections()
+        self._rendered_signature = json.dumps(collections, sort_keys=True, ensure_ascii=False)
         all_count = sum(len(col["items"]) for col in collections)
         self.cols.insert("", "end", iid=ALL_WORKS, text="Todas las obras", values=(all_count,))
         designs = sum(1 for col in collections for w in col["items"] if w.get("studioDesign") or w.get("recommendedDesign"))
@@ -1072,8 +1115,9 @@ class ManagerApp:
         path = self.cache / item["thumb"]
         try:
             with Image.open(path) as source:
+                source.draft("RGB", (size[0] * 2, size[1] * 2))  # JPEG: decodifica ya achicada (mucho más rápido)
                 image = source.convert("RGB")
-            tile = ImageOps.fit(image, size, Image.Resampling.LANCZOS)
+            tile = ImageOps.fit(image, size, Image.Resampling.BILINEAR, reducing_gap=2.0)
             self.images[key] = ImageTk.PhotoImage(tile, master=self.root)
             return self.images[key]
         except (OSError, ValueError):
@@ -1088,6 +1132,7 @@ class ManagerApp:
         for widget in self.grid.winfo_children():
             widget.destroy()
         self.cards.clear()
+        self._painted = set()
         col = self._current()
         self.col_title.configure(text=col["title"] if col else "Diseños con reloj" if self.selected_col == DESIGNS else "Todas las obras")
         self.col_count.configure(text="1 obra" if len(items) == 1 else f"{len(items)} obras")
@@ -1101,7 +1146,21 @@ class ManagerApp:
         # Cada tarjeta ocupa el ancho de la miniatura + borde de selección (4) + separación (12); margen extra
         # para que la última columna nunca quede debajo de la barra de desplazamiento.
         per_row = max(1, (self.canvas.winfo_width() - 8) // (width + 18))
-        for i, item in enumerate(items):
+        self._per_row = per_row
+        self._render_gen = getattr(self, "_render_gen", 0) + 1
+        self.card_items = {}
+        # Las primeras tarjetas enseguida y el resto de a tandas: con cientos de obras la ventana no se congela.
+        self._render_cards(items, 0, per_row, self._render_gen)
+
+    RENDER_CHUNK = 48
+
+    def _render_cards(self, items, start, per_row, gen):
+        if gen != self._render_gen:
+            return  # se empezó a dibujar otra lista (otra colección, búsqueda o tamaño)
+        width, height = self.thumb_size
+        end = min(len(items), start + self.RENDER_CHUNK)
+        for i in range(start, end):
+            item = items[i]
             wid = item["id"]
             cell = tk.Frame(self.grid, bg=PALETTE["bg"], takefocus=True, padx=0, pady=0)
             cell.grid(row=i // per_row, column=i % per_row, padx=6, pady=(0, 14), sticky="n")
@@ -1110,9 +1169,9 @@ class ManagerApp:
             art.pack()
             image = self._thumb_image(item)
             if image is not None:
-                art.create_image(width // 2, height // 2, image=image)
+                art.create_image(width // 2, height // 2, image=image, tags="thumb")
             else:
-                art.create_text(width // 2, height // 2, text="Cargando…", fill=PALETTE["muted"])
+                art.create_text(width // 2, height // 2, text="Cargando…", fill=PALETTE["muted"], tags="thumb")
             # Ancho mínimo: la tarjeta la define la miniatura (un ancho en caracteres la ensanchaba y la
             # última columna quedaba debajo de la barra de desplazamiento). Los títulos largos se acortan.
             title = item["title"] if len(item["title"]) <= width // 8 else item["title"][: width // 8 - 1].rstrip() + "…"
@@ -1122,13 +1181,19 @@ class ManagerApp:
                             bg=PALETTE["bg"], fg=PALETTE["text"], font=(UI_FONT, 10))
             name.pack(fill="x", pady=(3, 0))
             self.cards[wid] = art
+            self.card_items[wid] = item
             for widget in (cell, art, name):
                 widget.bind("<Button-1>", lambda e, key=wid, card=cell: self._press_work(e, key, card))
                 widget.bind("<Double-Button-1>", lambda e, current=item: self._open_preview(current))
                 widget.bind("<B1-Motion>", self._drag_work)
                 widget.bind("<ButtonRelease-1>", self._drop_work)
             cell.bind("<Return>", lambda _, current=item: self._open_preview(current))
-        self._paint_selection()
+            if wid in self.selected_works:
+                self._paint_card(wid, art)
+        if end < len(items):
+            self.root.after(1, lambda: self._render_cards(items, end, per_row, gen))
+        if start == 0:
+            self._paint_selection()
 
     def select_all(self):
         self.selected_works = set(self.cards)
@@ -1157,14 +1222,24 @@ class ManagerApp:
             self.idle_bar.pack(fill="x")
         for button, enabled in zip(self.work_buttons, (count > 0, count == 1, count > 0, count > 0)):
             button.configure(state="normal" if enabled else "disabled")
-        for wid, art in self.cards.items():
-            selected = wid in self.selected_works
-            art.configure(highlightbackground=PALETTE["accent"] if selected else PALETTE["bg"])
-            art.delete("selection")
-            if selected:
-                x = self.thumb_size[0] - 18
-                art.create_oval(x - 11, 7, x + 11, 29, fill=PALETTE["accent"], outline="", tags="selection")
-                art.create_text(x, 18, text="✓", fill=PALETTE["bg"], tags="selection")
+        # Solo se repintan las tarjetas que cambiaron (antes, las cientos de tarjetas en cada clic).
+        painted = getattr(self, "_painted", set())
+        for wid in painted ^ self.selected_works:
+            art = self.cards.get(wid)
+            if art is not None:
+                self._paint_card(wid, art)
+
+    def _paint_card(self, wid, art):
+        selected = wid in self.selected_works
+        art.configure(highlightbackground=PALETTE["accent"] if selected else PALETTE["bg"])
+        art.delete("selection")
+        if selected:
+            x = self.thumb_size[0] - 18
+            art.create_oval(x - 11, 7, x + 11, 29, fill=PALETTE["accent"], outline="", tags="selection")
+            art.create_text(x, 18, text="✓", fill=PALETTE["bg"], tags="selection")
+            self._painted.add(wid)
+        else:
+            self._painted.discard(wid)
 
     def _press_work(self, event, wid, cell):
         cell.focus_set()

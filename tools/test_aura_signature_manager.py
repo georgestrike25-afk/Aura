@@ -171,6 +171,13 @@ class GalleryWindowTest(unittest.TestCase):
             app.col_order.set(manager.COL_ORDERS[0])
 
             app.search.set("zorro")
+            # La búsqueda espera a que se deje de escribir (220 ms) y recién ahí filtra.
+            self.assertEqual(["ciervo", "zorro", "buho"], list(app.cards))
+            import time as _time
+            limit = _time.monotonic() + 2
+            while list(app.cards) != ["zorro"] and _time.monotonic() < limit:
+                root.update()
+                _time.sleep(0.02)
             self.assertEqual(["zorro"], list(app.cards))
             self.assertEqual([], futures)
 
@@ -218,3 +225,41 @@ class PopupMenuTest(unittest.TestCase):
         root.update()
         self.assertEqual(["sync"], done)
         self.assertIsNone(menu.win)
+
+
+class GalleryPerformanceTest(unittest.TestCase):
+    def test_many_works_render_in_chunks_and_clicks_do_not_rebuild(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = tk.Tk()
+            self.addCleanup(root.destroy)
+            with (
+                patch.object(manager, "data_dir", return_value=Path(folder)),
+                patch.object(manager.ManagerApp, "_connect"),
+                patch.object(manager, "pystray", None),
+            ):
+                app = manager.ManagerApp(root)
+            items = [{"id": f"w{i}", "title": f"Obra {i}", "thumb": f"w{i}.png"} for i in range(300)]
+            app.gallery = SimpleNamespace(collections=lambda: [{"id": "c", "title": "Muchas", "items": items}])
+            root.update()
+            app._render_collections()
+            # Enseguida aparece la primera tanda; el resto llega sin congelar la ventana.
+            self.assertEqual(app.RENDER_CHUNK, len(app.cards))
+            for _ in range(200):
+                root.update()
+                if len(app.cards) == 300:
+                    break
+            self.assertEqual(300, len(app.cards))
+            first = app.cards["w0"]
+            # Elegir una obra (aparece la barra de abajo) no vuelve a armar las tarjetas.
+            app.selected_works = {"w0"}
+            app._paint_selection()
+            root.update()
+            root.after(150)
+            root.update()
+            self.assertIs(first, app.cards["w0"])
+            # Releer la galería sin cambios tampoco.
+            app.events.put(("catalog", None))
+            app._drain()
+            app._drain()
+            root.update()
+            self.assertIs(first, app.cards["w0"])

@@ -16,6 +16,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.aura.aura
 import app.aura.core.signature.SignatureDesign
+import app.aura.core.studio.ClockColoring
+import app.aura.core.studio.ClockColors
 import app.aura.core.studio.AutoDesign
 import app.aura.core.studio.ArtisticClock
 import app.aura.core.studio.ClockDesign
@@ -708,7 +710,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     val proposalBatch = _proposalBatch.asStateFlow()
     /** Las propuestas tal como salieron (el «🎨 Color» se aplica siempre sobre estas). */
     private var proposalOriginals: List<AutoDesign.Proposal> = emptyList()
-    private val _proposalColors = MutableStateFlow<Map<Int, app.aura.core.studio.ClockColoring>>(emptyMap())
+    private val _proposalColors = MutableStateFlow<Map<Int, ClockColoring>>(emptyMap())
     val proposalColors = _proposalColors.asStateFlow()
     /** Colores sacados de la foto para «🎨 Color». */
     private val _photoPalette = MutableStateFlow<List<Int>>(emptyList())
@@ -716,13 +718,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private var recolorJob: kotlinx.coroutines.Job? = null
 
     /** «🎨 Color»: la propuesta [index] con otros colores o material; se vuelve a dibujar al momento. */
-    fun recolorProposal(index: Int, coloring: app.aura.core.studio.ClockColoring) {
+    fun recolorProposal(index: Int, coloring: ClockColoring) {
         val project = current ?: return
         val original = proposalOriginals.getOrNull(index) ?: return
         _proposalColors.value = _proposalColors.value + (index to coloring)
         recolorJob?.cancel()
         recolorJob = viewModelScope.launch {
-            val design = app.aura.core.studio.ClockColors.apply(original.design, coloring)
+            val design = ClockColors.apply(original.design, coloring)
             val (w, h) = previewSize
             val image = renderAt(w / 2, h / 2, project.copy(design = design), preview = true, updateExtras = false)
             val list = _proposals.value
@@ -735,7 +737,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     /** «🎲 Otro al azar»: una combinación con los colores de la foto. */
     fun surpriseColors(index: Int) {
         val now = _proposalColors.value[index]
-        recolorProposal(index, app.aura.core.studio.ClockColors.surprise(_photoPalette.value, kotlin.random.Random(System.nanoTime()), now))
+        recolorProposal(index, ClockColors.surprise(_photoPalette.value, kotlin.random.Random(System.nanoTime()), now))
     }
     private var proposalRound = 0
     /** Semilla de esta sesión de AutoDesign: cada vez que se abre, propuestas nuevas. */
@@ -837,7 +839,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     renderLock.withLock {
                         val (pixels, subject) = samplePhoto(project, analysisWidth, analysisHeight)
                         _autoReading.value = AutoDesign.read(subject, analysisWidth, analysisHeight)
-                        _photoPalette.value = app.aura.core.studio.ClockColors.palette(pixels)
+                        _photoPalette.value = ClockColors.palette(pixels)
                         AutoDesign.propose(
                             pixels, analysisWidth, analysisHeight, subject, round, reference, themedFonts,
                             salt = proposalSalt, avoidFonts = recentFonts.toSet(), recentStyles = recentStyles,
