@@ -703,6 +703,40 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _proposals = MutableStateFlow<List<DesignPreview>>(emptyList())
     val proposals = _proposals.asStateFlow()
+    /** Cambia con cada tanda nueva (no al recolorear una propuesta): la pantalla vuelve a la primera. */
+    private val _proposalBatch = MutableStateFlow(0)
+    val proposalBatch = _proposalBatch.asStateFlow()
+    /** Las propuestas tal como salieron (el «🎨 Color» se aplica siempre sobre estas). */
+    private var proposalOriginals: List<AutoDesign.Proposal> = emptyList()
+    private val _proposalColors = MutableStateFlow<Map<Int, app.aura.core.studio.ClockColoring>>(emptyMap())
+    val proposalColors = _proposalColors.asStateFlow()
+    /** Colores sacados de la foto para «🎨 Color». */
+    private val _photoPalette = MutableStateFlow<List<Int>>(emptyList())
+    val photoPalette = _photoPalette.asStateFlow()
+    private var recolorJob: kotlinx.coroutines.Job? = null
+
+    /** «🎨 Color»: la propuesta [index] con otros colores o material; se vuelve a dibujar al momento. */
+    fun recolorProposal(index: Int, coloring: app.aura.core.studio.ClockColoring) {
+        val project = current ?: return
+        val original = proposalOriginals.getOrNull(index) ?: return
+        _proposalColors.value = _proposalColors.value + (index to coloring)
+        recolorJob?.cancel()
+        recolorJob = viewModelScope.launch {
+            val design = app.aura.core.studio.ClockColors.apply(original.design, coloring)
+            val (w, h) = previewSize
+            val image = renderAt(w / 2, h / 2, project.copy(design = design), preview = true, updateExtras = false)
+            val list = _proposals.value
+            if (current?.id == project.id && index < list.size && proposalOriginals.getOrNull(index) === original) {
+                _proposals.value = list.toMutableList().also { it[index] = DesignPreview(original.copy(design = design), image.asImageBitmap()) }
+            }
+        }
+    }
+
+    /** «🎲 Otro al azar»: una combinación con los colores de la foto. */
+    fun surpriseColors(index: Int) {
+        val now = _proposalColors.value[index]
+        recolorProposal(index, app.aura.core.studio.ClockColors.surprise(_photoPalette.value, kotlin.random.Random(System.nanoTime()), now))
+    }
     private var proposalRound = 0
     /** Semilla de esta sesión de AutoDesign: cada vez que se abre, propuestas nuevas. */
     private var proposalSalt = System.nanoTime()
@@ -803,6 +837,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     renderLock.withLock {
                         val (pixels, subject) = samplePhoto(project, analysisWidth, analysisHeight)
                         _autoReading.value = AutoDesign.read(subject, analysisWidth, analysisHeight)
+                        _photoPalette.value = app.aura.core.studio.ClockColors.palette(pixels)
                         AutoDesign.propose(
                             pixels, analysisWidth, analysisHeight, subject, round, reference, themedFonts,
                             salt = proposalSalt, avoidFonts = recentFonts.toSet(), recentStyles = recentStyles,
@@ -815,7 +850,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     val image = renderAt(w / 2, h / 2, project.copy(design = proposal.design), preview = true, updateExtras = false)
                     DesignPreview(proposal, image.asImageBitmap())
                 }
-                if (current?.id == project.id) _proposals.value = previews
+                if (current?.id == project.id) {
+                    recolorJob?.cancel()
+                    proposalOriginals = designs
+                    _proposalColors.value = emptyMap()
+                    _proposals.value = previews
+                    _proposalBatch.value++
+                }
                 designs.mapNotNull { it.design.customFont }.forEach { recentFonts.addLast(it) }
                 while (recentFonts.size > 16) recentFonts.removeFirst()
                 recentStyles = designs.mapNotNull { d -> AutoDesign.Style.entries.firstOrNull { it.title == d.title } }.toSet()

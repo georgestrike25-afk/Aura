@@ -648,6 +648,21 @@ class StudioFlowTest {
             assertTrue("«Aplicar» entra en pantalla", apply.visibleBounds.bottom <= device.displayHeight && apply.visibleBounds.height() > 0)
             assertNotNull(device.findObject(By.text("Editar")))
 
+            // «🎨 Color»: la misma propuesta con un color de la foto y después en degradé.
+            device.findObject(By.desc("Color del reloj")).click()
+            assertNotNull("panel de color", device.wait(Until.findObject(By.text("Color del reloj")), 10_000))
+            device.findObject(By.text("Un color")).click()
+            withTimeout(30_000) { while (model.proposalColors.value.isEmpty()) delay(50) }
+            device.waitForIdle()
+            device.takeScreenshot(File(out, "autodesign_color_un_color.png"))
+            device.findObject(By.text("Degradé")).click()
+            withTimeout(30_000) { while (model.proposals.value[0].proposal.design.gradientColor == null) delay(50) }
+            device.waitForIdle()
+            Thread.sleep(500)
+            device.takeScreenshot(File(out, "autodesign_color_degrade.png"))
+            device.findObject(By.text("Listo")).click()
+            assertNotNull(device.wait(Until.findObject(By.text("Aplicar")), 10_000))
+
             // Las opciones van plegadas en una línea (así la propuesta se ve grande): se abren tocándola.
             device.findObject(By.textContains("▾")).click()
             assertNotNull("opciones abiertas", device.wait(Until.findObject(By.text("Con fecha y clima")), 10_000))

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -561,8 +562,41 @@ private fun ColumnScope.ClockPanel(vm: StudioViewModel, p: StudioProject) {
         LabeledRow("Dos puntos", supporting = "Apagado: 09 50") { Switch(d.showColon, { v -> vm.design { it.copy(showColon = v) } }) }
     }
     LabeledRow("Horas en negrita") { Switch(d.boldHours, { v -> vm.design { it.copy(boldHours = v) } }) }
-    Text("Color", style = MaterialTheme.typography.bodyMedium)
+    // Un color, horas y minutos de distinto color, o degradé (también desde «🎨 Color» de AutoDesign).
+    val colorMode = when {
+        d.gradientColor != null -> 2
+        d.minutesColor != null -> 1
+        else -> 0
+    }
+    app.aura.ui.components.Segmented(
+        listOf(0 to "Un color", 1 to "Combinado", 2 to "Degradé"), colorMode,
+        { m ->
+            vm.design {
+                when (m) {
+                    1 -> it.copy(minutesColor = it.gradientColor ?: Brand.SOLAR, gradientColor = null)
+                    2 -> it.copy(gradientColor = it.minutesColor ?: Brand.SOLAR, minutesColor = null)
+                    else -> it.copy(minutesColor = null, gradientColor = null)
+                }
+            }
+        },
+        Modifier.padding(vertical = 4.dp),
+    )
+    Text(if (colorMode == 1) "Horas" else if (colorMode == 2) "Desde" else "Color", style = MaterialTheme.typography.bodyMedium)
     ColorSwatches(INKS.map { Color(it) }, Color(d.color), { c -> vm.design { it.copy(color = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+    if (colorMode == 1) {
+        Text("Minutos", style = MaterialTheme.typography.bodyMedium)
+        ColorSwatches(INKS.map { Color(it) }, Color(d.minutesColor ?: d.color), { c -> vm.design { it.copy(minutesColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+    }
+    if (colorMode == 2) {
+        Text("Hasta", style = MaterialTheme.typography.bodyMedium)
+        ColorSwatches(INKS.map { Color(it) }, Color(d.gradientColor ?: d.color), { c -> vm.design { it.copy(gradientColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Dirección", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 4.dp))
+            app.aura.core.studio.ClockColors.ANGLES.forEach { (angle, arrow) ->
+                FilterChip(selected = d.gradientAngle == angle, onClick = { vm.design { it.copy(gradientAngle = angle) } }, label = { Text(arrow) })
+            }
+        }
+    }
     StudioSlider("Tamaño", d.size, 0.10f..0.50f, "${(d.size * 100).roundToInt()} %", { v -> vm.designLive { it.copy(size = v) } }, vm::commit)
     StudioSlider("Espaciado", d.letterSpacing, -0.10f..0.40f, "%.2f".format(d.letterSpacing), { v -> vm.designLive { it.copy(letterSpacing = v) } }, vm::commit)
     StudioSlider("Opacidad", d.opacity.toFloat(), 0f..100f, "${d.opacity} %", { v -> vm.designLive { it.copy(opacity = v.roundToInt()) } }, vm::commit)
@@ -943,6 +977,135 @@ private fun Modifier.cornerDrag(vm: StudioViewModel, area: IntSize): Modifier = 
     }
 }
 
+/**
+ * «🎨 Color» de AutoDesign: el mismo diseño con otro color (uno solo, horas y minutos de distinto color o un
+ * degradé) y, si se quiere, otro material. Siempre se aplica sobre la propuesta original.
+ */
+@Composable
+private fun ProposalColorPanel(
+    vm: StudioViewModel, index: Int, coloring: app.aura.core.studio.ClockColoring, photo: List<Int>,
+    onClose: () -> Unit, modifier: Modifier = Modifier,
+) {
+    val set = { c: app.aura.core.studio.ClockColoring -> vm.recolorProposal(index, c) }
+    // En Combinado y Degradé, cuál de los dos colores se está eligiendo.
+    var slot by remember(index) { mutableStateOf(0) }
+    Column(
+        modifier.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    ) {
+        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(Color.Gray.copy(alpha = 0.6f)))
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Color del reloj", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = { vm.surpriseColors(index) }) { Text("🎲 Otro al azar", color = Aura.tokens.accent) }
+        }
+        app.aura.ui.components.Segmented(
+            app.aura.core.studio.ColorMode.entries.map { it to it.label }, coloring.mode,
+            { mode ->
+                // Al salir de «Original» se arranca con colores de la foto.
+                val seeded = if (coloring.mode == app.aura.core.studio.ColorMode.ORIGINAL) coloring.copy(
+                    first = photo.getOrNull(0) ?: app.aura.core.studio.ClockColors.CLASSICS[0],
+                    second = photo.getOrNull(1) ?: app.aura.core.studio.ClockColors.CLASSICS[2],
+                ) else coloring
+                slot = 0
+                set(seeded.copy(mode = mode))
+            },
+            Modifier.padding(vertical = 6.dp),
+        )
+        val mode = coloring.mode
+        if (mode == app.aura.core.studio.ColorMode.ORIGINAL) {
+            Text(
+                "Así salió la propuesta. Elegí «Un color», «Combinado» o «Degradé» para cambiarle el color; el diseño queda igual.",
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(vertical = 6.dp),
+            )
+        } else {
+            if (mode != app.aura.core.studio.ColorMode.SINGLE) {
+                val names = if (mode == app.aura.core.studio.ColorMode.COMBINED) "Horas" to "Minutos" else "Desde" to "Hasta"
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf(0 to names.first, 1 to names.second).forEach { (i, name) ->
+                        val c = if (i == 0) coloring.first else coloring.second
+                        Row(
+                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
+                                .border(1.5.dp, if (slot == i) Aura.tokens.accent else Color.Transparent, RoundedCornerShape(12.dp))
+                                .clickable { slot = i }.padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(24.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(c)).border(1.dp, Color.White.copy(alpha = 0.25f), androidx.compose.foundation.shape.CircleShape))
+                            Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            }
+            val chosen = if (mode == app.aura.core.studio.ColorMode.SINGLE || slot == 0) coloring.first else coloring.second
+            val pick = { c: Int -> set(if (mode == app.aura.core.studio.ColorMode.SINGLE || slot == 0) coloring.copy(first = c) else coloring.copy(second = c)) }
+            if (photo.isNotEmpty()) {
+                PanelLabel("DE LA FOTO")
+                SwatchRow(photo, chosen, pick)
+            }
+            PanelLabel("CLÁSICOS")
+            SwatchRow(app.aura.core.studio.ClockColors.CLASSICS, chosen, pick)
+            if (mode == app.aura.core.studio.ColorMode.GRADIENT) {
+                PanelLabel("DIRECCIÓN")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    app.aura.core.studio.ClockColors.ANGLES.forEach { (angle, arrow) ->
+                        FilterChip(
+                            selected = coloring.angle == angle, onClick = { set(coloring.copy(angle = angle)) }, label = { Text(arrow) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+                        )
+                    }
+                }
+            }
+        }
+        PanelLabel("MATERIAL")
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = coloring.material == null, onClick = { set(coloring.copy(material = null)) }, label = { Text("Como está") },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+            )
+            app.aura.core.studio.ClockColors.MATERIALS.forEach { m ->
+                FilterChip(
+                    selected = coloring.material == m, onClick = { set(coloring.copy(material = m)) }, label = { Text(m.label) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = { slot = 0; set(app.aura.core.studio.ClockColoring()) }, modifier = Modifier.weight(1f)) { Text("Volver al original") }
+            Button(
+                onClick = onClose, modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
+            ) { Text("Listo", fontWeight = FontWeight.SemiBold) }
+        }
+    }
+}
+
+@Composable
+private fun PanelLabel(text: String) {
+    Text(
+        text, style = MaterialTheme.typography.labelSmall, color = Aura.tokens.mutedText,
+        modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+    )
+}
+
+/** Fila de colores redondos; el elegido lleva un aro dorado. */
+@Composable
+private fun SwatchRow(colors: List<Int>, selected: Int, onPick: (Int) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        colors.forEach { c ->
+            val on = c == selected
+            Box(
+                Modifier.size(38.dp).border(2.dp, if (on) Aura.tokens.accent else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+                    .padding(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(c))
+                    .border(1.dp, Color.White.copy(alpha = 0.25f), androidx.compose.foundation.shape.CircleShape)
+                    .clickable { onPick(c) }
+                    .semantics { contentDescription = "Color #" + Integer.toHexString(c).takeLast(6).uppercase() },
+            )
+        }
+    }
+}
+
 /** Vista previa a pantalla completa, a la resolución real, tal como va a quedar el fondo. Se cierra tocándola. */
 @Composable
 private fun FullScreenPreview(vm: StudioViewModel) {
@@ -1083,6 +1246,12 @@ private fun ProposalPager(
 ) {
     Column(Modifier.fillMaxSize()) {
         val pager = androidx.compose.foundation.pager.rememberPagerState { proposals.size }
+        val batch by viewModel.proposalBatch.collectAsStateWithLifecycle()
+        val colorings by viewModel.proposalColors.collectAsStateWithLifecycle()
+        val photoPalette by viewModel.photoPalette.collectAsStateWithLifecycle()
+        // «🎨 Color»: panel para cambiarle el color y el material a la propuesta que se ve.
+        var colorOpen by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(batch) { colorOpen = false }
         // Tocar la propuesta la muestra a pantalla completa, como quedaría de fondo.
         // A pantalla completa se pasa de una propuesta a otra deslizando a los costados; al cerrar, AutoDesign
         // queda en la última que se vio.
@@ -1109,7 +1278,7 @@ private fun ProposalPager(
                         )
                     }
                     // Tanda nueva sin salir de la pantalla completa: vuelve a la primera.
-                    LaunchedEffect(proposals) { fullPager.scrollToPage(0) }
+                    LaunchedEffect(batch) { if (batch > 0) fullPager.scrollToPage(0) }
                     // «Sorpréndeme» discreto: vidrio oscuro y borde dorado finito, para no tapar la vista previa.
                     Text(
                         if (busy != null) "Componiendo…" else "✦ Sorpréndeme",
@@ -1135,23 +1304,61 @@ private fun ProposalPager(
                 }
             }
         }
-        // Tanda nueva: vuelve a la primera.
-        LaunchedEffect(proposals) { pager.scrollToPage(0) }
+        // Tanda nueva: vuelve a la primera (recolorear una propuesta no la cambia de lugar).
+        LaunchedEffect(batch) { pager.scrollToPage(0) }
         // Se desliza hacia arriba y abajo; solo se mueven las imágenes (se asoman la anterior y la siguiente).
-        androidx.compose.foundation.pager.VerticalPager(
-            pager, Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp), pageSpacing = 10.dp,
-        ) { page ->
-            val choice = proposals[page]
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Image(
-                    choice.image, contentDescription = choice.proposal.title,
-                    modifier = Modifier.aspectRatio(viewModel.screen.width / viewModel.screen.height.toFloat(), matchHeightConstraintsFirst = true)
-                        .clip(RoundedCornerShape(22.dp)).clickable { fullView = page },
-                )
+        val pagerView: @Composable (Modifier) -> Unit = { mod ->
+            androidx.compose.foundation.pager.VerticalPager(
+                pager, mod,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = if (colorOpen) 6.dp else 14.dp), pageSpacing = 10.dp,
+            ) { page ->
+                val choice = proposals[page]
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.aspectRatio(viewModel.screen.width / viewModel.screen.height.toFloat(), matchHeightConstraintsFirst = true)) {
+                        Image(
+                            choice.image, contentDescription = choice.proposal.title,
+                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).clickable { fullView = page },
+                        )
+                        val on = colorOpen && page == pager.currentPage
+                        Text(
+                            "🎨 Color", color = if (on) Aura.tokens.accent else Color.White,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(18.dp))
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .border(1.dp, if (on) Aura.tokens.accent else Color.White.copy(alpha = 0.3f), RoundedCornerShape(18.dp))
+                                .clickable(enabled = busy == null) {
+                                    if (page != pager.currentPage) scope.launch { pager.animateScrollToPage(page) }
+                                    colorOpen = !on
+                                }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .semantics { contentDescription = "Color del reloj" },
+                        )
+                    }
+                }
             }
         }
         val current = proposals.getOrNull(pager.currentPage) ?: proposals.first()
+        val wide = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+        if (colorOpen) {
+            val panel: @Composable (Modifier) -> Unit = { mod ->
+                ProposalColorPanel(
+                    viewModel, pager.currentPage, colorings[pager.currentPage] ?: app.aura.core.studio.ClockColoring(),
+                    photoPalette, onClose = { colorOpen = false }, modifier = mod,
+                )
+            }
+            // En horizontal (BlueStacks, tablets) el panel va a la derecha; en vertical, abajo.
+            if (wide) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    pagerView(Modifier.weight(1f).fillMaxHeight())
+                    panel(Modifier.width(440.dp).fillMaxHeight())
+                }
+            } else {
+                pagerView(Modifier.weight(1f).fillMaxWidth())
+                panel(Modifier.fillMaxWidth().heightIn(max = 460.dp))
+            }
+            return@Column
+        }
+        pagerView(Modifier.weight(1f).fillMaxWidth())
         val fontLabel = current.proposal.design.customFont?.let { id -> app.aura.studio.render.StudioFonts.all.firstOrNull { it.id == id }?.label }
         // Una sola línea: qué propuesta es y cuál de las 4 (deslizando hacia arriba se ven las otras).
         Text(

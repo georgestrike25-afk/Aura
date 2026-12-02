@@ -43,6 +43,12 @@ data class ClockDesign(
     /** Escala de la textura de los materiales Elements (0 = fina, 100 = grande). */
     val textureScale: Int = 50,
     val color: Int = Brand.WHITE,
+    /** Degradé: color final de la cara (desde [color] hasta este); null = un solo color. */
+    val gradientColor: Int? = null,
+    /** Dirección del degradé en grados (90 = de arriba hacia abajo, 0 = de izquierda a derecha). */
+    val gradientAngle: Int = 90,
+    /** Combinado: color propio de los minutos (las horas van con [color]); null = el mismo color. */
+    val minutesColor: Int? = null,
     /** Tinte del metal, brillo del neón y vetas de la piedra. */
     val accentColor: Int = Brand.SOLAR,
     /** 0–100. */
@@ -130,6 +136,7 @@ data class ClockDesign(
         spread = spread.coerceIn(0f, 1f),
         warp = if (warp.size == 8 && warp.any { it != 0f }) warp.map { it.coerceIn(-1f, 1f) } else emptyList(),
         lightAngle = Math.floorMod(lightAngle, 360),
+        gradientAngle = Math.floorMod(gradientAngle, 360),
         lightX = if (lightX < 0f || lightY < 0f) -1f else lightX.coerceIn(0f, 1f),
         lightY = if (lightX < 0f || lightY < 0f) -1f else lightY.coerceIn(0f, 1f),
         lightGlow = lightGlow.coerceIn(0, 100),

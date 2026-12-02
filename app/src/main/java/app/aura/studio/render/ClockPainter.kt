@@ -116,7 +116,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             if (r.style?.hidden == true) continue
             val behind = r.slot?.let { d.artistic.isBehind(it, d.behindSubject) } ?: d.behindSubject
             if (pass == Pass.BEHIND && !behind || pass == Pass.FRONT && behind) continue
-            drawRun(canvas, r, d, textSize, light, full, backdrop, camoTone, phase, lightPoint)
+            drawRun(canvas, r, d, textSize, light, full, backdrop, camoTone, phase, lightPoint, lay.box)
         }
         canvas.restoreToCount(layer)
         canvas.restoreToCount(outer)
@@ -169,13 +169,17 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
     private fun drawRun(
         canvas: Canvas, r: Run, base: ClockDesign, textSize: Float, light: FloatArray,
         full: android.graphics.Matrix, backdrop: Backdrop?, camoTone: Int?, phase: Float, lightPoint: FloatArray? = null,
+        box: RectF? = null,
     ) {
         val st = r.style
-        val d = if (st == null) base else base.copy(
+        var d = if (st == null) base else base.copy(
             color = st.color ?: base.color,
             material = st.material ?: base.material,
             elementIntensity = if (st.material != null) st.intensity else base.elementIntensity,
         )
+        // «Combinado»: los minutos con su propio color (también el tinte del metal y el brillo del neón).
+        val minutesColor = base.minutesColor
+        if (minutesColor != null && st?.color == null && r.minutes) d = d.copy(color = minutesColor, accentColor = minutesColor)
         var lx = light[0]
         var ly = light[1]
         val saved = canvas.save()
@@ -253,6 +257,13 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
         // 4. Cara
         val top = baseline - textSize * 0.74f
         val bottom = baseline + textSize * 0.02f
+        // Degradé: en todo el reloj a la vez (o en el dígito, si se mueve por su cuenta).
+        val gradient = if (st?.color != null) null else if (box != null && r.matrix == null) {
+            gradientShader(d, box.left, box.top, box.right, box.bottom)
+        } else {
+            gradientShader(d, px, top, px + runW, bottom)
+        }
+        val tintGradient = gradient != null && (element || d.material == ClockMaterial.METAL || d.material == ClockMaterial.NEON || d.material == ClockMaterial.STONE)
         paint.reset(textSize, r.face, d.letterSpacing)
         if (element) {
             // Textura Elements con la intensidad elegida; el resto es el color del reloj.
@@ -267,6 +278,10 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             elementOverlay(canvas, r, d, textSize, top, bottom)
         } else {
             applyFace(paint, d, top, bottom)
+            if (gradient != null && !tintGradient) {
+                paint.shader = gradient
+                if (d.material == ClockMaterial.GLASS) paint.alpha = 150
+            }
             if (d.material == ClockMaterial.STONE) {
                 paint.shader = surfaceShader(d, textSize)
                 paint.isFilterBitmap = true
@@ -281,6 +296,14 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
                 paint.isFilterBitmap = true
                 canvas.drawText(r.text, px, baseline, paint)
             }
+        }
+        // En metal, neón, piedra y Elements el degradé tiñe el material (multiplica), así se conservan sus brillos.
+        if (tintGradient) {
+            paint.reset(textSize, r.face, d.letterSpacing)
+            paint.shader = gradient
+            paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.MULTIPLY)
+            canvas.drawText(r.text, px, baseline, paint)
+            paint.xfermode = null
         }
         if (d.chameleon > 0 && backdrop != null) {
             val m = android.graphics.Matrix(full)
@@ -555,7 +578,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             val bM = bM0 + down
             val runs = listOf(
                 Run(extras.hours, hoursFace, cx - hW / 2f, bH, hW),
-                Run(minutes, family, cx - mW / 2f, bM, mW),
+                Run(minutes, family, cx - mW / 2f, bM, mW, minutes = true),
             )
             val w = max(hW, mW)
             val box = RectF(cx - w / 2f, bH - textSize * 0.80f, cx + w / 2f, bM + textSize * 0.08f)
@@ -572,7 +595,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             add(Run(extras.hours, hoursFace, startX - shiftH, baseline, hW))
             // Los dos puntos, centrados en el hueco entre horas y minutos.
             if (hasColon) add(Run(":", family, startX + hW + (shiftM - shiftH) / 2f, baseline, sW))
-            add(Run(minutes, family, startX + hW + sW + shiftM, baseline, mW))
+            add(Run(minutes, family, startX + hW + sW + shiftM, baseline, mW, minutes = true))
         }
         val box = RectF(startX - shiftH, baseline - textSize * 0.80f, startX + total + shiftM, baseline + textSize * 0.08f)
         return Layout(splitDigits(runs, d, textSize, width, height), box, textSize, transform, baseline)
@@ -596,7 +619,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
                 val w = paint.measureText(ch.toString())
                 val slot = if (ch.isDigit()) slots.getOrNull(slots.size - digitCount + digitIndex++) else null
                 if (slot == null) {
-                    if (!ch.isWhitespace()) out += Run(ch.toString(), run.face, x, run.baseline, w)
+                    if (!ch.isWhitespace()) out += Run(ch.toString(), run.face, x, run.baseline, w, minutes = run.minutes)
                 } else {
                     val st = d.artistic.style(slot)
                     val face = st.fontId?.let(fonts) ?: run.face
@@ -611,7 +634,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
                         postRotate(st.rotation, pivotX, pivotY)
                         postTranslate(st.offsetX * width / d.stretchX, st.offsetY * height / d.stretchY)
                     }
-                    out += Run(ch.toString(), face, fx, run.baseline, fw, slot, st, m)
+                    out += Run(ch.toString(), face, fx, run.baseline, fw, slot, st, m, minutes = run.minutes)
                 }
                 x += w
             }
@@ -745,6 +768,18 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
         }
     }
 
+    /** Degradé de la cara entre [ClockDesign.color] y [ClockDesign.gradientColor], en la dirección elegida. */
+    private fun gradientShader(d: ClockDesign, left: Float, top: Float, right: Float, bottom: Float): Shader? {
+        val to = d.gradientColor ?: return null
+        val a = Math.toRadians(d.gradientAngle.toDouble())
+        val vx = cos(a).toFloat()
+        val vy = sin(a).toFloat()
+        val gx = (left + right) / 2f
+        val gy = (top + bottom) / 2f
+        val reach = kotlin.math.abs(vx) * (right - left) / 2f + kotlin.math.abs(vy) * (bottom - top) / 2f
+        return LinearGradient(gx - vx * reach, gy - vy * reach, gx + vx * reach, gy + vy * reach, d.color, to, Shader.TileMode.CLAMP)
+    }
+
     private fun sideColor(d: ClockDesign): Int = when (d.material) {
         ClockMaterial.METAL -> shade(mix(Color.WHITE, d.accentColor, 0.3f), 0.55f)
         ClockMaterial.GLASS -> withAlpha(shade(d.color, 0.6f), 120)
@@ -767,6 +802,8 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
         val slot: DigitSlot? = null,
         val style: DigitStyle? = null,
         val matrix: android.graphics.Matrix? = null,
+        /** Son los minutos (para «Combinado»: horas de un color y minutos de otro). */
+        val minutes: Boolean = false,
     )
 
     /** Disposición del reloj: grupos, caja que los contiene (para la deformación) y última línea de base. */
