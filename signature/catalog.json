@@ -3,6 +3,52 @@
   "license": "",
   "collections": [
     {
+      "id": "la-luz-de-lo-negro",
+      "title": "La luz de lo negro",
+      "items": [
+        {
+          "id": "el-guardian-de-basalto-47a9cc7c8bda",
+          "title": "El guardián de basalto",
+          "image": "photos/0b93e5b173e3bd2d0c4dfe2e.webp",
+          "thumb": "photos/0b93e5b173e3bd2d0c4dfe2e-thumb.webp",
+          "dhash": "0008000c1e1e3d370000000000000000000000000101010807070403040000000a08082a2122100e0e010101241c1d292122110f0f0b0a0a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-bailarina-de-la-ultima-a9fa1efb26cf",
+          "title": "La bailarina de la última luz",
+          "image": "photos/ea64ddc98c27f2324f7483d0.webp",
+          "thumb": "photos/ea64ddc98c27f2324f7483d0-thumb.webp",
+          "dhash": "08100c0616062d0f0101010201010201010101010201010905030b06040201010202010805030a0603020201030201050302060402030201",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-barca-en-la-noche-quie-a13e7abfa17c",
+          "title": "La barca en la noche quieta",
+          "image": "photos/8e3bb3dc18133cf14fa32ad0.webp",
+          "thumb": "photos/8e3bb3dc18133cf14fa32ad0-thumb.webp",
+          "dhash": "000000040016070b0000000000000000000000000000000000000000000000000101010203020506040101010203020508050b100b030503",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-pantera-del-borde-azul-e5204fc1ada6",
+          "title": "La pantera del borde azul",
+          "image": "photos/fc0dab409c14d7c9cbb3ec21.webp",
+          "thumb": "photos/fc0dab409c14d7c9cbb3ec21-thumb.webp",
+          "dhash": "00041b0507070100000000010101010101000000000000030405040608030507000000010101050709030406000000000000020203010202",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        }
+      ]
+    },
+    {
       "id": "comunidad",
       "title": "Comunidad",
       "items": [
