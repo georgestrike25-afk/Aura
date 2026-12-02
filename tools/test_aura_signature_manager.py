@@ -35,6 +35,16 @@ class GalleryWindowTest(unittest.TestCase):
             # Sin el editor de PC: los diseños se publican desde el .aura de la app.
             self.assertFalse(hasattr(app, "studio"))
             self.assertTrue(callable(app.publish_phone_design))
+            # «Diseños con reloj»: la vista con lo que la app muestra en «Con reloj».
+            app.gallery = SimpleNamespace(collections=lambda: [{"id": "a", "title": "Arte", "items": [
+                {"id": "1", "title": "Con reloj", "thumb": "x", "studioDesign": {"clock": {}}},
+                {"id": "2", "title": "Solo foto", "thumb": "y"},
+            ]}])
+            app._render_collections()
+            self.assertTrue(app.cols.exists(manager.DESIGNS))
+            self.assertEqual(1, int(app.cols.item(manager.DESIGNS, "values")[0]))
+            app.selected_col = manager.DESIGNS
+            self.assertEqual(["1"], [w["id"] for w in app._visible_works()])
             # Con poco alto, la barra de abajo (con «Actualizar y reiniciar») se ve entera: se achica la galería.
             root.geometry("1100x420")
             app.update_button.pack(side="right", padx=8)
@@ -148,10 +158,10 @@ class GalleryWindowTest(unittest.TestCase):
             # Orden por cantidad y copiar el pedido para Codex.
             app.col_order.set(manager.COL_ORDERS[1])
             app._render_collections()
-            self.assertEqual(["mar", "bosque"], list(app.cols.get_children())[1:])
+            self.assertEqual(["mar", "bosque"], list(app.cols.get_children())[2:])
             app.col_order.set(manager.COL_ORDERS[2])
             app._render_collections()
-            self.assertEqual(["bosque", "mar"], list(app.cols.get_children())[1:])
+            self.assertEqual(["bosque", "mar"], list(app.cols.get_children())[2:])
             app.cols.selection_set("bosque")
             root.update()
             app.copy_for_codex()

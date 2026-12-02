@@ -179,6 +179,7 @@ def open_path(path: Path):
 PALETTE = {"bg": "#111418", "panel": "#1A1F25", "card": "#20262C", "text": "#EDE9E1", "muted": "#9AA3AB", "accent": "#D8BA8B"}
 THUMB_SIZES = {"Chicas": (108, 156), "Medianas": (156, 224), "Grandes": (216, 300)}
 ALL_WORKS = ":all:"
+DESIGNS = ":designs:"  # vista: los diseños con reloj publicados (lo que la app muestra en «Con reloj»)
 
 
 class ManagerApp:
@@ -750,6 +751,8 @@ class ManagerApp:
         collections = self._collections()
         all_count = sum(len(col["items"]) for col in collections)
         self.cols.insert("", "end", iid=ALL_WORKS, text="Todas las obras", values=(all_count,))
+        designs = sum(1 for col in collections for w in col["items"] if w.get("studioDesign") or w.get("recommendedDesign"))
+        self.cols.insert("", "end", iid=DESIGNS, text="🕒 Diseños con reloj", values=(designs,))
         query = self.search.get().strip().casefold()
         order = self.col_order.get()
         if order == COL_ORDERS[1]:
@@ -788,8 +791,10 @@ class ManagerApp:
         col = self._current()
         groups = [col] if col else self._collections()
         query = self.search.get().strip().casefold()
+        designs_only = self.selected_col == DESIGNS
         return [item for group in groups for item in group["items"]
-                if query in group["title"].casefold() or query in item["title"].casefold()]
+                if (query in group["title"].casefold() or query in item["title"].casefold())
+                and (not designs_only or item.get("studioDesign") or item.get("recommendedDesign"))]
 
     def _thumb_image(self, item: dict, size=None) -> ImageTk.PhotoImage | None:
         size = size or self.thumb_size
@@ -816,9 +821,11 @@ class ManagerApp:
             widget.destroy()
         self.cards.clear()
         col = self._current()
-        self.col_title.configure(text=col["title"] if col else "Todas las obras")
+        self.col_title.configure(text=col["title"] if col else "Diseños con reloj" if self.selected_col == DESIGNS else "Todas las obras")
         if not items:
-            text = "No hay resultados para esa búsqueda." if self.search.get().strip() else "Arrastrá fotos acá o usá Agregar fotos."
+            text = ("No hay resultados para esa búsqueda." if self.search.get().strip()
+                    else "Todavía no publicaste diseños con reloj: guardalo como .aura en la app y usá «Publicar diseño del celular»."
+                    if self.selected_col == DESIGNS else "Arrastrá fotos acá o usá Agregar fotos.")
             tk.Label(self.grid, text=text, bg=PALETTE["bg"], fg=PALETTE["muted"],
                      font=(UI_FONT, 11)).grid(padx=22, pady=44)
         width, height = self.thumb_size
@@ -840,6 +847,8 @@ class ManagerApp:
             # Ancho mínimo: la tarjeta la define la miniatura (un ancho en caracteres la ensanchaba y la
             # última columna quedaba debajo de la barra de desplazamiento). Los títulos largos se acortan.
             title = item["title"] if len(item["title"]) <= width // 8 else item["title"][: width // 8 - 1].rstrip() + "…"
+            if item.get("studioDesign") or item.get("recommendedDesign"):
+                title = "🕒 " + title  # tiene diseño con reloj («Con reloj» en la app)
             name = tk.Label(cell, text=title, width=1, anchor="w",
                             bg=PALETTE["bg"], fg=PALETTE["text"], font=(UI_FONT, 10))
             name.pack(fill="x", pady=(3, 0))
@@ -1078,7 +1087,8 @@ class ManagerApp:
             note += " Las fuentes que importaste en el celular no viajan: va la fuente de Aura."
         ttk.Label(popup, text=note, wraplength=300, style="Muted.TLabel").grid(row=5, column=1, sticky="w", padx=12)
         def go():
-            name, col = " ".join(title.get().split()), " ".join(collection.get().split())
+            # Todo lo de la ventana se lee acá (Tk no se puede tocar desde el hilo que publica).
+            name, col, photo_too = " ".join(title.get().split()), " ".join(collection.get().split()), also_photo.get()
             if not name or not col:
                 messagebox.showinfo(APP, "Poné un título y una colección.", parent=popup)
                 return
@@ -1086,7 +1096,7 @@ class ManagerApp:
             def done(work):
                 self.log(f"Publicado en Signature: «{work['title']}» (Con reloj).")
                 self.refresh_catalog()
-            self.background_job("Publicando el diseño…", lambda: phone_design.publish(self.gallery, design, name, col, also_photo.get()), done)
+            self.background_job("Publicando el diseño…", lambda: phone_design.publish(self.gallery, design, name, col, photo_too), done)
         buttons = ttk.Frame(popup, padding=12)
         buttons.grid(row=6, column=1, sticky="e")
         ttk.Button(buttons, text="Cancelar", command=popup.destroy).pack(side="right")
