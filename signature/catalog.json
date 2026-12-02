@@ -85,6 +85,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-acordeon-de-la-turbera-a498f4b7d59a",
+          "title": "El acordeón de la turbera",
+          "image": "photos/861b8d48c334c82a1b799eca.webp",
+          "thumb": "photos/861b8d48c334c82a1b799eca-thumb.webp",
+          "dhash": "830180c0c02032647c765585886995a18997a7906d624a6e6854899179909f874134204238225e5b426f755c43341945361b4940284e4c36",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-arpa-del-hayedo-a1526aa8955a",
+          "title": "El arpa del hayedo",
+          "image": "photos/9ff4c50837f1bb01f8b6e70a.webp",
+          "thumb": "photos/9ff4c50837f1bb01f8b6e70a-thumb.webp",
+          "dhash": "3b7f3e272f2b3337677d806d8b8e5a7e884f7788708b94748d996585944d7588516b75647077646e7348657343413e4d463f4846423b403e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-metronomo-de-la-estepa-cc8a759d77cf",
+          "title": "El metrónomo de la estepa",
+          "image": "photos/32c1e0e080a06a5b290d463b.webp",
+          "thumb": "photos/32c1e0e080a06a5b290d463b-thumb.webp",
+          "dhash": "8da50311a466c37087589a86579a855699845598996baa9a6baa9c6dac9c6dad7c59746e4d657f5b757e5b75533b494d3640563f455b4345",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-organo-del-canon-5deb83bf01c0",
+          "title": "El órgano del cañón",
+          "image": "photos/75dddf77fc5346038c3a52ae.webp",
+          "thumb": "photos/75dddf77fc5346038c3a52ae-thumb.webp",
+          "dhash": "61dffce88eb87b07a46f4c925c3c8956377b4d319c6d4e84573a724a306a442c805d45825e4575543d6e4e3b97755ea0795f9e775e8f6c57",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
