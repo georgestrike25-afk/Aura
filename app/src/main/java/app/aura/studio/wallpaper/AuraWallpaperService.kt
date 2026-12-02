@@ -63,8 +63,13 @@ class AuraWallpaperService : WallpaperService() {
         /** Fotograma del minuto siguiente, preparado de antemano (no se muestra hasta su minuto). */
         private var pending: Bitmap? = null
         private var pendingMinute = -1L
+        /** Tamaño en el que se compone el diseño (siempre vertical, como el teléfono parado). */
         private var width = 0
         private var height = 0
+        /** Tamaño real de la superficie: en horizontal (tablet, BlueStacks) el diseño va centrado. */
+        private var surfaceW = 0
+        private var surfaceH = 0
+        private val sidePaint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { alpha = 90 }
         @Volatile private var visible = false
         private var registered = false
 
@@ -102,8 +107,17 @@ class AuraWallpaperService : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {
             super.onSurfaceChanged(holder, format, w, h)
-            width = w
-            height = h
+            surfaceW = w
+            surfaceH = h
+            // En horizontal el diseño vertical no se estira: se compone con la proporción del teléfono parado
+            // y se centra (a los costados, la misma foto oscurecida).
+            if (w > h) {
+                height = h
+                width = (h.toLong() * h / w).toInt().coerceAtLeast(1)
+            } else {
+                width = w
+                height = h
+            }
             // Dibujo síncrono: el sistema espera la imagen en este momento (si no, muestra negro).
             runOnRenderThreadBlocking { loadLayers(); frameMinute = -1; pendingMinute = -1; showCurrent() }
         }
@@ -242,8 +256,22 @@ class AuraWallpaperService : WallpaperService() {
             // Con partículas en movimiento se dibuja por GPU (lienzo acelerado): copiar el fotograma es barato.
             val canvas = runCatching { if (moving) holder.lockHardwareCanvas() else holder.lockCanvas() }.getOrNull() ?: return false
             try {
-                canvas.drawBitmap(bmp, 0f, 0f, null)
-                if (moving) AtmospherePainter.drawEffect(canvas, width, height, atmosphere, SystemClock.uptimeMillis() / 1000f)
+                val offset = ((surfaceW - width) / 2f).coerceAtLeast(0f)
+                if (offset > 0f) {
+                    canvas.drawColor(android.graphics.Color.BLACK)
+                    background?.takeIf { !it.isRecycled }?.let { bg ->
+                        val scale = surfaceW / bg.width.toFloat()
+                        val dst = android.graphics.RectF(0f, (surfaceH - bg.height * scale) / 2f, surfaceW.toFloat(), (surfaceH + bg.height * scale) / 2f)
+                        canvas.drawBitmap(bg, null, dst, sidePaint)
+                    }
+                }
+                canvas.drawBitmap(bmp, offset, 0f, null)
+                if (moving) {
+                    canvas.save()
+                    canvas.translate(offset, 0f)
+                    AtmospherePainter.drawEffect(canvas, width, height, atmosphere, SystemClock.uptimeMillis() / 1000f)
+                    canvas.restore()
+                }
             } finally {
                 runCatching { holder.unlockCanvasAndPost(canvas) }
             }

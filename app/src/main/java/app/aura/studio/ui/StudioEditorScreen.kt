@@ -933,7 +933,7 @@ private fun FullScreenPreview(vm: StudioViewModel) {
                 indication = null, onClick = vm::closeFullPreview,
             ),
         ) {
-            Image(img, contentDescription = "Vista previa en pantalla completa", contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Image(img, contentDescription = "Vista previa en pantalla completa", contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize())
             Surface(color = Color(0x88000000), shape = RoundedCornerShape(10.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp)) {
                 Text("Tocá para volver a editar", color = Color.White, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             }
@@ -1078,7 +1078,7 @@ private fun ProposalPager(
                 Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = "Vista previa de la propuesta" }) {
                     androidx.compose.foundation.pager.HorizontalPager(fullPager, Modifier.fillMaxSize()) { page ->
                         Image(
-                            proposals[page].image, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            proposals[page].image, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                             modifier = Modifier.fillMaxSize().clickable { close() },
                         )
                     }
