@@ -98,6 +98,12 @@ internal fun ShareDesignDialog(vm: StudioViewModel, project: app.aura.core.studi
     val context = LocalContext.current
     val code = remember { if (project != null) vm.shareCode(project) else vm.shareCode() }
     var showQr by remember { mutableStateOf(false) }
+    // «Guardar el archivo .aura»: elegís la carpeta (en BlueStacks, una compartida con Windows) para
+    // publicarlo después en Signature desde la PC.
+    val target = project ?: vm.current
+    val saver = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri -> if (uri != null && target != null) vm.saveShareFile(target, uri) }
     if (showQr && code != null) {
         QrCodeDialog(code.first, code.second, onDismiss)
         return
@@ -124,6 +130,11 @@ internal fun ShareDesignDialog(vm: StudioViewModel, project: app.aura.core.studi
                         }
                         context.startActivity(Intent.createChooser(send, "Compartir diseño"))
                     }
+                    onDismiss()
+                }
+                ShareOption(R.drawable.ic_ui_file, "Guardar el archivo .aura", "En una carpeta del teléfono (o de BlueStacks), para publicarlo en Signature desde la PC.") {
+                    val name = (target?.name ?: "Diseño").replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifBlank { "Diseño" }.take(60)
+                    saver.launch("$name.aura")
                     onDismiss()
                 }
             }

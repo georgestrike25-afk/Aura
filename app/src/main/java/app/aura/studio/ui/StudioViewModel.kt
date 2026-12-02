@@ -215,6 +215,29 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Guarda el diseño como archivo .aura donde eligió la persona (para publicarlo en Signature desde la PC). */
+    fun saveShareFile(project: StudioProject, target: Uri) {
+        viewModelScope.launch {
+            _busy.value = "Guardando el archivo…"
+            try {
+                val ctx = getApplication<android.app.Application>()
+                val dir = java.io.File(ctx.cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+                val file = repo.exportArchive(project, java.io.File(dir, "diseno.aura"))
+                withContext(Dispatchers.IO) {
+                    ctx.contentResolver.openOutputStream(target)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+                        ?: error("No se pudo escribir")
+                }
+                _message.value = "Diseño guardado. Publicalo desde la PC con «Publicar diseño del celular (.aura)»."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _message.value = "No se pudo guardar el archivo."
+            } finally {
+                _busy.value = null
+            }
+        }
+    }
+
     /** Llegó algo (código, enlace, QR o archivo): se lee y se muestra la vista previa. */
     fun receive(item: Incoming) {
         viewModelScope.launch {

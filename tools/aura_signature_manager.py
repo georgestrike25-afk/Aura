@@ -26,8 +26,7 @@ from PIL import Image, ImageOps, ImageTk
 
 import aura_signature_sync as sync
 import aura_signature_update as updater
-from aura_signature_studio import Studio
-from aura_studio_project import Project, defaults, mask_alpha
+import aura_phone_design as phone_design
 
 COL_ORDERS = ("Como en la app", "Menos fotos primero", "Más fotos primero", "A–Z")
 APP = "Aura Signature"
@@ -312,15 +311,12 @@ class ManagerApp:
         header = ttk.Frame(self.root, padding=(16, 8))
         header.pack(fill="x")
         ttk.Label(header, text=APP, style="Sidebar.TLabel").pack(side="left")
-        self.gallery_tab = ttk.Button(header, text="Galería", command=lambda: self.show_workspace(False))
-        self.gallery_tab.pack(side="left", padx=(22, 4))
-        self.studio_tab = ttk.Button(header, text="Studio", command=lambda: self.show_workspace(True))
-        self.studio_tab.pack(side="left")
-        pages = ttk.Frame(self.root)
+        # Los diseños con reloj se arman en la app (celular o BlueStacks) y se publican desde acá (.aura).
+        ttk.Button(header, text="Publicar diseño del celular (.aura)", command=self.publish_phone_design).pack(side="left", padx=(22, 0))
+        self.pages = pages = ttk.Frame(self.root)
         pages.pack(fill="both", expand=True)
         self.gallery_page = body = ttk.Frame(pages)
-        self.studio = Studio(pages, self, PALETTE)
-        self.show_workspace(False)
+        body.pack(fill="both", expand=True)
         left = ttk.Frame(body, padding=(14, 18), style="Sidebar.TFrame")
         left.pack(side="left", fill="y")
         ttk.Label(left, text="Colecciones", style="Sidebar.TLabel").pack(anchor="w")
@@ -399,7 +395,7 @@ class ManagerApp:
         self.sel_label = ttk.Label(self.actions, style="Muted.TLabel")
         self.sel_label.pack(side="left", padx=(0, 12))
         self.work_buttons = []
-        for label, cmd in (("Ver en grande", self.view_selected), ("Editar en Studio", self.edit_selected), ("Renombrar", self.rename_work),
+        for label, cmd in (("Ver en grande", self.view_selected), ("Renombrar", self.rename_work),
                            ("Mover a…", self.move_works), ("Quitar de Signature", self.delete_works)):
             button = ttk.Button(self.actions, text=label, command=cmd, state="disabled")
             button.pack(side="left", padx=(0, 6))
@@ -428,14 +424,11 @@ class ManagerApp:
         self.root.bind("<Control-a>", self._select_all_key)
         self.root.bind("<Escape>", lambda _: self.select_none())
         self.root.bind("<Control-f>", lambda _: search.focus_set())
-        self.root.bind("<Control-z>", lambda _: self.studio.undo() if self.studio.active else None)
-        self.root.bind("<Control-y>", lambda _: self.studio.redo() if self.studio.active else None)
-        self.root.bind("<Control-s>", lambda _: self.studio.save() if self.studio.active else None)
 
         bottom = ttk.Frame(self.root, padding=(16, 8))
         # La barra de abajo se reserva primero: si falta alto, se achica la galería y no se corta la barra
         # (antes quedaba debajo de la barra de tareas y no se veía «Actualizar y reiniciar»).
-        bottom.pack(side="bottom", fill="x", before=self.gallery_page)
+        bottom.pack(side="bottom", fill="x", before=self.pages)
         self.bottom = bottom
         self.status = ttk.Label(bottom, text="", style="Muted.TLabel")
         self.status.pack(side="left")
@@ -454,17 +447,6 @@ class ManagerApp:
         if TkinterDnD is not None and hasattr(self.root, "drop_target_register"):
             self.root.drop_target_register(DND_FILES)
             self.root.dnd_bind("<<Drop>>", self._on_drop)
-
-    def show_workspace(self, edit):
-        shown, hidden = (self.studio.frame, self.gallery_page) if edit else (self.gallery_page, self.studio.frame)
-        hidden.pack_forget()
-        shown.pack(fill="both", expand=True)
-        if hasattr(self, "bottom"):
-            self.bottom.pack_forget()
-            self.bottom.pack(side="bottom", fill="x", before=shown)
-        self.gallery_tab.configure(style="TButton" if edit else "Accent.TButton")
-        self.studio_tab.configure(style="Accent.TButton" if edit else "TButton")
-        self.studio.activate(edit)
 
     def _toggle_log(self):
         if self.log_box.winfo_manager():
@@ -485,8 +467,6 @@ class ManagerApp:
         self.resize_job = self.root.after(85, self._render_works)
 
     def _scroll_gallery(self, event):
-        if self.studio.scroll_controls(event):
-            return "break"
         if event.widget not in (self.canvas, self.grid) and not str(event.widget).startswith(str(self.grid) + "."):
             return
         delta = -1 if event.num == 4 else 1 if event.num == 5 else -1 if event.delta > 0 else 1
@@ -551,14 +531,6 @@ class ManagerApp:
         path = getattr(self, "pending_update", None)
         if not path:
             return
-        if self.studio.dirty:
-            choice = messagebox.askyesnocancel(APP, "¿Guardar el proyecto antes de reiniciar?", parent=self.root)
-            if choice is None:
-                return
-            if choice:
-                self.studio.save()
-                if self.studio.dirty:
-                    return
         try:
             updater.apply_update_and_restart(Path(path))
         except Exception as e:  # noqa: BLE001
@@ -605,13 +577,13 @@ class ManagerApp:
     def run(self, fn, label: str):
         self.jobs.put((fn, label))
 
-    def studio_job(self, label, execute, success, done=None):
+    def background_job(self, label, execute, success, done=None):
         def job():
             try:
                 result = execute()
-                self.events.put(("studio", (result, success, done, None)))
+                self.events.put(("job", (result, success, done, None)))
             except Exception as error:
-                self.events.put(("studio", (None, success, done, error)))
+                self.events.put(("job", (None, success, done, error)))
         self.run(job, label)
 
     def _worker(self):
@@ -659,14 +631,14 @@ class ManagerApp:
                 elif kind == "failed":
                     self.failed_uploads = value
                     self.retry_uploads.configure(state="normal" if value else "disabled")
-                elif kind == "studio":
+                elif kind == "job":
                     result, success, done, error = value
                     try:
                         if error is None:
                             success(result)
                         else:
                             self.log(f"⚠ {error}")
-                            self.studio.error(error)
+                            messagebox.showerror(APP, str(error), parent=self.root)
                     finally:
                         if done is not None:
                             done()
@@ -897,7 +869,7 @@ class ManagerApp:
     def _paint_selection(self):
         count = len(self.selected_works)
         self.sel_label.configure(text=f"{count} seleccionadas" if count else "Ctrl + clic: varias · Ctrl + A: todas")
-        for button, enabled in zip(self.work_buttons, (count > 0, count == 1, count == 1, count > 0, count > 0)):
+        for button, enabled in zip(self.work_buttons, (count > 0, count == 1, count > 0, count > 0)):
             button.configure(state="normal" if enabled else "disabled")
         for wid, art in self.cards.items():
             selected = wid in self.selected_works
@@ -1013,10 +985,9 @@ class ManagerApp:
 
     def _on_drop(self, event):
         paths = [Path(p) for p in self.root.tk.splitlist(event.data)]
-        if self.studio.active:
-            photo = next((p for p in paths if p.suffix.lower() in sync.IMAGES), None)
-            if photo is not None:
-                self.studio.open_photo(photo)
+        designs = [p for p in paths if p.suffix.lower() == ".aura"]
+        if designs:  # un diseño del celular soltado sobre la ventana: se publica
+            self.publish_phone_design(designs[0])
             return "copy"
         col = self._collection_at(event.x_root, event.y_root)
         self._copy_in(paths, col)
@@ -1067,53 +1038,59 @@ class ManagerApp:
             first = next((item for item in items if item["id"] in self.selected_works), items[0])
             self.preview(first)
 
-    def edit_selected(self):
-        if len(self.selected_works) == 1:
-            found = self.gallery.find(next(iter(self.selected_works)))
-            if found:
-                self.edit_work(found[1])
-
-    def edit_work(self, work):
-        if not self.studio.can_replace():
-            return False
-        found = self.gallery.find(work["id"])
-        if found is None:
-            return False
-        collection, work = found
-        repo, ref = self.gallery.repo, self.cfg.values["branch"]
-        expected_revision = self.studio.project_revision
-        def load():
-            image = self.full_image(work)
-            if image is None:
-                raise ValueError("No se pudo abrir la fotografía de Signature.")
-            incoming = work.get("studioDesign") or {}
-            design = defaults()
-            if incoming:
-                design.update(incoming)
-            elif work.get("recommendedDesign") is not None:
-                design["clock"] = work["recommendedDesign"]
-            project = Project(work["title"], collection["title"], image, filename=work["id"], work_id=work["id"],
-                              design=design, include_photo=work.get("includePhoto", True), include_design=True)
-            if work.get("mask"):
-                data = repo.read("signature/" + work["mask"], ref)
-                if not data:
-                    raise ValueError("No se pudo abrir la máscara publicada.")
-                with Image.open(io.BytesIO(data)) as mask:
-                    project.mask = mask_alpha(mask, published=True)
-            for font in incoming.get("fonts", []):
-                data = repo.read("signature/" + font["file"], ref)
-                text = repo.read("signature/" + font["license"], ref)
-                if data and text:
-                    name = Path(font["file"]).name
-                    project.fonts[name] = (name, data, text)
-            return project
-
-        def ready(project):
-            if self.studio.project_revision == expected_revision:
-                self.studio.accept_project(project)
-                self.show_workspace(True)
-        self.studio_job("Abriendo la obra en Studio…", load, ready)
-        return True
+    def publish_phone_design(self, path: Path | None = None):
+        """Publica en Signature («Con reloj») un diseño hecho en la app y compartido como .aura."""
+        if not self.gallery:
+            self.settings()
+            return
+        if path is None:
+            picked = filedialog.askopenfilename(title="Elegí el diseño del celular", filetypes=[("Diseño de Aura", "*.aura"), ("Todos", "*")])
+            if not picked:
+                return
+            path = Path(picked)
+        try:
+            design = phone_design.read(path)
+        except (OSError, ValueError, KeyError) as error:
+            messagebox.showerror(APP, f"No se pudo abrir el diseño: {error}", parent=self.root)
+            return
+        popup = tk.Toplevel(self.root)
+        popup.title("Publicar diseño en Signature")
+        popup.transient(self.root)
+        popup.grab_set()
+        popup.columnconfigure(1, weight=1)
+        preview = design.photo.copy()
+        preview.thumbnail((180, 390))
+        image = ImageTk.PhotoImage(preview)
+        art = ttk.Label(popup, image=image, padding=12)
+        art.image = image
+        art.grid(row=0, column=0, rowspan=7, sticky="n")
+        title = tk.StringVar(value=design.title)
+        names = [c["title"] for c in self.gallery.catalog.get("collections", [])] if getattr(self.gallery, "catalog", None) else []
+        collection = tk.StringVar(value=names[0] if names else "Diseños de autor")
+        also_photo = tk.BooleanVar(value=False)
+        ttk.Label(popup, text="Título").grid(row=0, column=1, sticky="sw", padx=12, pady=(12, 2))
+        ttk.Entry(popup, textvariable=title, width=34).grid(row=1, column=1, sticky="ew", padx=12)
+        ttk.Label(popup, text="Colección").grid(row=2, column=1, sticky="sw", padx=12, pady=(8, 2))
+        ttk.Combobox(popup, textvariable=collection, values=names, width=32).grid(row=3, column=1, sticky="ew", padx=12)
+        ttk.Checkbutton(popup, text="La foto sola también en «Solo fondo»", variable=also_photo).grid(row=4, column=1, sticky="w", padx=12, pady=8)
+        note = "Se publica en «Con reloj» tal como lo armaste en la app."
+        if design.dropped_fonts:
+            note += " Las fuentes que importaste en el celular no viajan: va la fuente de Aura."
+        ttk.Label(popup, text=note, wraplength=300, style="Muted.TLabel").grid(row=5, column=1, sticky="w", padx=12)
+        def go():
+            name, col = " ".join(title.get().split()), " ".join(collection.get().split())
+            if not name or not col:
+                messagebox.showinfo(APP, "Poné un título y una colección.", parent=popup)
+                return
+            popup.destroy()
+            def done(work):
+                self.log(f"Publicado en Signature: «{work['title']}» (Con reloj).")
+                self.refresh_catalog()
+            self.background_job("Publicando el diseño…", lambda: phone_design.publish(self.gallery, design, name, col, also_photo.get()), done)
+        buttons = ttk.Frame(popup, padding=12)
+        buttons.grid(row=6, column=1, sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=popup.destroy).pack(side="right")
+        ttk.Button(buttons, text="Publicar", style="Accent.TButton", command=go).pack(side="right", padx=6)
 
     def rename_work(self):
         if len(self.selected_works) != 1:
@@ -1383,7 +1360,6 @@ class Viewer:
                           ("Pantalla completa (F11)", self.fullscreen)):
             ttk.Button(row, text=text, command=cmd).pack(side="left", padx=(0, 6))
         ttk.Button(row, text="Borrar (Supr)", command=self.delete).pack(side="right")
-        ttk.Button(row, text="Editar en Studio", command=self.edit_in_studio).pack(side="right", padx=(0, 6))
 
         w.bind("<Right>", lambda e: self.go(1))
         w.bind("<space>", lambda e: self.go(1))
@@ -1416,10 +1392,6 @@ class Viewer:
 
     def current(self) -> dict | None:
         return self.items[self.index] if 0 <= self.index < len(self.items) else None
-
-    def edit_in_studio(self):
-        if (item := self.current()) is not None and self.app.edit_work(item):
-            self.win.destroy()
 
     def _load(self, item: dict):
         def job():

@@ -1,3 +1,12 @@
+# Aura Signature y Studio
+
+> **Cambio (12/2026):** el editor de Studio para PC se quitó. Los diseños con reloj se arman en la app
+> (en el celular o en BlueStacks, con el mismo motor de dibujo que ve el usuario), se guardan como
+> archivo `.aura` (Compartir → «Guardar el archivo .aura») y se publican en Signature desde el gestor de PC
+> con **«Publicar diseño del celular (.aura)»** (`tools/aura_phone_design.py`). Quedan como «Con reloj»
+> (`studioDesign` en el catálogo) y, si se elige, también en «Solo fondo». Lo de abajo describe el diseño
+> original de Codex; la parte del editor de Windows ya no aplica.
+
 # Aura Signature y Studio · contexto para Claude Code
 
 ## Diseño aprobado

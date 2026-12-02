@@ -19,6 +19,7 @@ sin telemetría; las fotos se procesan solo en el teléfono.
     `mask/` (ML Kit Subject Segmentation + pincel manual), `data/ProjectRepository`,
     `wallpaper/` (`WallpaperApplier`, `AuraWallpaperService`: una actualización por minuto, prerender).
   - `work/`: WorkManager (refresco periódico del clima). `data/`: DataStore.
+- `tools/aura_signature_manager.py`: gestor de Signature para PC (galería, publicar). Los diseños con reloj se hacen en la app y se publican con «Publicar diseño del celular (.aura)» (`tools/aura_phone_design.py`); no hay editor en la PC. Se instala como carpeta (arranque rápido) y se actualiza solo.
 - `tools/aura_fonts.py`: GENERA las 6 fuentes propias `res/font/clock_aura_*.ttf` (números y letras; versalitas como minúsculas). No editar los .ttf: cambiar el script y regenerar.
 - `tools/aura_widgets.py`: GENERA los layouts XML de widgets (240: tipo × tamaño × fuente × sombra).
   No editar los XML a mano: cambiar el script y regenerar. `tools/aura_icons.py`, `tools/aura_3d.py`: iconos.
