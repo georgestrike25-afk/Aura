@@ -989,12 +989,13 @@ private fun ProposalColorPanel(
     val set = { c: app.aura.core.studio.ClockColoring -> vm.recolorProposal(index, c) }
     // En Combinado y Degradé, cuál de los dos colores se está eligiendo.
     var slot by remember(index) { mutableStateOf(0) }
+    // «Volver al original» y «Listo» quedan fijos abajo; lo de arriba se desplaza si no entra.
     Column(
         modifier.clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
+    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(Color.Gray.copy(alpha = 0.6f)))
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Color del reloj", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -1071,6 +1072,7 @@ private fun ProposalColorPanel(
                 )
             }
         }
+    }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = { slot = 0; set(app.aura.core.studio.ClockColoring()) }, modifier = Modifier.weight(1f)) { Text("Volver al original") }
             Button(
