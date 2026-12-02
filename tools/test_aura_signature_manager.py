@@ -199,3 +199,22 @@ class SingleInstanceTest(unittest.TestCase):
             first.close()
         finally:
             del os.environ["AURA_SINGLE_PORT"]
+
+
+class PopupMenuTest(unittest.TestCase):
+    def test_menu_runs_the_chosen_item_and_closes(self):
+        root = tk.Tk()
+        self.addCleanup(root.destroy)
+        done = []
+        menu = manager.PopupMenu(root, [("title", "GALERÍA"), ("⟳", "Sincronizar ahora", lambda: done.append("sync"), "F5"),
+                                        ("sep",), ("🗑", "Quitar", lambda: done.append("no"), None, True, False)])
+        menu.show(10, 10)
+        root.update()
+        rows = {text: (enabled, parts) for text, _, enabled, parts in menu.rows}
+        self.assertFalse(rows["Quitar"][0])  # deshabilitado: no hace nada
+        rows["Sincronizar ahora"][1][2].event_generate("<ButtonRelease-1>")
+        root.update()
+        root.after(30)
+        root.update()
+        self.assertEqual(["sync"], done)
+        self.assertIsNone(menu.win)

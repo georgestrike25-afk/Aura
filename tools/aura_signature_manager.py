@@ -177,7 +177,143 @@ def open_path(path: Path):
 
 # ------------------------------------------------------------------ ventana
 
-PALETTE = {"bg": "#111418", "panel": "#1A1F25", "card": "#20262C", "text": "#EDE9E1", "muted": "#9AA3AB", "accent": "#D8BA8B"}
+PALETTE = {"bg": "#14171B", "panel": "#171B20", "card": "#20252B", "field": "#1F242A", "line": "#232930", "line2": "#2F363E",
+           "hover": "#2A3037", "sel": "#2F2A22", "text": "#EDE9E1", "muted": "#8C949C", "faint": "#6F777F",
+           "accent": "#D9AD6C", "ok": "#6CC28A", "danger": "#F08A7A"}
+
+
+def _logo_image(size: int):
+    """El ícono de Aura Signature (el mismo del .exe) chico para la barra de arriba."""
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    try:
+        with Image.open(base / "aura_signature.ico") as im:
+            im.size = max(im.info.get("sizes", {im.size}), key=lambda s: s[0])
+            return ImageTk.PhotoImage(im.convert("RGBA").resize((size, size), Image.LANCZOS))
+    except Exception:
+        return None
+
+
+class PopupMenu:
+    """Menú propio (oscuro, con íconos, grupos y atajos). Los menús de Tk en Windows son los del sistema:
+    claros y sin márgenes, por eso se veían «hechos a las apuradas».
+
+    items: ("title", texto) · ("sep",) · (ícono, texto, acción[, atajo[, peligroso[, habilitado]]])
+    """
+
+    def __init__(self, root: tk.Misc, items: list[tuple]):
+        self.root = root
+        self.items = items
+        self.win: tk.Toplevel | None = None
+
+    def _build(self):
+        win = self.win = tk.Toplevel(self.root, bg=PALETTE["line2"])
+        win.withdraw()
+        win.overrideredirect(True)
+        try:
+            win.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+        box = tk.Frame(win, bg=PALETTE["card"], padx=6, pady=6)
+        box.pack(padx=1, pady=1)
+        self.rows = []
+        for item in self.items:
+            if item[0] == "title":
+                tk.Label(box, text=item[1], bg=PALETTE["card"], fg=PALETTE["faint"], font=(UI_FONT, 7, "bold"),
+                         anchor="w").pack(fill="x", padx=10, pady=(4, 2))
+                continue
+            if item[0] == "sep":
+                tk.Frame(box, bg=PALETTE["line2"], height=1).pack(fill="x", padx=4, pady=5)
+                continue
+            icon, text, command = item[:3]
+            accel = item[3] if len(item) > 3 else None
+            danger = item[4] if len(item) > 4 else False
+            enabled = item[5] if len(item) > 5 else True
+            fg = PALETTE["faint"] if not enabled else PALETTE["danger"] if danger else PALETTE["text"]
+            row = tk.Frame(box, bg=PALETTE["card"], padx=10, pady=6, cursor="hand2" if enabled else "")
+            row.pack(fill="x")
+            parts = [row,
+                     tk.Label(row, text=icon, width=2, bg=PALETTE["card"], fg=PALETTE["danger"] if danger else PALETTE["accent"]
+                              if enabled else PALETTE["faint"], font=(UI_FONT, 10)),
+                     tk.Label(row, text=text, bg=PALETTE["card"], fg=fg, font=(UI_FONT, 10), anchor="w")]
+            parts[1].pack(side="left", padx=(0, 10))
+            parts[2].pack(side="left", fill="x", expand=True)
+            if accel:
+                parts.append(tk.Label(row, text=accel, bg=PALETTE["card"], fg=PALETTE["faint"], font=(UI_FONT, 8)))
+                parts[-1].pack(side="right", padx=(24, 0))
+            if enabled:
+                for w in parts:
+                    w.bind("<Enter>", lambda _, ps=parts: [p.configure(bg=PALETTE["sel"]) for p in ps])
+                    w.bind("<Leave>", lambda _, ps=parts: [p.configure(bg=PALETTE["card"]) for p in ps])
+                    w.bind("<ButtonRelease-1>", lambda _, c=command: self._run(c))
+            self.rows.append((text, command, enabled, parts))
+        win.bind("<Escape>", lambda _: self.close())
+        win.bind("<FocusOut>", lambda _: self.root.after(80, self._close_if_unfocused))
+        win.bind("<Button-1>", self._click, add="+")
+        return win
+
+    def _run(self, command):
+        self.close()
+        self.root.after(10, command)
+
+    def _click(self, event):
+        w = self.win
+        if w is None:
+            return
+        x, y = event.x_root - w.winfo_rootx(), event.y_root - w.winfo_rooty()
+        if not (0 <= x < w.winfo_width() and 0 <= y < w.winfo_height()):
+            self.close()
+
+    def _close_if_unfocused(self):
+        if self.win is not None and self.win.focus_get() is None:
+            self.close()
+
+    def show(self, x: int, y: int):
+        win = self._build()
+        win.update_idletasks()
+        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+        x = max(0, min(x, win.winfo_screenwidth() - w - 4))
+        y = max(0, min(y, win.winfo_screenheight() - h - 4))
+        win.geometry(f"+{x}+{y}")
+        win.deiconify()
+        _round_corners(win)
+        win.lift()
+        win.focus_force()
+        try:
+            win.grab_set()
+        except tk.TclError:
+            pass
+        return win
+
+    def show_below(self, widget: tk.Misc, align: str = "left", above: bool = False):
+        win = self._build()
+        win.update_idletasks()
+        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+        self.win.destroy()
+        x = widget.winfo_rootx() + (widget.winfo_width() - w if align == "right" else 0)
+        y = widget.winfo_rooty() - h - 6 if above else widget.winfo_rooty() + widget.winfo_height() + 6
+        return self.show(x, y)
+
+    def close(self):
+        if self.win is not None:
+            try:
+                self.win.grab_release()
+                self.win.destroy()
+            except tk.TclError:
+                pass
+            self.win = None
+
+
+def _round_corners(win: tk.Misc) -> None:
+    """Esquinas redondeadas y sombra de Windows 11 para los menús (en otros sistemas no hace nada)."""
+    if not IS_WINDOWS:
+        return
+    try:
+        import ctypes
+        hwnd = ctypes.windll.user32.GetParent(win.winfo_id()) or win.winfo_id()
+        pref = ctypes.c_int(2)  # DWMWCP_ROUND
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(pref), ctypes.sizeof(pref))
+    except Exception:
+        pass
 THUMB_SIZES = {"Chicas": (108, 156), "Medianas": (156, 224), "Grandes": (216, 300)}
 ALL_WORKS = ":all:"
 DESIGNS = ":designs:"  # vista: los diseños con reloj publicados (lo que la app muestra en «Con reloj»)
@@ -198,7 +334,7 @@ class ManagerApp:
         self.drop_target = None
         self.resize_job = None
         self.failed_uploads = []
-        self.thumb_size = THUMB_SIZES["Grandes"]
+        self.thumb_size = THUMB_SIZES.get(self.cfg.values.get("thumb_size"), THUMB_SIZES["Grandes"])
         self.selected_works: set[str] = set()
         self.images: dict[tuple[str, tuple[int, int]], ImageTk.PhotoImage] = {}
         self.cache = data_dir() / "cache"
@@ -290,123 +426,176 @@ class ManagerApp:
         style.configure(".", font=(UI_FONT, 10), background=PALETTE["bg"], foreground=PALETTE["text"],
                         bordercolor="#323940", lightcolor="#323940", darkcolor="#323940",
                         troughcolor=PALETTE["panel"], arrowcolor=PALETTE["text"])
-        style.configure("TButton", padding=(10, 6), background=PALETTE["card"], bordercolor=PALETTE["panel"])
-        style.map("TButton", background=[("active", "#333a41")])
-        style.configure("Accent.TButton", background=PALETTE["accent"], foreground=PALETTE["bg"])
-        style.map("Accent.TButton", background=[("active", "#ecd2aa")])
-        style.configure("Title.TLabel", font=(UI_FONT, 24, "bold"))
+        style.configure("TButton", padding=(12, 6), background=PALETTE["card"], bordercolor=PALETTE["line2"],
+                        lightcolor=PALETTE["card"], darkcolor=PALETTE["card"], focuscolor=PALETTE["card"])
+        style.map("TButton", background=[("disabled", PALETTE["panel"]), ("active", PALETTE["hover"])],
+                  foreground=[("disabled", PALETTE["faint"])])
+        style.configure("Accent.TButton", background=PALETTE["accent"], foreground="#1B1610", bordercolor=PALETTE["accent"],
+                        lightcolor=PALETTE["accent"], darkcolor=PALETTE["accent"], focuscolor=PALETTE["accent"], font=(UI_FONT, 10, "bold"))
+        style.map("Accent.TButton", background=[("active", "#ecc58a")])
+        style.configure("Icon.TButton", padding=(6, 6), font=(UI_FONT, 11))
+        style.configure("Bar.TButton", padding=(10, 4), background=PALETTE["field"], lightcolor=PALETTE["field"], darkcolor=PALETTE["field"])
+        style.configure("Danger.TButton", padding=(10, 4), background=PALETTE["field"], foreground=PALETTE["danger"],
+                        lightcolor=PALETTE["field"], darkcolor=PALETTE["field"])
+        style.map("Danger.TButton", background=[("active", "#3a2724")], foreground=[("disabled", PALETTE["faint"])])
+        style.configure("Flat.TButton", padding=(8, 2), background=PALETTE["panel"], bordercolor=PALETTE["panel"],
+                        lightcolor=PALETTE["panel"], darkcolor=PALETTE["panel"], foreground=PALETTE["muted"], font=(UI_FONT, 9))
+        style.map("Flat.TButton", background=[("active", PALETTE["hover"])], foreground=[("active", PALETTE["text"])])
+        style.configure("Dashed.TButton", padding=(10, 7), background=PALETTE["panel"], bordercolor="#39414A",
+                        lightcolor=PALETTE["panel"], darkcolor=PALETTE["panel"], foreground="#B9B2A6")
+        style.map("Dashed.TButton", background=[("active", PALETTE["hover"])])
+        style.configure("Section.TLabel", background=PALETTE["panel"], foreground=PALETTE["muted"], font=(UI_FONT, 8, "bold"))
+        style.configure("Small.TCombobox", padding=(4, 1))
+        style.configure("TCheckbutton", background=PALETTE["bg"], foreground=PALETTE["muted"])
+        style.map("TCheckbutton", background=[("active", PALETTE["bg"])])
+        style.configure("Title.TLabel", font=(UI_FONT, 22, "bold"))
+        style.configure("Horizontal.TProgressbar", background=PALETTE["accent"], troughcolor=PALETTE["field"],
+                        bordercolor=PALETTE["line2"], lightcolor=PALETTE["accent"], darkcolor=PALETTE["accent"])
+        # Barras de desplazamiento finas y oscuras (las de Tk eran blancas y anchas).
+        for orient in ("Vertical", "Horizontal"):
+            style.configure(f"{orient}.TScrollbar", background=PALETTE["line2"], troughcolor=PALETTE["bg"],
+                            bordercolor=PALETTE["bg"], lightcolor=PALETTE["line2"], darkcolor=PALETTE["line2"],
+                            arrowcolor=PALETTE["muted"], gripcount=0, arrowsize=11)
+            style.map(f"{orient}.TScrollbar", background=[("active", "#4A525B")])
+        style.configure("TCombobox", background=PALETTE["field"], bordercolor=PALETTE["line2"], lightcolor=PALETTE["field"],
+                        darkcolor=PALETTE["field"], arrowcolor=PALETTE["muted"], foreground=PALETTE["text"])
         style.configure("StudioTitle.TLabel", font=("Georgia" if IS_WINDOWS else "DejaVu Serif", 20))
         style.configure("Studio.Horizontal.TScale", background=PALETTE["accent"], troughcolor=PALETTE["panel"])
         style.configure("Muted.TLabel", foreground=PALETTE["muted"])
         style.configure("Sidebar.TFrame", background=PALETTE["panel"])
         style.configure("Sidebar.TLabel", background=PALETTE["panel"], font=(UI_FONT, 16, "bold"))
         style.configure("Gallery.Treeview", background=PALETTE["panel"], fieldbackground=PALETTE["panel"],
-                        borderwidth=0, rowheight=50)
-        style.map("Gallery.Treeview", background=[("selected", "#534735")], foreground=[("selected", "#fff0d5")])
+                        borderwidth=0, rowheight=44, foreground="#C9C3B8")
+        style.map("Gallery.Treeview", background=[("selected", PALETTE["sel"])], foreground=[("selected", "#F3E3C6")])
         style.configure("TEntry", fieldbackground=PALETTE["bg"], insertcolor=PALETTE["text"])
-        style.configure("TCombobox", fieldbackground=PALETTE["card"], arrowsize=14)
-        style.map("TCombobox", fieldbackground=[("readonly", PALETTE["card"])])
+        style.configure("TCombobox", fieldbackground=PALETTE["field"], arrowsize=12)
+        style.map("TCombobox", fieldbackground=[("readonly", PALETTE["field"])], background=[("readonly", PALETTE["field"])],
+                  selectbackground=[("readonly", PALETTE["field"])], selectforeground=[("readonly", PALETTE["text"])])
         self.root.option_add("*TCombobox*Listbox.background", PALETTE["card"])
         self.root.option_add("*TCombobox*Listbox.foreground", PALETTE["text"])
 
     def _build(self):
-        header = ttk.Frame(self.root, padding=(16, 8))
+        # ---------- barra de arriba: marca, buscador y acciones principales
+        header = tk.Frame(self.root, bg=PALETTE["panel"], padx=18, pady=11)
         header.pack(fill="x")
-        ttk.Label(header, text=APP, style="Sidebar.TLabel").pack(side="left")
+        tk.Frame(self.root, bg=PALETTE["line"], height=1).pack(fill="x")
+        brand = tk.Frame(header, bg=PALETTE["panel"], width=262, height=34)
+        brand.pack(side="left")
+        brand.pack_propagate(False)
+        self._logo = _logo_image(28)
+        if self._logo is not None:
+            tk.Label(brand, image=self._logo, bg=PALETTE["panel"]).pack(side="left", padx=(0, 10))
+        tk.Label(brand, text=APP, bg=PALETTE["panel"], fg=PALETTE["text"], font=(UI_FONT, 14, "bold")).pack(side="left")
+        self.search = tk.StringVar()
+        search_box = tk.Frame(header, bg=PALETTE["field"], highlightthickness=1, highlightbackground=PALETTE["line2"],
+                              highlightcolor=PALETTE["accent"])
+        search_box.pack(side="left", fill="x", expand=True, padx=(0, 18), ipady=3)
+        search_box.configure(width=420)
+        tk.Label(search_box, text="⌕", bg=PALETTE["field"], fg=PALETTE["muted"], font=(UI_FONT, 12)).pack(side="left", padx=(10, 4))
+        search = tk.Entry(search_box, textvariable=self.search, bg=PALETTE["field"], fg=PALETTE["text"], relief="flat",
+                          insertbackground=PALETTE["text"], font=(UI_FONT, 10), highlightthickness=0, bd=0)
+        search.pack(side="left", fill="both", expand=True, pady=4)
+        hint = tk.Label(search_box, text="Buscar colecciones u obras…", bg=PALETTE["field"], fg=PALETTE["muted"], font=(UI_FONT, 10))
+        hint.place(x=34, rely=0.5, anchor="w")
+        hint.bind("<Button-1>", lambda _: search.focus_set())
+        tk.Label(search_box, text="Ctrl+F", bg=PALETTE["field"], fg=PALETTE["faint"], font=(UI_FONT, 8)).pack(side="right", padx=10)
+        self.search.trace_add("write", lambda *_: hint.place_forget() if self.search.get() else hint.place(x=34, rely=0.5, anchor="w"))
+        search.bind("<Escape>", lambda _: self.search.set(""))
+        self.menu_button = ttk.Button(header, text="⋯", style="Icon.TButton", width=3)
+        self.menu_button.configure(command=lambda: self._main_menu().show_below(self.menu_button, align="right"))
+        self.menu_button.pack(side="right")
+        ttk.Button(header, text="⟳", style="Icon.TButton", width=3, command=self.refresh_catalog).pack(side="right", padx=(0, 8))
+        ttk.Button(header, text="＋  Agregar fotos", style="Accent.TButton", command=self.add_images).pack(side="right", padx=(0, 8))
         # Los diseños con reloj se arman en la app (celular o BlueStacks) y se publican desde acá (.aura).
-        ttk.Button(header, text="Publicar diseño del celular (.aura)", command=self.publish_phone_design).pack(side="left", padx=(22, 0))
+        ttk.Button(header, text="🕒  Publicar diseño (.aura)", command=self.publish_phone_design).pack(side="right", padx=(0, 8))
+
         self.pages = pages = ttk.Frame(self.root)
         pages.pack(fill="both", expand=True)
         self.gallery_page = body = ttk.Frame(pages)
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, padding=(14, 18), style="Sidebar.TFrame")
+
+        # ---------- colecciones (izquierda)
+        left = ttk.Frame(body, padding=(12, 16, 12, 14), style="Sidebar.TFrame")
         left.pack(side="left", fill="y")
-        ttk.Label(left, text="Colecciones", style="Sidebar.TLabel").pack(anchor="w")
-        self.search = tk.StringVar()
-        ttk.Label(left, text="Buscar por nombre", style="Muted.TLabel").pack(anchor="w", pady=(12, 4))
-        search = ttk.Entry(left, textvariable=self.search, width=32)
-        search.pack(fill="x", pady=(0, 10))
-        search.bind("<Escape>", lambda _: self.search.set(""))
-        # Orden de la lista (solo en la PC; el orden de la app se cambia con ↑ ↓).
-        order_row = ttk.Frame(left, style="Sidebar.TFrame")
-        order_row.pack(fill="x", pady=(0, 10))
-        ttk.Label(order_row, text="Ordenar", style="Muted.TLabel").pack(side="left", padx=(0, 8))
+        tk.Frame(body, bg=PALETTE["line"], width=1).pack(side="left", fill="y")
+        top = ttk.Frame(left, style="Sidebar.TFrame")
+        top.pack(fill="x", pady=(0, 10))
+        ttk.Label(top, text="COLECCIONES", style="Section.TLabel").pack(side="left", padx=(8, 0))
+        # Orden de la lista (solo en la PC; el orden de la app se cambia con Subir / Bajar).
         self.col_order = tk.StringVar(value=self.cfg.values.get("col_order", COL_ORDERS[0]))
-        order = ttk.Combobox(order_row, textvariable=self.col_order, values=COL_ORDERS, state="readonly", width=22)
-        order.pack(side="left", fill="x", expand=True)
+        order = ttk.Combobox(top, textvariable=self.col_order, values=COL_ORDERS, state="readonly", width=17,
+                             style="Small.TCombobox")
+        order.pack(side="right")
         order.bind("<<ComboboxSelected>>", lambda _: self._set_col_order())
         # Nombre a la izquierda (se acorta con «…») y la cantidad en su propia columna, siempre visible.
         list_box = ttk.Frame(left, style="Sidebar.TFrame")
         self.cols = ttk.Treeview(list_box, show="tree", columns=("count",), selectmode="browse", style="Gallery.Treeview", height=10)
-        self.cols.column("#0", width=250, minwidth=200, stretch=True)
+        self.cols.column("#0", width=238, minwidth=200, stretch=True)
         self.cols.column("count", width=46, minwidth=40, stretch=False, anchor="e")
         self.cols.tag_configure("drop", background="#79613c", foreground="#ffffff")
         side_scroll = ttk.Scrollbar(list_box, orient="vertical", command=self.cols.yview)
         self.cols.configure(yscrollcommand=side_scroll.set)
         side_scroll.pack(side="right", fill="y")
         row = ttk.Frame(left, style="Sidebar.TFrame")
-        row.pack(side="bottom", fill="x", pady=(10, 0))
-        ttk.Button(row, text="Nueva colección", command=self.new_collection).pack(fill="x", pady=(0, 6))
-        ttk.Button(row, text="Copiar para Codex", command=self.copy_for_codex).pack(fill="x", pady=(0, 6))
-        meta = ttk.Frame(row, style="Sidebar.TFrame")
-        meta.pack(fill="x")
-        for text, command in (("Editar", self.edit_collection), ("↑", lambda: self.move_collection(-1)),
-                              ("↓", lambda: self.move_collection(1)), ("Quitar", self.delete_collection)):
-            ttk.Button(meta, text=text, command=command, width=6 if len(text) > 1 else 2).pack(side="left")
+        row.pack(side="bottom", fill="x", pady=(12, 0))
+        self.col_menu_button = ttk.Button(row, text="⋯", style="Icon.TButton", width=3)
+        self.col_menu_button.configure(command=lambda: self._collection_menu().show_below(self.col_menu_button, above=True))
+        self.col_menu_button.pack(side="right", padx=(6, 0))
+        ttk.Button(row, text="＋  Nueva colección", style="Dashed.TButton", command=self.new_collection).pack(side="left", fill="x", expand=True)
         self.cols.pack(side="left", fill="both", expand=True)
         list_box.pack(fill="both", expand=True)
         self.cols.bind("<<TreeviewSelect>>", lambda _: self._select_collection())
-        col_menu = tk.Menu(self.cols, tearoff=False, bg=PALETTE["panel"], fg=PALETTE["text"],
-                           activebackground="#534735", activeforeground="#fff0d5", bd=0)
-        col_menu.add_command(label="Copiar pedido para Codex", command=self.copy_for_codex)
-        col_menu.add_command(label="Copiar nombre", command=lambda: self.copy_for_codex(name_only=True))
 
         def context_menu(event):
             iid = self.cols.identify_row(event.y)
-            if iid and iid != ALL_WORKS:
+            if iid and iid not in (ALL_WORKS, DESIGNS):
                 self.cols.selection_set(iid)
-                col_menu.tk_popup(event.x_root, event.y_root)
+                self.root.update_idletasks()
+                self._collection_menu().show(event.x_root, event.y_root)
         self.cols.bind("<Button-3>", context_menu)
         self.search.trace_add("write", lambda *_: self._render_collections())
 
-        right = ttk.Frame(body, padding=(18, 16, 18, 0))
+        # ---------- obras (derecha)
+        right = ttk.Frame(body, padding=(22, 16, 18, 0))
         right.pack(side="left", fill="both", expand=True)
         bar = ttk.Frame(right)
         bar.pack(fill="x", pady=(0, 14))
         self.col_title = ttk.Label(bar, text="Todas las obras", style="Title.TLabel")
         self.col_title.pack(side="left")
-        menu = tk.Menu(bar, tearoff=False, bg=PALETTE["panel"], fg=PALETTE["text"],
-                       activebackground="#534735", activeforeground="#fff0d5", bd=0)
-        menu.add_command(label="Abrir carpeta", command=self.open_folder)
-        menu.add_command(label="Actualizar", command=self.refresh_catalog)
-        menu.add_command(label="Estadísticas", command=self.statistics)
-        menu.add_command(label="Pasar a Descartadas las quitadas…", command=self.find_orphans)
-        menu.add_command(label="Configuración", command=self.settings)
-        menu_button = ttk.Button(bar, text="⋯", width=3)
-        menu_button.configure(command=lambda: menu.tk_popup(menu_button.winfo_rootx(),
-                                                            menu_button.winfo_rooty() + menu_button.winfo_height()))
-        menu_button.pack(side="right")
-        size = ttk.Combobox(bar, values=list(THUMB_SIZES), state="readonly", width=10)
-        size.set("Grandes")
-        size.bind("<<ComboboxSelected>>", lambda _: self.set_thumb_size(size.get()))
-        size.pack(side="right", padx=8)
-        ttk.Button(bar, text="+  Agregar fotos", style="Accent.TButton", command=self.add_images).pack(side="right")
+        self.col_count = ttk.Label(bar, text="", style="Muted.TLabel", font=(UI_FONT, 11))
+        self.col_count.pack(side="left", padx=(12, 0), pady=(10, 0))
+        # Tamaño de las miniaturas: tres botones juntos (antes, una lista desplegable).
+        seg = tk.Frame(bar, bg=PALETTE["field"], highlightthickness=1, highlightbackground=PALETTE["line2"], padx=3, pady=3)
+        seg.pack(side="right")
+        self.size_buttons = {}
+        for label in THUMB_SIZES:
+            b = tk.Label(seg, text=label, bg=PALETTE["field"], fg=PALETTE["muted"], font=(UI_FONT, 9), padx=11, pady=3, cursor="hand2")
+            b.pack(side="left")
+            b.bind("<Button-1>", lambda _, key=label: self.set_thumb_size(key))
+            self.size_buttons[label] = b
+        self._paint_size_buttons()
 
-        self.actions = ttk.Frame(right, padding=(0, 8))
+        # Abajo: sin elegir, la ayuda y «Elegir varias»; con obras elegidas, la barra con lo que se puede hacer.
+        self.actions = ttk.Frame(right, padding=(0, 10))
         self.actions.pack(side="bottom", fill="x")
-        self.sel_label = ttk.Label(self.actions, style="Muted.TLabel")
-        self.sel_label.pack(side="left", padx=(0, 12))
+        self.idle_bar = ttk.Frame(self.actions)
+        self.hint_label = ttk.Label(self.idle_bar, text="Ctrl + clic: varias · Ctrl + A: todas · doble clic: ver en grande", style="Muted.TLabel")
+        self.hint_label.pack(side="left")
+        self.multi = tk.BooleanVar(value=False)
+        ttk.Button(self.idle_bar, text="Elegir todas", command=self.select_all).pack(side="right")
+        ttk.Checkbutton(self.idle_bar, text="Elegir varias", variable=self.multi).pack(side="right", padx=(0, 12))
+        self.sel_bar = tk.Frame(self.actions, bg=PALETTE["card"], highlightthickness=1, highlightbackground=PALETTE["line2"], padx=10, pady=7)
+        self.sel_label = tk.Label(self.sel_bar, bg=PALETTE["card"], fg=PALETTE["text"], font=(UI_FONT, 10, "bold"))
+        self.sel_label.pack(side="left", padx=(6, 14))
         self.work_buttons = []
-        for label, cmd in (("Ver en grande", self.view_selected), ("Renombrar", self.rename_work),
-                           ("Mover a…", self.move_works), ("Quitar de Signature", self.delete_works)):
-            button = ttk.Button(self.actions, text=label, command=cmd, state="disabled")
+        for label, cmd, style in (("Ver en grande", self.view_selected, "Bar.TButton"), ("Renombrar", self.rename_work, "Bar.TButton"),
+                                  ("Mover a…", self.move_works, "Bar.TButton"), ("Quitar de Signature", self.delete_works, "Danger.TButton")):
+            button = ttk.Button(self.sel_bar, text=label, command=cmd, style=style)
             button.pack(side="left", padx=(0, 6))
             self.work_buttons.append(button)
-        # Elegir varias sin teclado: con «Elegir varias» cada clic suma o quita; «Todas» elige las que se ven.
-        self.multi = tk.BooleanVar(value=False)
-        ttk.Button(self.actions, text="Ninguna", width=8, command=self.select_none).pack(side="right")
-        ttk.Button(self.actions, text="Todas", width=7, command=self.select_all).pack(side="right", padx=(0, 6))
-        ttk.Checkbutton(self.actions, text="Elegir varias", variable=self.multi).pack(side="right", padx=(0, 10))
+        ttk.Button(self.sel_bar, text="✕  Ninguna", style="Bar.TButton", command=self.select_none).pack(side="right")
+        ttk.Button(self.sel_bar, text="Todas", style="Bar.TButton", command=self.select_all).pack(side="right", padx=(0, 6))
+        self.idle_bar.pack(fill="x")
 
         holder = ttk.Frame(right)
         holder.pack(fill="both", expand=True)
@@ -426,29 +615,76 @@ class ManagerApp:
         self.root.bind("<Control-a>", self._select_all_key)
         self.root.bind("<Escape>", lambda _: self.select_none())
         self.root.bind("<Control-f>", lambda _: search.focus_set())
+        self.root.bind("<F5>", lambda _: self.refresh_catalog())
+        self.root.bind("<Control-comma>", lambda _: self.settings())
 
-        bottom = ttk.Frame(self.root, padding=(16, 8))
+        # ---------- barra de estado
+        bottom = tk.Frame(self.root, bg=PALETTE["panel"], padx=16, pady=5)
         # La barra de abajo se reserva primero: si falta alto, se achica la galería y no se corta la barra
         # (antes quedaba debajo de la barra de tareas y no se veía «Actualizar y reiniciar»).
         bottom.pack(side="bottom", fill="x", before=self.pages)
+        tk.Frame(self.root, bg=PALETTE["line"], height=1).pack(side="bottom", fill="x", before=bottom)
         self.bottom = bottom
-        self.status = ttk.Label(bottom, text="", style="Muted.TLabel")
+        self.status_dot = tk.Label(bottom, text="●", bg=PALETTE["panel"], fg=PALETTE["ok"], font=(UI_FONT, 9))
+        self.status_dot.pack(side="left", padx=(0, 6))
+        self.status = tk.Label(bottom, text="", bg=PALETTE["panel"], fg=PALETTE["muted"], font=(UI_FONT, 9))
         self.status.pack(side="left")
         # Primero lo de la derecha, así el mensaje ocupa solo el lugar que sobra y no achica los botones.
         self.progress = ttk.Progressbar(bottom, mode="indeterminate", length=90)
         self.progress.pack(side="right")
-        ttk.Button(bottom, text="Actividad", command=self._toggle_log).pack(side="right", padx=8)
-        self.retry_uploads = ttk.Button(bottom, text="Reintentar", command=self._retry_failed, state="disabled")
+        ttk.Button(bottom, text="Actividad ▴", style="Flat.TButton", command=self._toggle_log).pack(side="right", padx=8)
+        self.retry_uploads = ttk.Button(bottom, text="Reintentar", style="Flat.TButton", command=self._retry_failed, state="disabled")
         self.retry_uploads.pack(side="right")
         # Aparece solo cuando hay una versión nueva descargada.
         self.update_button = ttk.Button(bottom, text="Actualizar y reiniciar", style="Accent.TButton", command=self.install_update)
-        self.activity = ttk.Label(bottom, text="", style="Muted.TLabel")
+        self.activity = tk.Label(bottom, text="", bg=PALETTE["panel"], fg=PALETTE["muted"], font=(UI_FONT, 9), anchor="w")
         self.activity.pack(side="left", padx=12, fill="x", expand=True)
-        self.log_box = tk.Text(bottom, height=5, bg=PALETTE["panel"], fg=PALETTE["text"], relief="flat", wrap="word",
+        self.log_box = tk.Text(bottom, height=5, bg=PALETTE["card"], fg=PALETTE["text"], relief="flat", wrap="word",
                                font=(UI_FONT, 9), state="disabled")
         if TkinterDnD is not None and hasattr(self.root, "drop_target_register"):
             self.root.drop_target_register(DND_FILES)
             self.root.dnd_bind("<<Drop>>", self._on_drop)
+
+    # ---------- menús
+
+    def _main_menu(self) -> "PopupMenu":
+        return PopupMenu(self.root, [
+            ("title", "GALERÍA"),
+            ("⟳", "Sincronizar ahora", self.refresh_catalog, "F5"),
+            ("▭", "Abrir carpeta en el Explorador", self.open_folder),
+            ("▦", "Estadísticas", self.statistics),
+            ("sep",), ("title", "MANTENIMIENTO"),
+            ("⇣", "Pasar las quitadas a Descartadas…", self.find_orphans),
+            ("☰", "Ver actividad", self._toggle_log),
+            ("sep",),
+            ("⚙", "Configuración", self.settings, "Ctrl+,"),
+            ("ⓘ", "Buscar actualizaciones", self._check_updates_now),
+        ])
+
+    def _collection_menu(self) -> "PopupMenu":
+        col = self._current()
+        on = col is not None
+        return PopupMenu(self.root, [
+            ("title", (col["title"] if on else "ELEGÍ UNA COLECCIÓN").upper()[:34]),
+            ("✎", "Renombrar…", self.edit_collection, None, False, on),
+            ("↑", "Subir", lambda: self.move_collection(-1), None, False, on),
+            ("↓", "Bajar", lambda: self.move_collection(1), None, False, on),
+            ("sep",),
+            ("⧉", "Copiar pedido para Codex", self.copy_for_codex, None, False, on),
+            ("⧉", "Copiar nombre", lambda: self.copy_for_codex(name_only=True), None, False, on),
+            ("sep",),
+            ("🗑", "Quitar colección…", self.delete_collection, None, True, on),
+        ])
+
+    def _check_updates_now(self):
+        self.log("Buscando actualizaciones…")
+        self._last_update_check = 0
+        self._check_updates(schedule=False)
+
+    def _paint_size_buttons(self):
+        for label, b in getattr(self, "size_buttons", {}).items():
+            on = THUMB_SIZES[label] == self.thumb_size
+            b.configure(bg=PALETTE["line2"] if on else PALETTE["field"], fg=PALETTE["text"] if on else PALETTE["muted"])
 
     def _toggle_log(self):
         if self.log_box.winfo_manager():
@@ -482,6 +718,9 @@ class ManagerApp:
 
     def set_thumb_size(self, label):
         self.thumb_size = THUMB_SIZES[label]
+        self.cfg.values["thumb_size"] = label
+        self.cfg.save()
+        self._paint_size_buttons()
         self.images.clear()
         self._render_collections()
 
@@ -576,6 +815,7 @@ class ManagerApp:
         self.folder = sync.FolderSync(folder, data_dir() / "sync-state.json")
         if not token:
             self.status.configure(text="Sin conectar · tocá Configuración y pegá tu token de GitHub")
+            self.status_dot.configure(fg=PALETTE["danger"])
             self.gallery = None
             self.root.after(400, self.settings)
             return
@@ -629,11 +869,13 @@ class ManagerApp:
                 elif kind == "busy":
                     self.busy = True
                     self.progress.start(12)
+                    self.status_dot.configure(fg=PALETTE["accent"])
                     if value:
                         self.log(value)
                 elif kind == "idle":
                     self.busy = False
                     self.progress.stop()
+                    self.status_dot.configure(fg=PALETTE["ok"])
                 elif kind in ("catalog", "thumb"):
                     refresh = True
                 elif kind == "update":
@@ -848,6 +1090,7 @@ class ManagerApp:
         self.cards.clear()
         col = self._current()
         self.col_title.configure(text=col["title"] if col else "Diseños con reloj" if self.selected_col == DESIGNS else "Todas las obras")
+        self.col_count.configure(text="1 obra" if len(items) == 1 else f"{len(items)} obras")
         if not items:
             text = ("No hay resultados para esa búsqueda." if self.search.get().strip()
                     else "Todavía no publicaste diseños con reloj: guardalo como .aura en la app y usá «Publicar diseño del celular»."
@@ -903,7 +1146,15 @@ class ManagerApp:
 
     def _paint_selection(self):
         count = len(self.selected_works)
-        self.sel_label.configure(text=f"{count} seleccionadas" if count else "Ctrl + clic: varias · Ctrl + A: todas")
+        self.sel_label.configure(text=f"{count} seleccionadas" if count != 1 else "1 seleccionada")
+        # La barra de acciones aparece solo con obras elegidas.
+        showing = bool(self.sel_bar.winfo_manager())
+        if count and not showing:
+            self.idle_bar.pack_forget()
+            self.sel_bar.pack(fill="x")
+        elif not count and showing:
+            self.sel_bar.pack_forget()
+            self.idle_bar.pack(fill="x")
         for button, enabled in zip(self.work_buttons, (count > 0, count == 1, count > 0, count > 0)):
             button.configure(state="normal" if enabled else "disabled")
         for wid, art in self.cards.items():
