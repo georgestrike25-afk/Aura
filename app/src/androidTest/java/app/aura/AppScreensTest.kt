@@ -152,7 +152,9 @@ class AppScreensTest {
             val navBar = navigationBarHeight(scenario)
             tab("Signature", "Buscar por nombre")
             tap("Solo fondo")
-            val photo = findDesc(titles.first())
+            // Una foto propia (las publicadas pueden ser cientos y quedar lejos).
+            val local = repo.cached().flatMap { it.items }.first { it.base == app.aura.core.signature.Signature.LOCAL_BASE }.work.title
+            val photo = findDesc(local)
             assertNotNull("La foto importada no aparece en Solo fondo", photo)
             photo!!.click()
             assertNotNull("No se abrió el visor", device.wait(Until.findObject(By.text("Diseñar en Studio")), 15_000))
@@ -215,7 +217,12 @@ class AppScreensTest {
             assertNotNull("Falta la confirmación", device.wait(Until.findObject(By.text("¿Borrar 2 obras?")), 5_000))
             device.findObjects(By.text("Borrar")).last().click()
             device.waitForIdle()
-            org.junit.Assert.assertTrue("Quedaron fotos propias", repo.cached().flatMap { it.items }.none { it.base == app.aura.core.signature.Signature.LOCAL_BASE })
+            // El borrado termina en segundo plano: se espera un poco.
+            val gone = (0 until 40).any {
+                Thread.sleep(250)
+                repo.cached().flatMap { it.items }.none { it.base == app.aura.core.signature.Signature.LOCAL_BASE }
+            }
+            org.junit.Assert.assertTrue("Quedaron fotos propias", gone)
             // Buscador (al final: el teclado queda abierto): con el nombre de una obra quedan solo las que coinciden.
             val searched = repo.cached().flatMap { it.items }.firstOrNull()?.work?.title
             if (searched != null) {

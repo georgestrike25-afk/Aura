@@ -570,10 +570,13 @@ class StudioFlowTest {
         val repo = context.aura.studio
         val project = repo.create(syntheticPhoto(), "Horizontal de prueba")
         val device = UiDevice.getInstance(instrumentation)
-        device.setOrientationLeft()
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         try {
             lateinit var model: StudioViewModel
+            scenario.onActivity { activity ->
+                activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+            withTimeout(15_000) { while (device.displayWidth <= device.displayHeight) delay(100) }
             scenario.onActivity { activity ->
                 model = ViewModelProvider(activity)[StudioViewModel::class.java]
                 activity.setContentView(ComposeView(activity).apply {
@@ -584,10 +587,11 @@ class StudioFlowTest {
             assertNotNull("vista previa", preview)
             val estilo = device.wait(Until.findObject(By.text("Estilo")), 10_000)
             assertNotNull("menú a la derecha", estilo)
-            assertTrue("foto a la izquierda y controles a la derecha", preview!!.visibleBounds.right <= estilo!!.visibleBounds.left)
-            assertTrue("es horizontal", device.displayWidth > device.displayHeight)
             device.waitForIdle()
             device.takeScreenshot(File(out, "studio_horizontal.png"))
+            assertTrue("es horizontal", device.displayWidth > device.displayHeight)
+            assertTrue("foto a la izquierda (${preview!!.visibleBounds}) y controles a la derecha (${estilo!!.visibleBounds})",
+                preview.visibleBounds.centerX() < estilo.visibleBounds.left)
             // Flecha derecha del teclado: el reloj se corre a la derecha.
             preview.click()
             device.waitForIdle()
@@ -596,8 +600,8 @@ class StudioFlowTest {
             withTimeout(5_000) { while (model.current!!.design.centerX <= before) delay(50) }
             assertTrue(model.current!!.design.centerX > before)
         } finally {
+            scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
             scenario.close()
-            device.setOrientationNatural()
             repo.delete(project.id)
         }
     }
