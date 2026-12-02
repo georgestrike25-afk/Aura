@@ -32,6 +32,7 @@ class GalleryWindowTest(unittest.TestCase):
                 patch.object(manager, "pystray", None),
             ):
                 app = manager.ManagerApp(root)
+            app.studio.background = False  # dibujo inmediato para poder comprobarlo
             project = Project("Prueba", "Bosque", Image.new("RGB", SIZE, "#354352"))
             app.studio.accept_project(project)
             app.show_workspace(True)
@@ -63,6 +64,7 @@ class GalleryWindowTest(unittest.TestCase):
                 patch.object(manager, "pystray", None),
             ):
                 app = manager.ManagerApp(root)
+            app.studio.background = False  # dibujo inmediato para poder comprobarlo
             studio = app.studio
             studio.accept_project(Project("Prueba", "Bosque", Image.new("RGB", SIZE, "#354352")))
             app.show_workspace(True)
@@ -106,6 +108,17 @@ class GalleryWindowTest(unittest.TestCase):
                 scale.event_generate("<ButtonRelease-1>", x=5, y=5)
             root.update()
             self.assertAlmostEqual(start, float(scale.get()), delta=1)
+            # En la app real se dibuja en segundo plano: la ventana sigue respondiendo y la imagen llega igual.
+            import time
+            studio.background = True
+            studio.preview_image = None
+            studio._draw_now()
+            self.assertTrue(studio.rendering)
+            limit = time.time() + 20
+            while studio.preview_image is None and time.time() < limit:
+                root.update()
+                time.sleep(.02)
+            self.assertIsNotNone(studio.preview_image)
             self.assertEqual([], errors)
 
     def test_selection_double_click_and_fullscreen_zoom(self):
@@ -121,6 +134,7 @@ class GalleryWindowTest(unittest.TestCase):
                 patch.object(manager, "pystray", None),
             ):
                 app = manager.ManagerApp(root)
+            app.studio.background = False  # dibujo inmediato para poder comprobarlo
             items = [
                 {"id": key, "title": name, "thumb": f"{key}.png", "image": f"{key}.png"}
                 for key, name in (("ciervo", "Ciervo"), ("zorro", "Zorro"), ("buho", "Búho"))

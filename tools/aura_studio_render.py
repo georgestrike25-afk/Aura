@@ -179,7 +179,10 @@ def material_layer(mask, background, settings):
     glow = settings.get("glow", 0) / 100
     size = settings.get("size", .32) * w
     def translated(dx, dy):
-        return mask.transform(mask.size, Image.Transform.AFFINE, (1, 0, -dx, 0, 1, -dy), RESAMPLE)
+        # Corrimiento en píxeles enteros (pegar es ~20 veces más rápido que transformar toda la imagen).
+        moved = Image.new("L", mask.size)
+        moved.paste(mask, (round(dx), round(dy)))
+        return moved
     if shadow:
         dist = size*(.03+.07*shadow)
         layer = translated(-x*dist, -y*dist).filter(ImageFilter.GaussianBlur(size*(.02+.05*shadow)))

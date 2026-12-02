@@ -47,6 +47,9 @@ class Studio:
         self.pan_drag = None
         self.sharp_job = None
         self.draw_seq = 0
+        self.rendering = False
+        self.dirty = False
+        self.background = True
         self.preview_time = tk.StringVar(value="06:42")
         self.preview_time.trace_add("write", lambda *_: self.draw())
         self.color_target = None
@@ -836,14 +839,21 @@ class Studio:
         if not self.pan_drag:
             return
         x0, y0, px, py = self.pan_drag
-        self.pan = [px+event.x-x0, py+event.y-y0]
-        self.draw(delay=10)
+        new = [px+event.x-x0, py+event.y-y0]
+        # Mover la vista no necesita volver a dibujar: se corre lo que ya está en pantalla.
+        dx, dy = new[0]-self.pan[0], new[1]-self.pan[1]
+        self.pan = new
+        self.canvas.move("all", dx, dy)
+        if self.preview_bounds:
+            left, top, width, height = self.preview_bounds
+            self.preview_bounds = left+dx, top+dy, width, height
 
     def _pan_end(self):
         if self.pan_drag:
             self.pan_drag = None
             if not self.space:
                 self.canvas.configure(cursor="")
+            self.draw()
 
     def scroll_controls(self, event):
         widget = str(event.widget)
@@ -864,31 +874,67 @@ class Studio:
         self.draw_job = None
         if not self.active:
             return
-        self.canvas.delete("all")
         w, h = self.canvas.winfo_width(), self.canvas.winfo_height()
         if self.project is None or w < 10 or h < 10:
+            self.canvas.delete("all")
             self.canvas.create_text(w/2, h/2, text="Abrí una foto para diseñar", fill=self.colors["muted"])
+            return
+        # Un dibujo por vez, fuera de la ventana (no se traba); si cambia algo mientras, se vuelve a dibujar al terminar.
+        if self.rendering:
+            self.dirty = True
             return
         base = min((w-24), (h-24)*6/13)
         width = max(40, round(base*self.zoom))
         hour = self.hour()
         show_mask = self.tab == "Capas" and self.show_mask
         height = round(width*13/6)
-        # Rápido mientras se edita; si está ampliada, después se vuelve a dibujar nítida en segundo plano.
-        photo = painter.render(self.project, min(width, 540), hour, self.phase, photo_only=self.photo_only, show_mask=show_mask)
-        if photo.size != (width, height):
-            photo = photo.resize((width, height), Image.Resampling.BILINEAR if width > 1200 else Image.Resampling.LANCZOS)
+        self.draw_seq += 1
+        seq = self.draw_seq
+        if self.sharp_job is not None:
+            self.frame.after_cancel(self.sharp_job)
+            self.sharp_job = None
+        project, phase, photo_only = self.project, self.phase, self.photo_only
+        def render():
+            photo = painter.render(project, min(width, 540), hour, phase, photo_only=photo_only, show_mask=show_mask)
+            if photo.size != (width, height):
+                photo = photo.resize((width, height), Image.Resampling.BILINEAR if width > 1200 else Image.Resampling.LANCZOS)
+            return photo
+        if not self.background:
+            self._show_frame(seq, render(), w, h, width, height, hour, show_mask)
+            return
+        self.rendering = True
+        import threading
+        def work():
+            try:
+                photo = render()
+            except Exception as error:  # se informa en la ventana
+                photo = error
+            try:
+                self.frame.after(0, lambda: self._rendered(seq, photo, w, h, width, height, hour, show_mask))
+            except RuntimeError:
+                pass
+        threading.Thread(target=work, daemon=True).start()
+
+    def _rendered(self, seq, photo, w, h, width, height, hour, show_mask):
+        self.rendering = False
+        if self.dirty:
+            self.dirty = False
+            self._draw_now()
+            return
+        if isinstance(photo, Exception):
+            self.error(photo)
+            return
+        if seq == self.draw_seq and self.active:
+            self._show_frame(seq, photo, w, h, width, height, hour, show_mask)
+
+    def _show_frame(self, seq, photo, w, h, width, height, hour, show_mask):
+        self.canvas.delete("all")
         self.preview_image = ImageTk.PhotoImage(photo)
         # Que la imagen ampliada no se pierda del todo al moverla.
         limit_x, limit_y = max(0., (width-w)/2+w*.4), max(0., (height-h)/2+h*.4)
         self.pan = [max(-limit_x, min(limit_x, self.pan[0])), max(-limit_y, min(limit_y, self.pan[1]))]
         left, top = (w-width)/2+self.pan[0], (h-height)/2+self.pan[1]
-        self.draw_seq += 1
-        if self.sharp_job is not None:
-            self.frame.after_cancel(self.sharp_job)
-            self.sharp_job = None
         if width > 560:
-            seq = self.draw_seq
             self.sharp_job = self.frame.after(450, lambda: self._sharpen(seq, width, height, hour, show_mask))
         self.preview_bounds = left, top, width, height
         self.canvas.create_image(left, top, image=self.preview_image, anchor="nw", tags="photo")
