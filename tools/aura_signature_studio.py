@@ -322,6 +322,21 @@ class Studio:
         combo.set(options.get(value, ""))
         combo.pack(fill="x", pady=(0, 4))
         combo.bind("<<ComboboxSelected>>", lambda _: callback(list(options)[combo.current()]))
+        # Flechas del teclado: pasan a la opción anterior o siguiente sin abrir la lista (la vista previa cambia).
+        def step(delta):
+            index = combo.current() if combo.current() >= 0 else 0
+            new = max(0, min(len(box_labels) - 1, index + delta))
+            if new != index:
+                self.refocus = label  # al rearmar el panel, el foco vuelve a este selector
+                combo.current(new)
+                callback(list(options)[new])
+            return "break"
+        for arrow, delta in (("<Up>", -1), ("<Left>", -1), ("<Down>", 1), ("<Right>", 1)):
+            combo.bind(arrow, lambda _, d=delta: step(d))
+        combo.bind("<Enter>", lambda _: combo.focus_set())
+        if label and getattr(self, "refocus", None) == label:
+            self.refocus = None
+            self.frame.after_idle(lambda: combo.winfo_exists() and combo.focus_set())
 
     def select(self, label, options, obj, key, default, refresh=True):
         self.choice(label, options, obj.get(key, default), lambda v: self.set_value(obj, key, v, refresh))

@@ -131,6 +131,23 @@ class GalleryWindowTest(unittest.TestCase):
             studio.set_mask_mode("Borrador")
             stroke(.3, .7, .5)
             self.assertLess(studio.project.mask.getpixel((mask.width // 2, mask.height // 2)), 50)
+            # Tipografía con las flechas del teclado: pasa a la siguiente y sigue con el foco para seguir cambiando.
+            studio.set_tab("Reloj")
+            redraw()
+            combos = [w for w in studio.controls.winfo_children() if isinstance(w, manager.ttk.Combobox)]
+            font_box = combos[0]
+            font_box.focus_force()
+            root.update()
+            first = studio.project.design["clock"].get("customFont")
+            font_box.event_generate("<Down>")
+            root.update()
+            second = studio.project.design["clock"].get("customFont")
+            self.assertNotEqual(first, second)
+            again = [w for w in studio.controls.winfo_children() if isinstance(w, manager.ttk.Combobox)][0]
+            root.update()
+            again.event_generate("<Down>")
+            root.update()
+            self.assertNotEqual(second, studio.project.design["clock"].get("customFont"))
             # Aura Fusion: cada clic propone otra armonía (cambia el color del reloj).
             studio.set_tab("AutoDesign")
             seen = set()
