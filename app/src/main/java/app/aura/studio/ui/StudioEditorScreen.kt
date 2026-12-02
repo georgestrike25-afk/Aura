@@ -406,15 +406,6 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
     val d = project.design
     val mode = d.selectedInformationMode
     val arrangement = d.informationArrangement
-    if (mode != ClockInformationMode.PURE) {
-        LabeledRow("Con el estilo del reloj", supporting = "Mismo material, luz, colores, reflejo y sombra que los números grandes") {
-            Switch(d.informationLikeClock, { v -> vm.design { it.copy(informationLikeClock = v) } })
-        }
-        val together by vm.infoTogether.collectAsStateWithLifecycle()
-        LabeledRow("Mover todo junto", supporting = "Arrastrá para reubicar la fecha y el clima completos; pellizcá para agrandarlos") {
-            Switch(together, { vm.setInfoTogether(it) })
-        }
-    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ClockInformationMode.entries.forEach { choice ->
             FilterChip(
@@ -458,6 +449,15 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
         Text("Para mover cada dato por separado elegí Esencial, Ambiental o Completo (o un conjunto).", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
     } else {
         Text("Tocá un dato en la vista previa y arrastralo adonde quieras.", style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText)
+    }
+    if (mode != ClockInformationMode.PURE) {
+        LabeledRow("Con el estilo del reloj", supporting = "Mismo material, luz, colores, reflejo y sombra que los números grandes") {
+            Switch(d.informationLikeClock, { v -> vm.design { it.copy(informationLikeClock = v) } })
+        }
+        val together by vm.infoTogether.collectAsStateWithLifecycle()
+        LabeledRow("Mover todo junto", supporting = "Arrastrá para reubicar la fecha y el clima completos; pellizcá para agrandarlos") {
+            Switch(together, { vm.setInfoTogether(it) })
+        }
     }
     val fields = mode.fields().filter { mode != ClockInformationMode.ORIGINAL || arrangement != null }
     // Colores de la foto (Aura Fusion): al dato elegido en la vista previa o, si no hay ninguno, a todos.
