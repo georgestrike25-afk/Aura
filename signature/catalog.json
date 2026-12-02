@@ -125,6 +125,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-microfono-del-geiser-cd9de7febe27",
+          "title": "El micrófono del géiser",
+          "image": "photos/00eb190c32185510b04df3b3.webp",
+          "thumb": "photos/00eb190c32185510b04df3b3-thumb.webp",
+          "dhash": "ffff173734b7133b8899a8788b9b6478895064756c7c8b70808f6072815063726b7b896c7b8962727f57677433404a39475134424d2c3943",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-cinta-del-estuario-8c02bfbe4e11",
+          "title": "La cinta del estuario",
+          "image": "photos/6529b54fb26e2c99c66a8512.webp",
+          "thumb": "photos/6529b54fb26e2c99c66a8512-thumb.webp",
+          "dhash": "000101070b11c10387917e96a2909ba7959ca997767a648d9785949f8c929e8b594c346f68537f7c668c866f48391e4e3d28795f458b7056",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-partitura-del-pedregal-05d7b19fc5b5",
+          "title": "La partitura del pedregal",
+          "image": "photos/d7f6e9c892e932294be710fd.webp",
+          "thumb": "photos/d7f6e9c892e932294be710fd-thumb.webp",
+          "dhash": "102718f8430bc8d3ede0d3eee0d3e9dbcdeee0d2d2c8bec6baada79989cabba98a8175988b7c9d8e7b96856e625643685b4a71624d74644e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-pua-de-la-quebrada-sec-13eb7d0b5f36",
+          "title": "La púa de la quebrada seca",
+          "image": "photos/632dd75177483add8c02d14f.webp",
+          "thumb": "photos/632dd75177483add8c02d14f-thumb.webp",
+          "dhash": "fffff5e51898c4c5b37d8ba974849d6b7c926579a0737c9a6f7b9369778f66738666678b696f855665956e74654d516c5156825f658a696c",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
