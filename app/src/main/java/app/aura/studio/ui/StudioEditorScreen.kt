@@ -190,18 +190,22 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
         )
         return
     }
-    // Mouse y teclado (BlueStacks, tablets con teclado): rueda = zoom de la vista, espacio + arrastrar = mover
+    // Mouse y teclado (BlueStacks, tablets con teclado): Alt + rueda = zoom de la vista, espacio + arrastrar = mover
     // la vista, flechas = mover el reloj, + / − = tamaño, Ctrl+Z / Ctrl+Y / Ctrl+S.
     var viewZoom by remember { mutableStateOf(1f) }
     var viewPan by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var spaceHeld by remember { mutableStateOf(false) }
+    var altHeld by remember { mutableStateOf(false) }
+    var handAt by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
+    var grabbing by remember { mutableStateOf(false) }
     val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
     var keyNudging by remember { mutableStateOf(false) }
     fun onKey(event: androidx.compose.ui.input.key.KeyEvent): Boolean {
         val down = event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown
         val k = event.key
-        if (k == androidx.compose.ui.input.key.Key.Spacebar) { spaceHeld = down; return true }
+        if (k == androidx.compose.ui.input.key.Key.Spacebar) { spaceHeld = down; if (!down) grabbing = false; return true }
+        if (k == androidx.compose.ui.input.key.Key.AltLeft || k == androidx.compose.ui.input.key.Key.AltRight) { altHeld = down; return false }
         if (!down) {
             if (keyNudging) { keyNudging = false; viewModel.commit() }
             return false
@@ -263,7 +267,18 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                                 val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                                 // Tocar la foto le devuelve el teclado al editor (flechas = mover el reloj).
                                 if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press) runCatching { keyFocus.requestFocus() }
-                                if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Scroll) {
+                                when (event.type) {
+                                    androidx.compose.ui.input.pointer.PointerEventType.Move,
+                                    androidx.compose.ui.input.pointer.PointerEventType.Enter,
+                                    androidx.compose.ui.input.pointer.PointerEventType.Press -> handAt = event.changes.firstOrNull()?.position
+                                    androidx.compose.ui.input.pointer.PointerEventType.Exit -> handAt = null
+                                    else -> {}
+                                }
+                                if (spaceHeld && event.type == androidx.compose.ui.input.pointer.PointerEventType.Press) grabbing = true
+                                if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Release) grabbing = false
+                                // Zoom de la vista con Alt + rueda.
+                                if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Scroll &&
+                                    (altHeld || event.keyboardModifiers.isAltPressed)) {
                                     val dy = event.changes.firstOrNull()?.scrollDelta?.y ?: 0f
                                     val before = viewZoom
                                     viewZoom = (viewZoom * if (dy < 0) 1.15f else 1f / 1.15f).coerceIn(1f, 6f)
@@ -381,6 +396,15 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                             color = Color.White, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }
+                }
+                // Manito: abierta con espacio apretado, cerrada mientras se arrastra la vista ampliada.
+                handAt?.takeIf { spaceHeld }?.let { at ->
+                    Text(
+                        if (grabbing) "✊" else "✋", fontSize = androidx.compose.ui.unit.TextUnit(30f, androidx.compose.ui.unit.TextUnitType.Sp),
+                        modifier = Modifier.align(Alignment.TopStart).offset {
+                            androidx.compose.ui.unit.IntOffset((at.x - 18.dp.toPx()).toInt(), (at.y - 20.dp.toPx()).toInt())
+                        },
+                    )
                 }
             }
 
