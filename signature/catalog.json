@@ -3,6 +3,52 @@
   "license": "",
   "collections": [
     {
+      "id": "donde-el-sonido-no-llega",
+      "title": "Donde el sonido no llega",
+      "items": [
+        {
+          "id": "el-amplificador-del-bosqu-763db567b31c",
+          "title": "El amplificador del bosque sumergido",
+          "image": "photos/2cdcea1b370e2ea2eda72625.webp",
+          "thumb": "photos/2cdcea1b370e2ea2eda72625-thumb.webp",
+          "dhash": "ffffff5f0b360ec74f8e9643858f367b862c727f356f6e2d6d7024676d1d6066374e41465b4e41574a2a41353f3a244d492f4f4d37333629",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-bandoneon-de-la-gruta-134628f520f9",
+          "title": "El bandoneón de la gruta",
+          "image": "photos/e42c32eecaac3b3611131577.webp",
+          "thumb": "photos/e42c32eecaac3b3611131577-thumb.webp",
+          "dhash": "18fcbeb6780a1c78363e24323a212c301b3e3923394127373e2430351f413d273a4026494830453c29493e2b4d422f5f503b4d412f4d4230",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-tambor-de-la-planicie--d2d87a392427",
+          "title": "El tambor de la planicie helada",
+          "image": "photos/7b684d656c5b372f25df9984.webp",
+          "thumb": "photos/7b684d656c5b372f25df9984-thumb.webp",
+          "dhash": "fffff30f1be6ce4bc09bcebc98cdb996ccb693cabd9cb7c3a2c0bc9ab9b18fac62555b675b64705c5f5e50554f3e3a4b3f41524241473d40",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-trompeta-de-la-morrena-0be59df067b6",
+          "title": "La trompeta de la morrena",
+          "image": "photos/509c09f1a3fdcf42ebe12986.webp",
+          "thumb": "photos/509c09f1a3fdcf42ebe12986-thumb.webp",
+          "dhash": "03011bf0c04413446886a86a88aa6c8aab6b89aa6985a4667e9667819c6c89a84e565c4b4d4b505354525f6a383a3a3e3c3843413b403e36",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        }
+      ]
+    },
+    {
       "id": "donde-el-sonido-llega",
       "title": "Donde el sonido llega",
       "items": [
