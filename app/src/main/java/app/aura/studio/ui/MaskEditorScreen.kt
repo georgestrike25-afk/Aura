@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.key.Key
@@ -98,6 +99,8 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
     // Con mouse (BlueStacks, tablet con mouse) no hay dos dedos: la vista ampliada se mueve con la herramienta
     // «Mover», con espacio + arrastrar, o arrastrando con el botón derecho o la rueda apretada; la rueda hace zoom.
     var spaceHeld by remember { mutableStateOf(false) }
+    // Con mouse el círculo del pincel sigue al puntero siempre (no solo al pintar), del tamaño real.
+    var hover by remember { mutableStateOf<Offset?>(null) }
     val panOnly by rememberUpdatedState(tool == MaskTool.MOVE || spaceHeld)
     val keyFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
@@ -126,6 +129,12 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             if (event.type == PointerEventType.Press) runCatching { keyFocus.requestFocus() }
+                            when (event.type) {
+                                PointerEventType.Move, PointerEventType.Enter -> hover = event.changes.firstOrNull()?.position
+                                // Con el dedo el círculo queda donde se pintó por última vez (así se ve el tamaño).
+                                PointerEventType.Exit -> if (event.changes.firstOrNull()?.type != PointerType.Touch) hover = null
+                                else -> {}
+                            }
                             if (event.type == PointerEventType.Scroll) {
                                 val c = event.changes.firstOrNull() ?: continue
                                 val before = zoom
@@ -205,6 +214,7 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
                                     if (tool == MaskTool.SMART || tool == MaskTool.SMART_ERASE) viewModel.refineStroke(stroke) else viewModel.addStroke(stroke)
                                 }
                             }
+                            cursor?.let { hover = it }
                             live.clear()
                             cursor = null
                         }
@@ -230,7 +240,10 @@ fun MaskEditorScreen(viewModel: StudioViewModel, onDone: () -> Unit) {
                         style = Stroke(width = brushDp * density * 2, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round),
                     )
                 }
-                cursor?.let { drawCircle(Color.White, radius = brushDp * density, center = it, style = Stroke(width = 2f)) }
+                (cursor ?: hover?.takeIf { !panOnly })?.let {
+                    drawCircle(Color.Black.copy(alpha = 0.55f), radius = brushDp * density, center = it, style = Stroke(width = 4f))
+                    drawCircle(Color.White, radius = brushDp * density, center = it, style = Stroke(width = 2f))
+                }
                 if (brushPreview != 0L && cursor == null) {
                     val c = Offset(size.width / 2f, size.height / 2f)
                     drawCircle(Color(0x55E5806B), radius = brushDp * density, center = c)
