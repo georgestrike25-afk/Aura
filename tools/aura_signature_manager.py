@@ -226,7 +226,22 @@ class ManagerApp:
             else:
                 root.iconify()
         else:
+            # Invisible hasta que el contenido está dibujado: antes se veía un rectángulo blanco al abrir.
+            try:
+                root.attributes("-alpha", 0.0)
+            except tk.TclError:
+                pass
+            root.update_idletasks()
             self._maximize()
+            root.update_idletasks()
+            root.after(60, self._reveal)
+
+    def _reveal(self):
+        try:
+            self.root.update_idletasks()
+            self.root.attributes("-alpha", 1.0)
+        except tk.TclError:
+            pass
 
     # ---------- bandeja del sistema
 
@@ -253,6 +268,7 @@ class ManagerApp:
                 pass
 
     def show_window(self):
+        self._reveal()
         self.root.deiconify()
         self._maximize()
         self.root.lift()
@@ -417,7 +433,10 @@ class ManagerApp:
         self.root.bind("<Control-s>", lambda _: self.studio.save() if self.studio.active else None)
 
         bottom = ttk.Frame(self.root, padding=(16, 8))
-        bottom.pack(fill="x")
+        # La barra de abajo se reserva primero: si falta alto, se achica la galería y no se corta la barra
+        # (antes quedaba debajo de la barra de tareas y no se veía «Actualizar y reiniciar»).
+        bottom.pack(side="bottom", fill="x", before=self.gallery_page)
+        self.bottom = bottom
         self.status = ttk.Label(bottom, text="", style="Muted.TLabel")
         self.status.pack(side="left")
         # Primero lo de la derecha, así el mensaje ocupa solo el lugar que sobra y no achica los botones.
@@ -440,6 +459,9 @@ class ManagerApp:
         shown, hidden = (self.studio.frame, self.gallery_page) if edit else (self.gallery_page, self.studio.frame)
         hidden.pack_forget()
         shown.pack(fill="both", expand=True)
+        if hasattr(self, "bottom"):
+            self.bottom.pack_forget()
+            self.bottom.pack(side="bottom", fill="x", before=shown)
         self.gallery_tab.configure(style="TButton" if edit else "Accent.TButton")
         self.studio_tab.configure(style="Accent.TButton" if edit else "TButton")
         self.studio.activate(edit)

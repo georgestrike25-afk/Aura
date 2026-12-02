@@ -45,6 +45,12 @@ class GalleryWindowTest(unittest.TestCase):
                     app.studio._draw_now()
                 self.assertIsNotNone(app.studio.preview_image, tab)
             self.assertIs(app.studio.frame.winfo_toplevel(), root)
+            # Con poco alto, la barra de abajo (con «Actualizar y reiniciar») se ve entera: se achica la galería.
+            root.geometry("1100x420")
+            app.update_button.pack(side="right", padx=8)
+            root.update()
+            self.assertLessEqual(app.bottom.winfo_y() + app.bottom.winfo_height(), root.winfo_height())
+            self.assertGreater(app.update_button.winfo_height(), 10)
             self.assertFalse(app.gallery_page.winfo_ismapped())
             app.show_workspace(False)
             root.update()
