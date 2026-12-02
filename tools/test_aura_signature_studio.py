@@ -126,6 +126,25 @@ class StudioTest(unittest.TestCase):
         self.assertEqual(255, mask.getpixel((720, 1700)))
         self.assertEqual(0, mask.getpixel((100, 100)))
 
+    def test_folder_version_is_staged_safely(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as folder, patch.object(updater, "install_dir", return_value=Path(folder) / "Aura Signature"):
+            good = Path(folder) / "ok.zip"
+            with zipfile.ZipFile(good, "w") as z:
+                z.writestr("AuraSignature.exe", b"MZ")
+                z.writestr("_internal/base_library.zip", b"x")
+            staging = updater._stage(good)
+            self.assertTrue((staging / "AuraSignature.exe").is_file())
+            self.assertTrue((staging / "_internal" / "base_library.zip").is_file())
+            bad = Path(folder) / "malo.zip"
+            with zipfile.ZipFile(bad, "w") as z:
+                z.writestr("../afuera.txt", b"x")
+                z.writestr("AuraSignature.exe", b"MZ")
+            with self.assertRaises(IOError):
+                updater._stage(bad)
+            # Desde el código (no compilado) no es la versión carpeta ni se instala.
+            self.assertFalse(updater.is_folder_build())
+
     def test_windows_updates_stay_in_the_selected_channel(self):
         channel = self.root / "AuraSignature.channel"
         with patch.object(updater.sys, "_MEIPASS", str(self.root), create=True):

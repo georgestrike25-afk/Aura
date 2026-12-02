@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -63,6 +64,92 @@ def build_id() -> str:
         return "dev"
 
 
+APP_ZIP = "AuraSignature-app.zip"
+
+
+def is_folder_build() -> bool:
+    """True en la versión «carpeta» (arranca enseguida: no descomprime nada al abrir). La de un solo .exe se
+    descomprime entera en una carpeta temporal cada vez que se abre (lo que hacía lento el arranque)."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    return FROZEN and meipass is not None and Path(meipass).resolve().parent == current_exe().parent
+
+
+def _app_zip(progress=lambda done, total: None) -> Path | None:
+    """La versión carpeta: junto a este .exe (si vino con él) o bajada de GitHub. None si no se consigue."""
+    local = current_exe().parent / APP_ZIP
+    if local.is_file():
+        return local
+    target = install_dir() / APP_ZIP
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        return _download(release_url() + APP_ZIP, target, progress, minimum=5_000_000)
+    except Exception:
+        return None
+
+
+def _download(url: str, target: Path, progress, minimum: int) -> Path:
+    req = urllib.request.Request(url + "?t=" + str(int(time.time())), headers={"User-Agent": "AuraSignatureManager"})
+    tmp = target.with_suffix(".part")
+    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as out:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        while True:
+            chunk = r.read(256 * 1024)
+            if not chunk:
+                break
+            out.write(chunk)
+            done += len(chunk)
+            progress(done, total)
+    if tmp.stat().st_size < minimum:
+        tmp.unlink(missing_ok=True)
+        raise IOError("La descarga quedó incompleta")
+    os.replace(tmp, target)
+    return target
+
+
+def _stage(zip_path: Path) -> Path:
+    """Descomprime la versión carpeta al lado de la instalada (se cambia cuando el gestor se cierra)."""
+    import zipfile
+    staging = install_dir() / ".nueva"
+    shutil.rmtree(staging, ignore_errors=True)
+    with zipfile.ZipFile(zip_path) as z:
+        for name in z.namelist():
+            if name.startswith(("/", "\\")) or ".." in Path(name).parts:
+                raise IOError("Archivo de actualización inválido")
+        z.extractall(staging)
+    if not (staging / EXE_NAME).is_file():
+        raise IOError("La actualización no trae el programa")
+    return staging
+
+
+def _swap_script(staging: Path, after_args: str = "") -> None:
+    """Espera a que se cierre el gestor, pone la versión nueva en la carpeta fija y la abre."""
+    target = installed_exe()
+    folder = install_dir()
+    name = "aura_signature_test_swap.cmd" if is_test_channel() else "aura_signature_swap.cmd"
+    script = Path(tempfile.gettempdir()) / name
+    script.write_text(
+        "@echo off\r\n"
+        "set n=0\r\n"
+        ":wait\r\n"
+        "timeout /t 1 /nobreak >nul\r\n"
+        f'move /y "{staging / EXE_NAME}" "{target}" >nul 2>&1 && goto files\r\n'
+        "set /a n+=1\r\n"
+        "if %n% lss 60 goto wait\r\n"
+        "goto open\r\n"
+        ":files\r\n"
+        f'if exist "{folder / "_internal"}" rmdir /s /q "{folder / "_internal"}"\r\n'
+        f'move /y "{staging / "_internal"}" "{folder / "_internal"}" >nul\r\n'
+        f'rmdir /s /q "{staging}"\r\n'
+        f'del /q "{folder / APP_ZIP}" >nul 2>&1\r\n'
+        ":open\r\n"
+        f'start "" "{target}" {after_args}\r\n'
+        'del "%~f0"\r\n',
+        encoding="mbcs" if IS_WINDOWS else "utf-8",
+    )
+    _launch(["cmd", "/c", str(script)])
+
+
 def is_installed() -> bool:
     try:
         return current_exe() == installed_exe().resolve()
@@ -88,8 +175,21 @@ def _launch(args: list[str]) -> None:
 def install_self() -> bool:
     """Si este .exe no está en su carpeta fija, se copia ahí, abre la copia instalada y devuelve True
     (quien llama tiene que cerrarse). La copia instalada borra después el archivo descargado."""
-    if not (IS_WINDOWS and FROZEN) or is_installed():
+    if not (IS_WINDOWS and FROZEN) or (is_installed() and is_folder_build()):
         return False
+    # Primero la versión carpeta (arranca rápido). El .exe de un solo archivo queda como instalador y como
+    # actualización de las versiones viejas: al abrirse, se pasa solo a la carpeta.
+    zip_path = _app_zip()
+    if zip_path is not None:
+        try:
+            staging = _stage(zip_path)
+            after = "" if is_installed() else f'--instalado-desde "{current_exe()}"'
+            _swap_script(staging, after)
+            return True
+        except Exception:
+            pass
+    if is_installed():
+        return False  # sin la versión carpeta, sigue como está
     target = installed_exe()
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".new")
@@ -148,7 +248,10 @@ def update_available() -> str | None:
 
 
 def download_update(progress=lambda done, total: None) -> Path:
-    """Baja el .exe nuevo junto al instalado (AuraSignature.update.exe)."""
+    """Baja la versión nueva: la carpeta comprimida si esta ya es la versión carpeta; si no, el .exe."""
+    if is_folder_build():
+        target = install_dir() / APP_ZIP
+        return _download(release_url() + APP_ZIP, target, progress, minimum=5_000_000)
     target = install_dir() / "AuraSignature.update.exe"
     req = urllib.request.Request(release_url() + EXE_NAME + "?t=" + str(int(time.time())), headers={"User-Agent": "AuraSignatureManager"})
     tmp = target.with_suffix(".part")
@@ -170,8 +273,11 @@ def download_update(progress=lambda done, total: None) -> Path:
 
 
 def apply_update_and_restart(new_exe: Path) -> None:
-    """Deja un script que espera a que se cierre el gestor, reemplaza el .exe y lo vuelve a abrir.
+    """Deja un script que espera a que se cierre el gestor, reemplaza el programa y lo vuelve a abrir.
     Quien llama tiene que cerrarse enseguida."""
+    if new_exe.suffix == ".zip":
+        _swap_script(_stage(new_exe))
+        return
     target = installed_exe()
     name = "aura_signature_test_update.cmd" if is_test_channel() else "aura_signature_update.cmd"
     script = Path(tempfile.gettempdir()) / name
