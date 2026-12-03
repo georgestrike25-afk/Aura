@@ -36,7 +36,7 @@ sin telemetría; las fotos se procesan solo en el teléfono.
 - Repositorio propio: `georgestrike25-afk/Aura`, rama principal `main` (antes vivía en una rama de `App-pc-finazas`).
 
 ## Preferencias del usuario
-- Después de cada cambio en la app, enviar el APK por el chat (archivo, no enlace) y capturas reales.
+- Después de cada cambio en la app NO mandar el APK: avisar cuando está publicado (el usuario actualiza desde la app). Igual verificar la firma y mostrar capturas reales cuando ayuden.
 - Respuestas en español rioplatense, breves.
 
 ## Estado (2026-11)
