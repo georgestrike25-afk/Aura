@@ -221,8 +221,10 @@ object Framing {
         val w = imageW * scale
         val h = imageH * scale
         // Desplazamiento limitado para que la foto nunca deje huecos.
-        val maxX = (w - canvasW) / 2f
-        val maxY = (h - canvasH) / 2f
+        // coerceAtLeast: por redondeo, w puede quedar apenas por debajo del lienzo (−0,00003 px) y el rango se
+        // daba vuelta: la app se cerraba al tomar la luz de la foto.
+        val maxX = ((w - canvasW) / 2f).coerceAtLeast(0f)
+        val maxY = ((h - canvasH) / 2f).coerceAtLeast(0f)
         val ox = (f.offsetX * canvasW).coerceIn(-maxX, maxX)
         val oy = (f.offsetY * canvasH).coerceIn(-maxY, maxY)
         return Placement(scale, (canvasW - w) / 2f + ox, (canvasH - h) / 2f + oy)
