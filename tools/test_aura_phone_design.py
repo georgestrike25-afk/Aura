@@ -44,7 +44,7 @@ class PhoneDesignTest(unittest.TestCase):
             gallery = sync.Gallery(repo)
             work = phone.publish(gallery, design, design.title, "Retratos", also_photo=False)
             self.assertEqual(design.design, work["studioDesign"])
-            self.assertFalse(work["includePhoto"])
+            self.assertTrue(work["includePhoto"])  # también en «Solo fondo»
             self.assertTrue(work["mask"].startswith("masks/"))
             catalog = json.loads(repo.read("signature/catalog.json", repo.head()))
             self.assertEqual("La mujer del cuenco", catalog["collections"][0]["items"][0]["title"])

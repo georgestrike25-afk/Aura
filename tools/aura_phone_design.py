@@ -105,7 +105,7 @@ def existing_work(gallery, design: PhoneDesign) -> dict | None:
 
 
 def publish(gallery, design: PhoneDesign, title: str, collection: str, also_photo: bool = True) -> dict:
-    """Publica el diseño en Signature («Con reloj»; con [also_photo], la foto también en «Solo fondo»).
+    """Publica el diseño en Signature: en «Con reloj» y la foto también en «Solo fondo» ([also_photo] ya no se usa).
 
     Si la foto ya estaba publicada, no se repite: se le agrega el reloj a esa obra (queda en su colección y,
     si ya se veía en «Solo fondo», se sigue viendo)."""
@@ -113,7 +113,7 @@ def publish(gallery, design: PhoneDesign, title: str, collection: str, also_phot
     if found is not None:
         work = gallery.publish_design(
             title, collection, work_id=found["id"], design=design.design,
-            include_photo=bool(found.get("includePhoto", True)) or also_photo,
+            include_photo=True,  # la foto sigue también en «Solo fondo»
             mask_png=_mask_png(design.mask) if design.mask is not None else None,
         )
         return dict(work, updatedExisting=True)
@@ -122,6 +122,6 @@ def publish(gallery, design: PhoneDesign, title: str, collection: str, also_phot
         # La foto se recorta igual que al publicar (proporción de la pantalla) y la máscara igual.
         ImageOps.fit(design.photo, SIZE, Image.Resampling.LANCZOS).save(source)
         return gallery.publish_design(
-            title, collection, source=source, design=design.design, include_photo=also_photo,
+            title, collection, source=source, design=design.design, include_photo=True,
             mask_png=_mask_png(design.mask) if design.mask is not None else None,
         )
