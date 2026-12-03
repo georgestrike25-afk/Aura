@@ -75,6 +75,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.isAltPressed
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
@@ -494,9 +496,56 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
 }
 
 @Composable
-internal fun StudioSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, display: String, onChange: (Float) -> Unit, onDone: () -> Unit) {
-    LabeledRow(label) { Text(display, style = MaterialTheme.typography.titleSmall) }
-    Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range, onValueChangeFinished = onDone)
+internal fun StudioSlider(
+    label: String, value: Float, range: ClosedFloatingPointRange<Float>, display: String,
+    onChange: (Float) -> Unit, onDone: () -> Unit, default: Float? = null,
+) {
+    // Doble toque (o doble clic): vuelve al valor de fábrica o, si no tiene, al que tenía al abrir el panel.
+    val initial = remember(label) { value }
+    val reset = (default ?: initial).coerceIn(range.start, range.endInclusive)
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val doubleTap = Modifier.pointerInput(label, reset) {
+        var lastUp = 0L
+        var lastAt = androidx.compose.ui.geometry.Offset.Zero
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            runCatching { focus.requestFocus() }
+            var up: androidx.compose.ui.input.pointer.PointerInputChange? = null
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) { up = change; break }
+            }
+            val u = up ?: return@awaitEachGesture
+            val quick = u.uptimeMillis - lastUp < 350 && (u.position - lastAt).getDistance() < 48.dp.toPx()
+            if (quick && u.uptimeMillis - down.uptimeMillis < 300) {
+                onChange(reset)
+                onDone()
+                lastUp = 0L
+            } else {
+                lastUp = u.uptimeMillis
+                lastAt = u.position
+            }
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth().focusRequester(focus).focusable().then(doubleTap).onPreviewKeyEvent { e ->
+            // Flechas del teclado: de a 1 % del recorrido (con Mayús, de a 10 %).
+            if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            val step = (range.endInclusive - range.start) / if (e.isShiftPressed) 10f else 100f
+            val delta = when (e.key) {
+                androidx.compose.ui.input.key.Key.DirectionRight, androidx.compose.ui.input.key.Key.DirectionUp -> step
+                androidx.compose.ui.input.key.Key.DirectionLeft, androidx.compose.ui.input.key.Key.DirectionDown -> -step
+                else -> return@onPreviewKeyEvent false
+            }
+            onChange((value + delta).coerceIn(range.start, range.endInclusive))
+            onDone()
+            true
+        },
+    ) {
+        LabeledRow(label) { Text(display, style = MaterialTheme.typography.titleSmall) }
+        Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range, onValueChangeFinished = onDone)
+    }
 }
 
 @Composable

@@ -714,6 +714,47 @@ class StudioFlowTest {
     }
 
     @Test
+    fun slidersMoveWithArrowKeysAndDoubleTapResets() = runBlocking {
+        val repo = context.aura.studio
+        val project = repo.create(syntheticPhoto(), "Barras de ajuste")
+        val device = UiDevice.getInstance(instrumentation)
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        try {
+            lateinit var model: StudioViewModel
+            scenario.onActivity { activity ->
+                model = ViewModelProvider(activity)[StudioViewModel::class.java]
+                activity.setContentView(ComposeView(activity).apply {
+                    setContent { AuraTheme { StudioEditorScreen(model, project.id, false, {}, {}) } }
+                })
+            }
+            device.wait(Until.findObject(By.text("Foto")), 15_000)!!.click()
+            val label = device.wait(Until.findObject(By.text("Zoom")), 10_000)
+            assertNotNull("barra de Zoom", label)
+            device.waitForIdle()
+            val start = model.current!!.frame.zoom
+            // La barra está justo debajo del título: un toque al 70 % la mueve.
+            val y = label!!.visibleBounds.bottom + 24 * context.resources.displayMetrics.density.toInt()
+            val left = label.visibleBounds.left
+            val width = device.displayWidth - 2 * left
+            device.click(left + width * 7 / 10, y)
+            withTimeout(10_000) { while (model.current!!.frame.zoom < start + 1f) delay(25) }
+            val moved = model.current!!.frame.zoom
+            // Flecha derecha: sube 1 % del recorrido (4 % de 1×–5× = 0,04).
+            device.pressKeyCode(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+            withTimeout(10_000) { while (model.current!!.frame.zoom < moved + 0.03f) delay(25) }
+            device.pressKeyCode(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+            withTimeout(10_000) { while (model.current!!.frame.zoom > moved + 0.01f) delay(25) }
+            device.takeScreenshot(File(out, "studio_barra_teclado.png"))
+            // Doble toque: vuelve a como estaba al abrir.
+            device.click(left + width / 2, y)
+            device.click(left + width / 2, y)
+            withTimeout(10_000) { while (kotlin.math.abs(model.current!!.frame.zoom - start) > 0.001f) delay(25) }
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
     fun openingDateAndWeatherSuggestsASetAndAllowsManualChoice() = runBlocking {
         val repo = context.aura.studio
         val created = repo.create(syntheticPhoto(), "Fecha y clima de prueba")
