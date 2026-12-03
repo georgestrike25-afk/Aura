@@ -410,7 +410,7 @@ class StudioFlowTest {
         // Brillo por dígito: aclarar un dígito y oscurecer otro cambia la imagen.
         val lit = render(base.copy(design = base.design.copy(artistic = art
             .edit(app.aura.core.studio.DigitSlot.HOUR_TENS) { it.copy(brightness = 80) }
-            .edit(app.aura.core.studio.DigitSlot.MINUTE_UNITS) { it.copy(brightness = -70) }))))
+            .edit(app.aura.core.studio.DigitSlot.MINUTE_UNITS) { it.copy(brightness = -70) })))
         save("studio_digit_brillo", lit)
         assertTrue("el brillo por dígito debe cambiar la imagen", diff(plain, lit) > 50)
         lit.recycle()
