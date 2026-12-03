@@ -205,6 +205,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-arco-de-la-lengua-de-h-11be9078ae3b",
+          "title": "El arco de la lengua de hielo",
+          "image": "photos/81f8513fc29dfd5c96671285.webp",
+          "thumb": "photos/81f8513fc29dfd5c96671285-thumb.webp",
+          "dhash": "12132721247713925f788c647c90657d91637d92667f936a81946d85996d869b607b91607b8f648196638298384c5a435968465f6f425f72",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-disco-de-la-laguna-sec-b7b40a066c69",
+          "title": "El disco de la laguna seca",
+          "image": "photos/cb39cbb6eef7f502009a0e26.webp",
+          "thumb": "photos/cb39cbb6eef7f502009a0e26-thumb.webp",
+          "dhash": "0e272c0738ecc721af89adaf89adae88acad87abaf89aab08aacaf89abae88aa916a8086637776576a7a596c7551617b5767886271865f70",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-parlante-de-la-isla-de-19f3951873d2",
+          "title": "El parlante de la isla de mareas",
+          "image": "photos/996034a3f7671ca4ff151e93.webp",
+          "thumb": "photos/996034a3f7671ca4ff151e93-thumb.webp",
+          "dhash": "01010028f0f0c949d0c8c2d2cac4d5cdc6d5cdc7cbc3bdc7bdb5c8bfb6d1c9c1b5a99e806f5b806f5bbbb0a37365545d4b34614f39817361",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-armonica-del-bosque-de-0ad470e6231c",
+          "title": "La armónica del bosque de niebla",
+          "image": "photos/52e492fce58a023bea5c94d6.webp",
+          "thumb": "photos/52e492fce58a023bea5c94d6-thumb.webp",
+          "dhash": "f3e767f3efecfaf8797f5d6566457b7d616c6f4a7b815f686a4667684555532d74795658512d5247245343287479574c432a332c133f3914",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
