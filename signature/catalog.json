@@ -997,7 +997,110 @@
           "dhash": "01000020303524808555438d5946935e4995604b955e499f644bad6f52bd7b5b7a4e3b8750379b5d3fab6a4950281956291863311c65331f",
           "width": 1440,
           "height": 3120,
-          "added": "2026-11-29"
+          "added": "2026-11-29",
+          "includePhoto": true,
+          "studioDesign": {
+            "clock": {
+              "showClock": true,
+              "font": "THIN",
+              "customFont": "clock_anton",
+              "boldHours": false,
+              "layout": "VERTICAL",
+              "showColon": false,
+              "artistic": {
+                "enabled": true,
+                "digits": {
+                  "MINUTE_UNITS": {
+                    "offsetX": 0.0,
+                    "offsetY": 0.0,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 79,
+                    "brightness": 0,
+                    "color": -34215,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  }
+                },
+                "order": [
+                  "HOUR_TENS",
+                  "HOUR_UNITS",
+                  "MINUTE_TENS",
+                  "MINUTE_UNITS"
+                ]
+              },
+              "elementIntensity": 70,
+              "textureScale": 50,
+              "color": -462354,
+              "gradientColor": null,
+              "gradientAngle": 90,
+              "minutesColor": null,
+              "accentColor": -2312027,
+              "opacity": 84,
+              "letterSpacing": 0.0,
+              "size": 0.4261422,
+              "centerX": 0.67661285,
+              "centerY": 0.47453624,
+              "stretchX": 1.0,
+              "stretchY": 1.0,
+              "rotation": 0.0,
+              "spread": 0.0,
+              "warp": [],
+              "material": "MINIMAL",
+              "lightAngle": 31,
+              "lightColor": -21650,
+              "lightX": 0.8306934,
+              "lightY": 0.54578316,
+              "lightGlow": 50,
+              "castShadow": 0,
+              "castLength": 40,
+              "shadow": 14,
+              "depth": 0,
+              "bevel": 25,
+              "reflection": 30,
+              "glow": 0,
+              "chameleon": 0,
+              "chameleonLift": 100,
+              "showDate": false,
+              "dateStyle": "TEXT",
+              "showWeather": false,
+              "informationMode": "PURE",
+              "informationLikeClock": false,
+              "informationStyles": {},
+              "informationArrangement": null,
+              "hourFormat": "SYSTEM",
+              "behindSubject": true,
+              "paint": []
+            },
+            "frame": {
+              "zoom": 1.0,
+              "offsetX": 0.0,
+              "offsetY": 0.0
+            },
+            "atmosphere": {
+              "effect": "NONE",
+              "intensity": 50,
+              "animate": true,
+              "timeLight": false,
+              "timeLightStrength": 50,
+              "followWeather": false,
+              "enabled": true
+            },
+            "maskSettings": {
+              "inverted": false,
+              "feather": 4,
+              "threshold": 0.5,
+              "grow": 0
+            },
+            "fonts": []
+          },
+          "mask": "masks/68c138fc1df2caac73793a57.png"
         },
         {
           "id": "la-pelicula-sin-manana-f8047031614f",
