@@ -228,7 +228,12 @@ class AppScreensTest {
             if (searched != null) {
                 device.findObject(By.text("Buscar por nombre"))?.click()
                 device.findObject(By.clazz("android.widget.EditText"))?.text = searched
-                assertNotNull("El buscador no encontró «$searched»", device.wait(Until.findObject(By.text(searched)), 10_000))
+                // La miniatura es alta: con el teclado abierto el nombre puede quedar tapado. Se cierra el teclado.
+                device.wait(Until.findObject(By.text(searched)), 3_000)
+                if (device.findObject(By.text(searched)) == null) { device.pressBack(); device.waitForIdle() }
+                val found = device.wait(Until.findObject(By.text(searched)), 10_000) ?: device.findObject(By.desc(searched))
+                if (found == null) shot("signature_search_fallo")
+                assertNotNull("El buscador no encontró «$searched»", found)
                 shot("signature_search")
             }
         }

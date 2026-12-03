@@ -90,6 +90,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val app = application.aura
     private val repo = app.studio
     private val compositor = StudioCompositor(ClockPainter(StudioFonts.resolver(application)))
+    /**
+     * Consultas del reloj desde la interfaz (dónde está, pincel, números): usan su propio pintor. El del
+     * compositor dibuja en segundo plano y su Paint no se puede usar desde dos hilos a la vez (se cerraba la app).
+     */
+    private val queryPainter = ClockPainter(StudioFonts.resolver(application))
+    private fun <T> query(block: ClockPainter.() -> T): T = synchronized(queryPainter) { queryPainter.block() }
     private val segmenter = SubjectSegmenter()
     private val renderLock = Mutex()
 
@@ -494,7 +500,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val p = current ?: return null
         val extras = lastExtras ?: return null
         val (w, h) = previewSize
-        return compositor.clock.quad(w, h, p.design, extras)
+        return query { quad(w, h, p.design, extras) }
     }
 
     /**
@@ -521,7 +527,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val p = current ?: return null
         val extras = lastExtras ?: return null
         val (w, h) = previewSize
-        return compositor.clock.quad(w, h, p.design.copy(warp = emptyList()), extras)
+        return query { quad(w, h, p.design.copy(warp = emptyList()), extras) }
     }
 
     /** Agranda (o achica) el reloj para que ocupe casi todo el ancho de la pantalla. */
@@ -563,7 +569,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val p = current ?: return emptyMap()
         val extras = lastExtras ?: return emptyMap()
         val (w, h) = previewSize
-        return compositor.clock.digitBounds(w, h, p.design, extras)
+        return query { digitBounds(w, h, p.design, extras) }
     }
 
     /** Toque en la vista previa (fracciones 0–1): elige el dígito tocado o, si no hay ninguno, limpia la selección. */
@@ -599,7 +605,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         })
         val extras = lastExtras ?: return designLive { it.copy(artistic = moved) }
         val (w, h) = previewSize
-        val bounds = compositor.clock.digitBounds(w, h, p.design.copy(artistic = moved), extras)
+        val bounds = query { digitBounds(w, h, p.design.copy(artistic = moved), extras) }
         val sel = slots.mapNotNull { bounds[it] }
         if (sel.isEmpty()) return designLive { it.copy(artistic = moved) }
         val box = android.graphics.RectF(sel.first()).apply { sel.drop(1).forEach { union(it) } }
@@ -637,7 +643,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val p = current ?: return emptyMap()
         val extras = lastExtras ?: return emptyMap()
         val (w, h) = previewSize
-        return compositor.clock.informationBounds(w, h, p.design, extras)
+        return query { informationBounds(w, h, p.design, extras) }
     }
 
     /** Toque en la vista previa: elige el dato tocado (fecha, ubicación, temperatura…) o limpia la elección. */
@@ -968,7 +974,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val p = current ?: return null
         val extras = lastExtras ?: return null
         val (w, h) = previewSize
-        return compositor.clock.toPaintSpace(w, h, p.design, extras, fx * w, fy * h)
+        return query { toPaintSpace(w, h, p.design, extras, fx * w, fy * h) }
     }
 
     /** Radio del pincel en la vista previa (px de [previewSize]), para dibujar el círculo. */
@@ -976,7 +982,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val p = current ?: return 0f
         val extras = lastExtras ?: return 0f
         val (w, h) = previewSize
-        return compositor.clock.paintScale(w, h, p.design, extras) * _brush.value.size / 2f
+        return query { paintScale(w, h, p.design, extras) } * _brush.value.size / 2f
     }
 
     /** Empieza un trazo donde se tocó (fracciones 0–1 de la vista previa). */
