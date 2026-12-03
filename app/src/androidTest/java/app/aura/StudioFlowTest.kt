@@ -722,7 +722,7 @@ class StudioFlowTest {
     }
 
     @Test
-    fun brushPaintsLightShadowAndColorOnTheClock() = runBlocking {
+    fun brushPaintsLightShadowAndColorOnTheClock() = runBlocking<Unit> {
         val repo = context.aura.studio
         val created = repo.create(syntheticPhoto(), "Pincel")
         val project = created.copy(design = created.design.copy(centerY = 0.4f, size = 0.32f, material = ClockMaterial.MINIMAL))
@@ -788,7 +788,7 @@ class StudioFlowTest {
     }
 
     @Test
-    fun placingTheLightByHandDoesNotCrash() = runBlocking {
+    fun placingTheLightByHandDoesNotCrash() = runBlocking<Unit> {
         val repo = context.aura.studio
         val project = repo.create(syntheticPhoto(), "Luz a mano")
         val device = UiDevice.getInstance(instrumentation)
@@ -824,7 +824,7 @@ class StudioFlowTest {
     }
 
     @Test
-    fun slidersMoveWithArrowKeysAndDoubleTapResets() = runBlocking {
+    fun slidersMoveWithArrowKeysAndDoubleTapResets() = runBlocking<Unit> {
         val repo = context.aura.studio
         val project = repo.create(syntheticPhoto(), "Barras de ajuste")
         val device = UiDevice.getInstance(instrumentation)
