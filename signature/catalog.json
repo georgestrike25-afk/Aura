@@ -37,61 +37,11 @@
           "added": "2026-12-02"
         },
         {
-          "id": "el-bandoneon-de-la-gruta-134628f520f9",
-          "title": "El bandoneón de la gruta",
-          "image": "photos/e42c32eecaac3b3611131577.webp",
-          "thumb": "photos/e42c32eecaac3b3611131577-thumb.webp",
-          "dhash": "18fcbeb6780a1c78363e24323a212c301b3e3923394127373e2430351f413d273a4026494830453c29493e2b4d422f5f503b4d412f4d4230",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
           "id": "la-trompeta-de-la-morrena-0be59df067b6",
           "title": "La trompeta de la morrena",
           "image": "photos/509c09f1a3fdcf42ebe12986.webp",
           "thumb": "photos/509c09f1a3fdcf42ebe12986-thumb.webp",
           "dhash": "03011bf0c04413446886a86a88aa6c8aab6b89aa6985a4667e9667819c6c89a84e565c4b4d4b505354525f6a383a3a3e3c3843413b403e36",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-acordeon-de-la-turbera-a498f4b7d59a",
-          "title": "El acordeón de la turbera",
-          "image": "photos/861b8d48c334c82a1b799eca.webp",
-          "thumb": "photos/861b8d48c334c82a1b799eca-thumb.webp",
-          "dhash": "830180c0c02032647c765585886995a18997a7906d624a6e6854899179909f874134204238225e5b426f755c43341945361b4940284e4c36",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-arpa-del-hayedo-a1526aa8955a",
-          "title": "El arpa del hayedo",
-          "image": "photos/9ff4c50837f1bb01f8b6e70a.webp",
-          "thumb": "photos/9ff4c50837f1bb01f8b6e70a-thumb.webp",
-          "dhash": "3b7f3e272f2b3337677d806d8b8e5a7e884f7788708b94748d996585944d7588516b75647077646e7348657343413e4d463f4846423b403e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-metronomo-de-la-estepa-cc8a759d77cf",
-          "title": "El metrónomo de la estepa",
-          "image": "photos/32c1e0e080a06a5b290d463b.webp",
-          "thumb": "photos/32c1e0e080a06a5b290d463b-thumb.webp",
-          "dhash": "8da50311a466c37087589a86579a855699845598996baa9a6baa9c6dac9c6dad7c59746e4d657f5b757e5b75533b494d3640563f455b4345",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-organo-del-canon-5deb83bf01c0",
-          "title": "El órgano del cañón",
-          "image": "photos/75dddf77fc5346038c3a52ae.webp",
-          "thumb": "photos/75dddf77fc5346038c3a52ae-thumb.webp",
-          "dhash": "61dffce88eb87b07a46f4c925c3c8956377b4d319c6d4e84573a724a306a442c805d45825e4575543d6e4e3b97755ea0795f9e775e8f6c57",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
@@ -117,31 +67,11 @@
           "added": "2026-12-02"
         },
         {
-          "id": "la-partitura-del-pedregal-05d7b19fc5b5",
-          "title": "La partitura del pedregal",
-          "image": "photos/d7f6e9c892e932294be710fd.webp",
-          "thumb": "photos/d7f6e9c892e932294be710fd-thumb.webp",
-          "dhash": "102718f8430bc8d3ede0d3eee0d3e9dbcdeee0d2d2c8bec6baada79989cabba98a8175988b7c9d8e7b96856e625643685b4a71624d74644e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
           "id": "la-pua-de-la-quebrada-sec-13eb7d0b5f36",
           "title": "La púa de la quebrada seca",
           "image": "photos/632dd75177483add8c02d14f.webp",
           "thumb": "photos/632dd75177483add8c02d14f-thumb.webp",
           "dhash": "fffff5e51898c4c5b37d8ba974849d6b7c926579a0737c9a6f7b9369778f66738666678b696f855665956e74654d516c5156825f658a696c",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-afinador-de-la-duna-462269f2d4d0",
-          "title": "El afinador de la duna",
-          "image": "photos/5da84a878e3a5cb66d8ff167.webp",
-          "thumb": "photos/5da84a878e3a5cb66d8ff167-thumb.webp",
-          "dhash": "010000100c12b3f8bca6c6bca6c6bda6c7bda6c7ccb0c9cdb0c8cdafc8cdafc8cdadbccba9b8caa9b8d0adbeac8f899e7f79997a77ad8d8c",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
@@ -298,6 +228,56 @@
           "image": "photos/8a98d608e455f723ca548ef3.webp",
           "thumb": "photos/8a98d608e455f723ca548ef3-thumb.webp",
           "dhash": "10001838e6d8f4e20000000000000000000000000e08031911090302010000000f08010906020202010201000c0601030201020201050301",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-cuenco-de-la-ultima-go-6eb29593a392",
+          "title": "El cuenco de la última gota",
+          "image": "photos/16e3cdc988b6c003a7b53961.webp",
+          "thumb": "photos/16e3cdc988b6c003a7b53961-thumb.webp",
+          "dhash": "0000000000414cf1000000000000000000000000000000000000000000000000050605030403030504040504131a15090c09080c09101712",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-herrero-de-la-fragua-a-d9605d182e7a",
+          "title": "El herrero de la fragua apagada",
+          "image": "photos/e4001d777ebc0507b9a693b3.webp",
+          "thumb": "photos/e4001d777ebc0507b9a693b3-thumb.webp",
+          "dhash": "606830c0781a901c2116120b070500000000000019100b0a0604000000000000140d09150c090402010000000d0907180f0b050302000000",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-escalera-del-ultimo-pe-ff0780d7d0fd",
+          "title": "La escalera del último peldaño",
+          "image": "photos/ffc2ef7ad16f3c3994a3ab84.webp",
+          "thumb": "photos/ffc2ef7ad16f3c3994a3ab84-thumb.webp",
+          "dhash": "00008000c1cc1e17000000000000000000000000010101000000000000010101110d0c0b08070b0807130d0c100c0b2319171c14120f0b0a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-flor-en-la-nieve-noctu-257714480c8e",
+          "title": "La flor en la nieve nocturna",
+          "image": "photos/b97bf67899cdb8dd5f1b080e.webp",
+          "thumb": "photos/b97bf67899cdb8dd5f1b080e-thumb.webp",
+          "dhash": "00000028002f0707000000000000000000000000000000000000000000000000030403080a07070907020302090c08141a13161d15080c07",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-medusa-del-agua-negra-8b035de8d7f7",
+          "title": "La medusa del agua negra",
+          "image": "photos/beee9b03b9bb524c225754f7.webp",
+          "thumb": "photos/beee9b03b9bb524c225754f7-thumb.webp",
+          "dhash": "00040c0c0800000000000002020302020300000000000006060906060a000000000000000001010001000000000000000000000000000000",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
