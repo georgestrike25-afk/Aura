@@ -649,9 +649,9 @@ class StudioFlowTest {
             // En la vista previa se pasa a la siguiente deslizando a los costados.
             device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
             assertNotNull("vista previa: 2 de 4", device.wait(Until.findObject(By.text("2 de 4")), 10_000))
-            // «Sorpréndeme» también a pantalla completa: trae otra tanda y vuelve a la primera.
+            // «Sugerir» también a pantalla completa: trae otra tanda y vuelve a la primera.
             val before = model.proposals.value
-            device.findObject(By.desc("Sorpréndeme")).click()
+            device.findObject(By.desc("Sugerir")).click()
             withTimeout(60_000) { while (model.proposals.value === before || model.proposals.value.isEmpty()) delay(50) }
             assertNotNull("tanda nueva: 1 de 4", device.wait(Until.findObject(By.text("1 de 4")), 30_000))
             device.waitForIdle()

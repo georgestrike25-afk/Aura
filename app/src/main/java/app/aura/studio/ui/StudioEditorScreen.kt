@@ -1345,9 +1345,9 @@ private fun ProposalPager(
                     }
                     // Tanda nueva sin salir de la pantalla completa: vuelve a la primera.
                     LaunchedEffect(batch) { if (batch > 0) fullPager.scrollToPage(0) }
-                    // «Sorpréndeme» discreto: vidrio oscuro y borde dorado finito, para no tapar la vista previa.
+                    // «Sugerir» discreto: vidrio oscuro y borde dorado finito, para no tapar la vista previa.
                     Text(
-                        if (busy != null) "Componiendo…" else "✦ Sorpréndeme",
+                        if (busy != null) "Componiendo…" else "✦ Sugerir",
                         color = Aura.tokens.accent, fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelLarge.copy(
                             shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), blurRadius = 6f),
@@ -1358,7 +1358,7 @@ private fun ProposalPager(
                             .border(1.dp, Aura.tokens.accent.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
                             .clickable(enabled = busy == null) { viewModel.generateProposals() }
                             .padding(horizontal = 18.dp, vertical = 8.dp)
-                            .semantics { contentDescription = "Sorpréndeme" },
+                            .semantics { contentDescription = "Sugerir" },
                     )
                     Text(
                         "${fullPager.currentPage + 1} de ${proposals.size}",
@@ -1432,13 +1432,13 @@ private fun ProposalPager(
             style = MaterialTheme.typography.titleSmall, maxLines = 1,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp),
         )
-        // Arriba: «Sorpréndeme» (dorado, trae otra tanda todas las veces que se quiera) y «Editar»;
+        // Arriba: «Sugerir» (dorado, trae otra tanda todas las veces que se quiera) y «Editar»;
         // abajo: «Aplicar» y «Avanzado».
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 enabled = busy == null, onClick = viewModel::generateProposals, modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = Aura.tokens.accent, contentColor = Aura.tokens.onAccent),
-            ) { Text(if (busy != null) "Componiendo…" else "✦ Sorpréndeme", fontWeight = FontWeight.SemiBold) }
+            ) { Text(if (busy != null) "Componiendo…" else "✦ Sugerir", fontWeight = FontWeight.SemiBold) }
             OutlinedButton(enabled = busy == null, onClick = { onEdit(current.proposal) }, modifier = Modifier.weight(1f)) { Text("Editar") }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
