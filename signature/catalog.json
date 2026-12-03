@@ -205,6 +205,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-platillo-del-ventisque-d5c164c9bda1",
+          "title": "El platillo del ventisquero",
+          "image": "photos/3503b454dc65a9fa5cd4feb7.webp",
+          "thumb": "photos/3503b454dc65a9fa5cd4feb7-thumb.webp",
+          "dhash": "01073107073332367397c97498c97497c97296c87794b984a1c78aa8cf7e9dc44b555e596168636d76506172444d55494d5151555852575d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
