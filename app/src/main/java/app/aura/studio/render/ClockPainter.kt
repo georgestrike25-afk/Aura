@@ -120,6 +120,7 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             if (pass == Pass.BEHIND && !behind || pass == Pass.FRONT && behind) continue
             drawRun(canvas, r, d, textSize, light, full, backdrop, camoTone, phase, lightPoint, lay.box)
         }
+        if (d.paint.isNotEmpty()) drawPaint(canvas, d, lay)
         canvas.restoreToCount(layer)
         canvas.restoreToCount(outer)
 
@@ -444,6 +445,78 @@ class ClockPainter(private val fonts: (String) -> Typeface? = { null }) {
             else -> null
         } ?: return
         canvas.drawText(r.text, r.x, r.baseline, paint)
+    }
+
+    /**
+     * Pincel: los trazos se pintan en una capa aparte que se apoya solo sobre lo ya dibujado (SRC_ATOP), así la
+     * luz, la sombra y el color quedan dentro de los números. «Borrar» quita lo pintado antes.
+     */
+    private fun drawPaint(canvas: Canvas, d: ClockDesign, lay: Layout) {
+        val ts = lay.textSize
+        val ox = lay.box.centerX()
+        val oy = lay.box.centerY()
+        val layer = canvas.saveLayer(null, Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) })
+        val brush = Paint(Paint.ANTI_ALIAS_FLAG)
+        val path = android.graphics.Path()
+        for (s in d.paint) {
+            val width = s.size * ts
+            brush.reset()
+            brush.isAntiAlias = true
+            brush.style = Paint.Style.STROKE
+            brush.strokeCap = Paint.Cap.ROUND
+            brush.strokeJoin = Paint.Join.ROUND
+            brush.strokeWidth = width
+            val alpha = (s.strength * 2.55f).roundToInt().coerceIn(0, 255)
+            brush.color = when (s.tool) {
+                app.aura.core.studio.PaintTool.LIGHT -> withAlpha(if (s.color == -1) Color.WHITE else s.color, alpha)
+                app.aura.core.studio.PaintTool.SHADOW -> withAlpha(Color.BLACK, alpha)
+                app.aura.core.studio.PaintTool.COLOR -> withAlpha(s.color, alpha)
+                app.aura.core.studio.PaintTool.ERASE -> withAlpha(Color.BLACK, alpha)
+            }
+            if (s.tool == app.aura.core.studio.PaintTool.ERASE) {
+                brush.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
+            }
+            val blur = width * 0.5f * s.softness / 100f
+            if (blur >= 0.5f) brush.maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
+            path.rewind()
+            val pts = s.points
+            path.moveTo(ox + pts[0] * ts, oy + pts[1] * ts)
+            if (pts.size == 2) {
+                path.lineTo(ox + pts[0] * ts + 0.01f, oy + pts[1] * ts) // un toque: un punto redondo
+            } else {
+                var i = 2
+                while (i + 1 < pts.size) {
+                    path.lineTo(ox + pts[i] * ts, oy + pts[i + 1] * ts)
+                    i += 2
+                }
+            }
+            canvas.drawPath(path, brush)
+        }
+        canvas.restoreToCount(layer)
+    }
+
+    /**
+     * Pantalla → espacio del pincel (relativo al centro del reloj, en tamaños de letra). Null si el reloj no se
+     * puede invertir (por ejemplo, aplastado del todo).
+     */
+    fun toPaintSpace(width: Int, height: Int, rawDesign: ClockDesign, extras: ClockExtras, x: Float, y: Float): Pair<Float, Float>? {
+        val d = rawDesign.normalized()
+        val lay = layout(d, extras, width, height)
+        val inv = android.graphics.Matrix()
+        if (!fullMatrix(d, lay, width, height).invert(inv)) return null
+        val pt = floatArrayOf(x, y)
+        inv.mapPoints(pt)
+        if (!pt[0].isFinite() || !pt[1].isFinite() || lay.textSize <= 0f) return null
+        return (pt[0] - lay.box.centerX()) / lay.textSize to (pt[1] - lay.box.centerY()) / lay.textSize
+    }
+
+    /** Cuántos píxeles de pantalla mide un «tamaño de letra» del pincel cerca del centro del reloj. */
+    fun paintScale(width: Int, height: Int, rawDesign: ClockDesign, extras: ClockExtras): Float {
+        val d = rawDesign.normalized()
+        val lay = layout(d, extras, width, height)
+        val pts = floatArrayOf(lay.box.centerX(), lay.box.centerY(), lay.box.centerX() + lay.textSize, lay.box.centerY())
+        fullMatrix(d, lay, width, height).mapPoints(pts)
+        return kotlin.math.hypot(pts[2] - pts[0], pts[3] - pts[1]).takeIf { it.isFinite() } ?: lay.textSize
     }
 
     /** Transformación completa del reloj en pantalla: deformación ∘ (giro + estiramiento). */

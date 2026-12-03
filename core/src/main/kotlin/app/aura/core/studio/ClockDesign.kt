@@ -117,6 +117,8 @@ data class ClockDesign(
     val hourFormat: HourFormat = HourFormat.SYSTEM,
     /** Con máscara de profundidad: el sujeto de la foto queda delante del reloj. */
     val behindSubject: Boolean = true,
+    /** Pincel: luces, sombras y color pintados a mano sobre los números (solo se ven sobre el reloj). */
+    val paint: List<PaintStroke> = emptyList(),
 ) {
     /** ¿Alguna parte del reloj va detrás del sujeto? (decide si hace falta la capa del sujeto). */
     fun anyBehindSubject(): Boolean =
@@ -149,6 +151,7 @@ data class ClockDesign(
         glow = glow.coerceIn(0, 100),
         chameleon = chameleon.coerceIn(0, 100),
         chameleonLift = chameleonLift.coerceIn(-100, 100),
+        paint = paint.takeLast(MAX_STROKES).map { it.normalized() }.filter { it.points.size >= 2 },
     )
 
     /** Cambia el acabado con valores de partida coherentes, conservando posición, tipografía y colores. */
@@ -280,3 +283,40 @@ object ClockText {
         return h to ":%02d".format(minute)
     }
 }
+
+/** Herramientas del pincel del reloj. */
+@Serializable
+enum class PaintTool(val label: String) { LIGHT("☀ Luz"), SHADOW("🌑 Sombra"), COLOR("🎨 Color"), ERASE("⌫ Borrar") }
+
+/**
+ * Un trazo del pincel, en el espacio del reloj: x,y relativos al centro del reloj y medidos en «tamaños de
+ * letra». Así lo pintado acompaña al reloj si se mueve, se agranda, se gira o se estira.
+ */
+@Serializable
+data class PaintStroke(
+    val tool: PaintTool,
+    val color: Int = -1,
+    /** Grosor, en tamaños de letra (0,02–0,8). */
+    val size: Float = 0.15f,
+    /** 0–100: cuánto se nota. */
+    val strength: Int = 50,
+    /** 0–100: bordes difuminados. */
+    val softness: Int = 70,
+    /** Pares x,y. */
+    val points: List<Float> = emptyList(),
+) {
+    fun normalized() = copy(
+        size = (if (size.isFinite()) size else 0.15f).coerceIn(0.02f, 0.8f),
+        strength = strength.coerceIn(0, 100),
+        softness = softness.coerceIn(0, 100),
+        points = points.take(MAX_POINTS * 2).let { if (it.size % 2 == 1) it.dropLast(1) else it }
+            .map { if (it.isFinite()) it.coerceIn(-20f, 20f) else 0f },
+    )
+
+    companion object {
+        const val MAX_POINTS = 1500
+    }
+}
+
+private const val MAX_STROKES = 300
+

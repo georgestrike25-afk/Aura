@@ -167,7 +167,7 @@ internal fun ColumnScope.DigitsPanel(vm: StudioViewModel, p: StudioProject) {
     Text("Color", style = MaterialTheme.typography.bodyMedium)
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = { vm.artistic { a -> a.edit(targets) { it.copy(color = null) } } }) { Text("Como el reloj") }
-        ColorSwatches(INKS.map { Color(it) }, first.color?.let { Color(it) } ?: Color.Transparent, { c -> vm.artistic { a -> a.edit(targets) { it.copy(color = c.toArgb()) } } }, Modifier.padding(vertical = 6.dp))
+        PaletteSwatches(INKS.map { Color(it) }, first.color?.let { Color(it) } ?: Color.Transparent, { c -> vm.artistic { a -> a.edit(targets) { it.copy(color = c.toArgb()) } } }, Modifier.padding(vertical = 6.dp))
     }
 
     Text("Fuente", style = MaterialTheme.typography.bodyMedium)

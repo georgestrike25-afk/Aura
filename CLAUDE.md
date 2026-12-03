@@ -50,6 +50,7 @@ con cielo animado `ui/components/WeatherSky.kt` (clima × amanecer/día/atardece
 Icono animado del widget: ProgressBar + AnimatedVectorDrawable (`tools/aura_anim.py` → `anim_wx_*`).
 «Ahora» con observación real: METAR del aeropuerto más cercano (≤30 km, ≤2 h) de aviationweather.gov
 (NOAA, gratis, sin clave) en `core/observation/Metar.kt`; manda sobre el modelo en `WeatherInsights.reconciled`.
+Pincel del reloj (Reloj → «🖌 Pincel»): `ClockDesign.paint` (`PaintStroke` en el espacio del reloj: relativo al centro de la caja, en tamaños de letra; acompaña al reloj), luz/sombra/color/borrar; `ClockPainter.drawPaint` lo apoya con SRC_ATOP (solo sobre los números). Cuentagotas (color de la vista previa) y paleta completa (`ColorPickerDialog`; `PaletteSwatches` = colores rápidos + «+»).
 El SMN no sirve: el servicio público da 503 y el nuevo exige clave (probado 15/11/2026).
 
 ## Pendiente / conocido

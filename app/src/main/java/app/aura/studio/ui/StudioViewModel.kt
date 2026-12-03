@@ -11,11 +11,14 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.aura.aura
 import app.aura.core.signature.SignatureDesign
+import app.aura.core.studio.PaintStroke
+import app.aura.core.studio.PaintTool
 import app.aura.core.studio.ClockColoring
 import app.aura.core.studio.ClockColors
 import app.aura.core.studio.AutoDesign
@@ -938,6 +941,81 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
         }
+    }
+
+    // ---------------------------------------------------------------- pincel sobre el reloj
+
+    /** Cómo pinta el pincel ahora (herramienta, color, grosor en tamaños de letra, intensidad, suavidad). */
+    data class Brush(
+        val tool: PaintTool = PaintTool.LIGHT,
+        val color: Int = android.graphics.Color.WHITE,
+        val size: Float = 0.15f,
+        val strength: Int = 50,
+        val softness: Int = 70,
+    )
+
+    private val _brush = MutableStateFlow(Brush())
+    val brush: StateFlow<Brush> = _brush.asStateFlow()
+
+    /** Cuentagotas: el próximo toque en la vista previa toma ese color. */
+    private val _picking = MutableStateFlow(false)
+    val picking: StateFlow<Boolean> = _picking.asStateFlow()
+
+    fun setBrush(transform: (Brush) -> Brush) { _brush.value = transform(_brush.value) }
+    fun setPicking(on: Boolean) { _picking.value = on }
+
+    private fun paintPoint(fx: Float, fy: Float): Pair<Float, Float>? {
+        val p = current ?: return null
+        val extras = lastExtras ?: return null
+        val (w, h) = previewSize
+        return compositor.clock.toPaintSpace(w, h, p.design, extras, fx * w, fy * h)
+    }
+
+    /** Radio del pincel en la vista previa (px de [previewSize]), para dibujar el círculo. */
+    fun brushRadius(): Float {
+        val p = current ?: return 0f
+        val extras = lastExtras ?: return 0f
+        val (w, h) = previewSize
+        return compositor.clock.paintScale(w, h, p.design, extras) * _brush.value.size / 2f
+    }
+
+    /** Empieza un trazo donde se tocó (fracciones 0–1 de la vista previa). */
+    fun beginStroke(fx: Float, fy: Float) {
+        val (x, y) = paintPoint(fx, fy) ?: return
+        val b = _brush.value
+        val stroke = PaintStroke(b.tool, b.color, b.size, b.strength, b.softness, listOf(x, y))
+        designLive { it.copy(paint = it.paint + stroke) }
+    }
+
+    /** Sigue el trazo; los puntos muy juntos no se guardan (el diseño queda liviano). */
+    fun extendStroke(fx: Float, fy: Float) {
+        val (x, y) = paintPoint(fx, fy) ?: return
+        val last = current?.design?.paint?.lastOrNull() ?: return
+        val pts = last.points
+        if (pts.size >= 2) {
+            val dx = x - pts[pts.size - 2]
+            val dy = y - pts[pts.size - 1]
+            if (dx * dx + dy * dy < (last.size * 0.12f).let { it * it }) return
+        }
+        designLive { d -> d.copy(paint = d.paint.dropLast(1) + last.copy(points = pts + listOf(x, y))) }
+    }
+
+    fun endStroke() = commit()
+
+    fun undoStroke() = design { it.copy(paint = it.paint.dropLast(1)) }
+    fun clearPaint() = design { it.copy(paint = emptyList()) }
+
+    /** Cuentagotas: el color que se ve en ese punto de la vista previa pasa al pincel (modo Color). */
+    fun pickColor(fx: Float, fy: Float) {
+        _picking.value = false
+        val bmp = _preview.value?.asAndroidBitmap() ?: return
+        val x = (fx * bmp.width).roundToInt().coerceIn(0, bmp.width - 1)
+        val y = (fy * bmp.height).roundToInt().coerceIn(0, bmp.height - 1)
+        val c = runCatching { bmp.getPixel(x, y) }.getOrNull() ?: return
+        _brush.value = _brush.value.copy(
+            color = c or (0xFF shl 24),
+            tool = if (_brush.value.tool == PaintTool.LIGHT) PaintTool.LIGHT else PaintTool.COLOR,
+        )
     }
 
     /** «Poner luz a mano»: tocar o arrastrar sobre la vista previa mueve el ☀ (la luz) en vez del reloj. */

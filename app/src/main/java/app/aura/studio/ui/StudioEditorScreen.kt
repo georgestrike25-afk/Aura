@@ -74,6 +74,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -110,14 +112,14 @@ import app.aura.ui.theme.Aura
 import kotlin.math.roundToInt
 
 private enum class EditorTab(val label: String) {
-    FRAME("Encuadre"), CLOCK("Fuente y color"), INFORMATION("Fecha y clima"), DIGITS("Cada número"), ADJUST("Tamaño y lugar"),
+    FRAME("Encuadre"), CLOCK("Fuente y color"), INFORMATION("Fecha y clima"), DIGITS("Cada número"), ADJUST("Tamaño y lugar"), PAINT("🖌 Pincel"),
     WARP("Deformar"), LIGHT("Luz y sombra"), EFFECTS("Material"), ATMOSPHERE("Ambiente"), DEPTH("Sujeto"), EXPORT("Listo"),
 }
 
 /** Menú en cinco grupos (lo más usado a mano); cada grupo con sus secciones. */
 private enum class EditorGroup(val label: String, val tabs: List<EditorTab>) {
     PHOTO("Foto", listOf(EditorTab.FRAME, EditorTab.DEPTH, EditorTab.ATMOSPHERE)),
-    CLOCK("Reloj", listOf(EditorTab.CLOCK, EditorTab.ADJUST, EditorTab.DIGITS)),
+    CLOCK("Reloj", listOf(EditorTab.CLOCK, EditorTab.ADJUST, EditorTab.DIGITS, EditorTab.PAINT)),
     STYLE("Estilo", listOf(EditorTab.LIGHT, EditorTab.EFFECTS, EditorTab.WARP)),
     INFORMATION("Fecha y clima", listOf(EditorTab.INFORMATION)),
     DONE("Listo", listOf(EditorTab.EXPORT));
@@ -198,6 +200,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
     // Mouse y teclado (BlueStacks, tablets con teclado): Alt + rueda = zoom de la vista, espacio + arrastrar = mover
     // la vista, flechas = mover el reloj, + / − = tamaño, Ctrl+Z / Ctrl+Y / Ctrl+S.
     var viewZoom by remember { mutableStateOf(1f) }
+    var brushAt by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
     var viewPan by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var spaceHeld by remember { mutableStateOf(false) }
     var altHeld by remember { mutableStateOf(false) }
@@ -311,6 +314,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                         .background(Color.Black)
                         .onSizeChanged { area = it }
                         .then(if (tab == EditorTab.WARP) Modifier.cornerDrag(viewModel, area) else Modifier)
+                        .then(if (tab == EditorTab.PAINT) Modifier.paintGesture(viewModel, area) { brushAt = it } else Modifier)
                         .transformGesture(
                             key = listOf(tab, placingLight),
                             onTransform = { pan, zoom, rotation ->
@@ -343,7 +347,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                                     else -> viewModel.commit()
                                 }
                             },
-                            enabled = tab != EditorTab.WARP,
+                            enabled = tab != EditorTab.WARP && tab != EditorTab.PAINT,
                             onTap = when (tab) {
                                 EditorTab.DIGITS -> { off -> if (area.width > 0) viewModel.selectAt(off.x / area.width, off.y / area.height) }
                                 EditorTab.INFORMATION -> { off -> if (area.width > 0) viewModel.selectInfoAt(off.x / area.width, off.y / area.height) }
@@ -354,6 +358,15 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                 ) {
                     preview?.let { Image(it, contentDescription = "Vista previa del fondo", modifier = Modifier.fillMaxSize()) }
                     if (tab == EditorTab.WARP && preview != null) WarpHandles(viewModel, area)
+                    // Pincel: el círculo muestra el tamaño real del trazo (sigue al dedo o al mouse).
+                    if (tab == EditorTab.PAINT && preview != null && area.width > 0) brushAt?.let { at ->
+                        val r = viewModel.brushRadius() * area.width / viewModel.previewSize.first
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                            val rr = r.coerceAtLeast(3f)
+                            drawCircle(Color.Black.copy(alpha = 0.6f), rr + 1.5f, at, style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+                            drawCircle(Color.White, rr, at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f))
+                        }
+                    }
                     if (tab == EditorTab.DIGITS && preview != null && project?.design?.artistic?.enabled == true) DigitOverlay(viewModel, area)
                     if (tab == EditorTab.INFORMATION && preview != null) InfoOverlay(viewModel, area)
                     // La luz: un ☀ donde está (se arrastra con «Poner luz a mano»).
@@ -396,6 +409,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                                 EditorTab.INFORMATION -> "Tocá un dato para elegirlo; arrastralo o pellizcá para cambiar su tamaño"
                                 EditorTab.WARP -> "Arrastrá las esquinas doradas para deformar los números"
                                 EditorTab.DIGITS -> "Tocá un número para elegirlo; arrastrá, pellizcá o girá con dos dedos"
+                                EditorTab.PAINT -> "Pintá con el dedo sobre los números: luz, sombra o color"
                                 else -> "Arrastrá y pellizcá para mover y escalar el reloj"
                             },
                             color = Color.White, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -469,6 +483,7 @@ fun StudioEditorScreen(viewModel: StudioViewModel, projectId: String, autoDesign
                         EditorTab.ADJUST -> AdjustPanel(viewModel, project)
                         EditorTab.WARP -> WarpPanel(viewModel, project)
                         EditorTab.LIGHT -> LightPanel(viewModel, project)
+                        EditorTab.PAINT -> PaintPanel(viewModel, project)
                         EditorTab.EFFECTS -> EffectsPanel(viewModel, project)
                         EditorTab.ATMOSPHERE -> AtmospherePanel(viewModel, project)
                         EditorTab.DEPTH -> DepthPanel(viewModel, project, onEditMask)
@@ -631,14 +646,14 @@ private fun ColumnScope.ClockPanel(vm: StudioViewModel, p: StudioProject) {
         Modifier.padding(vertical = 4.dp),
     )
     Text(if (colorMode == 1) "Horas" else if (colorMode == 2) "Desde" else "Color", style = MaterialTheme.typography.bodyMedium)
-    ColorSwatches(INKS.map { Color(it) }, Color(d.color), { c -> vm.design { it.copy(color = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+    PaletteSwatches(INKS.map { Color(it) }, Color(d.color), { c -> vm.design { it.copy(color = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
     if (colorMode == 1) {
         Text("Minutos", style = MaterialTheme.typography.bodyMedium)
-        ColorSwatches(INKS.map { Color(it) }, Color(d.minutesColor ?: d.color), { c -> vm.design { it.copy(minutesColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+        PaletteSwatches(INKS.map { Color(it) }, Color(d.minutesColor ?: d.color), { c -> vm.design { it.copy(minutesColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
     }
     if (colorMode == 2) {
         Text("Hasta", style = MaterialTheme.typography.bodyMedium)
-        ColorSwatches(INKS.map { Color(it) }, Color(d.gradientColor ?: d.color), { c -> vm.design { it.copy(gradientColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+        PaletteSwatches(INKS.map { Color(it) }, Color(d.gradientColor ?: d.color), { c -> vm.design { it.copy(gradientColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Dirección", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 4.dp))
             app.aura.core.studio.ClockColors.ANGLES.forEach { (angle, arrow) ->
@@ -757,7 +772,7 @@ private fun ColumnScope.InformationPanel(vm: StudioViewModel, project: StudioPro
                 ColorSwatches(photoPalette, Color(style.color ?: d.color), { color -> change { it.copy(color = color.toArgb()) } }, Modifier.padding(vertical = 4.dp))
                 Text("Tintas", style = MaterialTheme.typography.labelMedium, color = Aura.tokens.mutedText)
             }
-            ColorSwatches(INKS.map { Color(it) }, Color(style.color ?: d.color),
+            PaletteSwatches(INKS.map { Color(it) }, Color(style.color ?: d.color),
                 { color -> change { it.copy(color = color.toArgb()) } }, Modifier.padding(vertical = 8.dp))
             StudioSlider("Horizontal", style.x, 0f..1f, "${(style.x * 100).roundToInt()} %", { v -> change(true) { it.copy(x = v) } }, vm::commit)
             StudioSlider("Vertical", style.y, 0f..1f, "${(style.y * 100).roundToInt()} %", { v -> change(true) { it.copy(y = v) } }, vm::commit)
@@ -856,7 +871,7 @@ private fun ColumnScope.LightPanel(vm: StudioViewModel, p: StudioProject) {
     val harmony by vm.harmony.collectAsStateWithLifecycle()
     val lightChoices = (listOf(Color.White, Color(0xFFFFB061), Color(0xFFFF7A3D), Color(0xFFFFD98A), Color(0xFF9CC8FF), Color(0xFFC9A2FF)) +
         harmony?.first?.palette.orEmpty().map { Color(it) }).distinct()
-    ColorSwatches(lightChoices, Color(d.lightColor), { c -> vm.design { it.copy(lightColor = c.toArgb()) } }, Modifier.padding(vertical = 6.dp))
+    PaletteSwatches(lightChoices, Color(d.lightColor), { c -> vm.design { it.copy(lightColor = c.toArgb()) } }, Modifier.padding(vertical = 6.dp))
     StudioSlider("Intensidad de la luz", d.lightGlow.toFloat(), 0f..100f, "${d.lightGlow}", { v -> vm.designLive { it.copy(lightGlow = v.roundToInt()) } }, vm::commit)
     StudioSlider("Sombra sobre la foto", d.castShadow.toFloat(), 0f..100f, "${d.castShadow}", { v -> vm.designLive { it.copy(castShadow = v.roundToInt()) } }, vm::commit)
     if (d.castShadow > 0) {
@@ -896,7 +911,7 @@ private fun ColumnScope.EffectsPanel(vm: StudioViewModel, p: StudioProject) {
     }
     if (d.material == ClockMaterial.METAL || d.material == ClockMaterial.NEON || d.material == ClockMaterial.STONE) {
         Text(if (d.material == ClockMaterial.NEON) "Color del neón" else "Tinte", style = MaterialTheme.typography.bodyMedium)
-        ColorSwatches(INKS.map { Color(it) }, Color(d.accentColor), { c -> vm.design { it.copy(accentColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
+        PaletteSwatches(INKS.map { Color(it) }, Color(d.accentColor), { c -> vm.design { it.copy(accentColor = c.toArgb()) } }, Modifier.padding(vertical = 8.dp))
     }
     StudioSlider("Sombra", d.shadow.toFloat(), 0f..100f, "${d.shadow}", { v -> vm.designLive { it.copy(shadow = v.roundToInt()) } }, vm::commit)
     StudioSlider("Profundidad (relieve)", d.depth.toFloat(), 0f..100f, "${d.depth}", { v -> vm.designLive { it.copy(depth = v.roundToInt()) } }, vm::commit)
@@ -1431,4 +1446,189 @@ private fun ProposalPager(
             OutlinedButton(enabled = busy == null, onClick = onAdvanced, modifier = Modifier.weight(1f)) { Text("Avanzado") }
         }
     }
+}
+
+
+/** Pincel: un dedo (o el mouse) pinta; el cuentagotas toma el color del punto tocado. */
+private fun Modifier.paintGesture(vm: StudioViewModel, area: IntSize, onCursor: (androidx.compose.ui.geometry.Offset?) -> Unit): Modifier =
+    pointerInput(area) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull() ?: continue
+                if (area.width == 0 || area.height == 0) continue
+                when (event.type) {
+                    androidx.compose.ui.input.pointer.PointerEventType.Move,
+                    androidx.compose.ui.input.pointer.PointerEventType.Enter -> if (!change.pressed) onCursor(change.position)
+                    androidx.compose.ui.input.pointer.PointerEventType.Exit -> onCursor(null)
+                    androidx.compose.ui.input.pointer.PointerEventType.Press -> {
+                        // Más de un dedo o botón derecho/medio: no pinta (se usa para mover la vista).
+                        if (event.changes.size > 1 || event.buttons.isSecondaryPressed || event.buttons.isTertiaryPressed) continue
+                        val fx = change.position.x / area.width
+                        val fy = change.position.y / area.height
+                        change.consume()
+                        onCursor(change.position)
+                        if (vm.picking.value) {
+                            vm.pickColor(fx, fy)
+                            continue
+                        }
+                        vm.beginStroke(fx, fy)
+                        while (true) {
+                            val e = awaitPointerEvent()
+                            val c = e.changes.firstOrNull { it.id == change.id } ?: break
+                            if (!c.pressed) break
+                            c.consume()
+                            onCursor(c.position)
+                            vm.extendStroke(c.position.x / area.width, c.position.y / area.height)
+                        }
+                        vm.endStroke()
+                        if (change.type == androidx.compose.ui.input.pointer.PointerType.Touch) onCursor(null)
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+@Composable
+private fun ColumnScope.PaintPanel(vm: StudioViewModel, p: StudioProject) {
+    val brush by vm.brush.collectAsStateWithLifecycle()
+    val picking by vm.picking.collectAsStateWithLifecycle()
+    Text(
+        "Pintá sobre los números: lo pintado queda solo dentro del reloj y lo acompaña si lo movés.",
+        style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText, modifier = Modifier.padding(top = 4.dp),
+    )
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        app.aura.core.studio.PaintTool.entries.forEach { t ->
+            FilterChip(
+                selected = brush.tool == t,
+                onClick = {
+                    vm.setBrush { b ->
+                        // La luz empieza blanca; el color conserva el último elegido.
+                        val color = if (t == app.aura.core.studio.PaintTool.LIGHT && b.tool != t) android.graphics.Color.WHITE else b.color
+                        b.copy(tool = t, color = color)
+                    }
+                },
+                label = { Text(t.label) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Aura.tokens.accent.copy(alpha = 0.25f)),
+            )
+        }
+    }
+    if (brush.tool == app.aura.core.studio.PaintTool.LIGHT || brush.tool == app.aura.core.studio.PaintTool.COLOR) {
+        Text(if (brush.tool == app.aura.core.studio.PaintTool.LIGHT) "Color de la luz" else "Color", style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
+            val choices = (if (brush.tool == app.aura.core.studio.PaintTool.LIGHT) listOf(Color.White, Color(0xFFFFD98A), Color(0xFFFFB061), Color(0xFF9CC8FF))
+                else INKS.map { Color(it) }).let { if (Color(brush.color) in it) it else listOf(Color(brush.color)) + it }
+            PaletteSwatches(choices, Color(brush.color), { c -> vm.setBrush { it.copy(color = c.toArgb()) } })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { vm.setPicking(!picking) },
+                colors = if (picking) ButtonDefaults.outlinedButtonColors(containerColor = Aura.tokens.accent.copy(alpha = 0.25f)) else ButtonDefaults.outlinedButtonColors(),
+            ) { Text(if (picking) "💧 Tocá la foto…" else "💧 Cuentagotas") }
+        }
+    }
+    StudioSlider("Tamaño", brush.size, 0.02f..0.8f, "${(brush.size * 100).roundToInt()}", { v -> vm.setBrush { it.copy(size = v) } }, {}, default = 0.15f)
+    StudioSlider("Intensidad", brush.strength.toFloat(), 0f..100f, "${brush.strength} %", { v -> vm.setBrush { it.copy(strength = v.roundToInt()) } }, {}, default = 50f)
+    StudioSlider("Suavidad", brush.softness.toFloat(), 0f..100f, "${brush.softness} %", { v -> vm.setBrush { it.copy(softness = v.roundToInt()) } }, {}, default = 70f)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        OutlinedButton(onClick = { vm.undoStroke() }, enabled = p.design.paint.isNotEmpty()) { Text("Deshacer trazo") }
+        TextButton(onClick = { vm.clearPaint() }, enabled = p.design.paint.isNotEmpty()) { Text("Borrar todo lo pintado") }
+    }
+}
+
+/** Paleta completa: tono (barra de colores) y luz/saturación (cuadro), con el color elegido a la vista. */
+@Composable
+internal fun ColorPickerDialog(initial: Color, onDismiss: () -> Unit, onPick: (Color) -> Unit) {
+    val start = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(initial.toArgb(), it) } }
+    var hue by remember { mutableStateOf(start[0]) }
+    var sat by remember { mutableStateOf(start[1]) }
+    var value by remember { mutableStateOf(start[2]) }
+    val chosen = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value)))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Paleta de colores") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Cuadro: a la derecha más saturado, arriba más claro.
+                androidx.compose.foundation.Canvas(
+                    Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp))
+                        .pointerInput(Unit) {
+                            fun set(o: androidx.compose.ui.geometry.Offset) {
+                                sat = (o.x / size.width).coerceIn(0f, 1f)
+                                value = 1f - (o.y / size.height).coerceIn(0f, 1f)
+                            }
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                set(down.position)
+                                while (true) {
+                                    val e = awaitPointerEvent()
+                                    val c = e.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!c.pressed) break
+                                    c.consume()
+                                    set(c.position)
+                                }
+                            }
+                        },
+                ) {
+                    val pure = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
+                    drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.White, pure)))
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+                    val at = androidx.compose.ui.geometry.Offset(sat * size.width, (1f - value) * size.height)
+                    drawCircle(Color.Black, 11f, at, style = androidx.compose.ui.graphics.drawscope.Stroke(4f))
+                    drawCircle(Color.White, 11f, at, style = androidx.compose.ui.graphics.drawscope.Stroke(2f))
+                }
+                // Barra de tonos.
+                androidx.compose.foundation.Canvas(
+                    Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(14.dp))
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                hue = (down.position.x / size.width).coerceIn(0f, 1f) * 360f
+                                while (true) {
+                                    val e = awaitPointerEvent()
+                                    val c = e.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!c.pressed) break
+                                    c.consume()
+                                    hue = (c.position.x / size.width).coerceIn(0f, 1f) * 360f
+                                }
+                            }
+                        },
+                ) {
+                    drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        (0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) },
+                    ))
+                    val x = hue / 360f * size.width
+                    drawLine(Color.White, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), 4f)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(chosen))
+                    Text("#%06X".format(chosen.toArgb() and 0xFFFFFF), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onPick(chosen) }) { Text("Elegir") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
+}
+
+/**
+ * Colores rápidos + «🎨» al final, que abre la paleta completa para elegir cualquier color. Si el color
+ * elegido no está entre los rápidos, aparece primero (marcado).
+ */
+@Composable
+internal fun PaletteSwatches(colors: List<Color>, selected: Color, onSelect: (Color) -> Unit, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val shown = if (selected == Color.Transparent || selected in colors) colors else listOf(selected) + colors
+    Row(modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ColorSwatches(shown, selected, onSelect)
+        Box(
+            Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                .background(androidx.compose.ui.graphics.Brush.sweepGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 0.85f, 1f))) }))
+                .clickable { open = true }
+                .semantics { contentDescription = "Paleta de colores" },
+            contentAlignment = Alignment.Center,
+        ) { Text("+", color = Color.White, fontWeight = FontWeight.Bold) }
+    }
+    if (open) ColorPickerDialog(if (selected == Color.Transparent) Color.White else selected, onDismiss = { open = false }) { c -> onSelect(c); open = false }
 }
