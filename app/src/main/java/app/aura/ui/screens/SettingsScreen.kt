@@ -17,6 +17,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Row
+import app.aura.CrashLog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -134,6 +136,26 @@ fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack:
                 style = MaterialTheme.typography.bodySmall,
             )
             TextButton(onClick = { confirmClear = true }) { Text("Borrar todos los datos de Aura") }
+        }
+
+        // Si la app se cerró sola, el error queda guardado acá para copiarlo y mandarlo.
+        var crash by remember { mutableStateOf(CrashLog.read(context)) }
+        crash?.let { text ->
+            SectionTitle("La app se cerró sola")
+            AuraCard(padding = 16) {
+                Text(text.lineSequence().first(), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text.lineSequence().drop(1).take(3).joinToString("\n"),
+                    style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
+                )
+                Row {
+                    TextButton(onClick = {
+                        val clip = context.getSystemService(android.content.ClipboardManager::class.java)
+                        clip?.setPrimaryClip(android.content.ClipData.newPlainText("Error de Aura", text))
+                    }) { Text("Copiar el error") }
+                    TextButton(onClick = { CrashLog.clear(context); crash = null }) { Text("Borrar") }
+                }
+            }
         }
 
         SectionTitle("Acerca de")

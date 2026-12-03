@@ -714,6 +714,42 @@ class StudioFlowTest {
     }
 
     @Test
+    fun placingTheLightByHandDoesNotCrash() = runBlocking {
+        val repo = context.aura.studio
+        val project = repo.create(syntheticPhoto(), "Luz a mano")
+        val device = UiDevice.getInstance(instrumentation)
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        try {
+            lateinit var model: StudioViewModel
+            scenario.onActivity { activity ->
+                model = ViewModelProvider(activity)[StudioViewModel::class.java]
+                activity.setContentView(ComposeView(activity).apply {
+                    setContent { AuraTheme { StudioEditorScreen(model, project.id, false, {}, {}) } }
+                })
+            }
+            device.wait(Until.findObject(By.text("Estilo")), 15_000)!!.click()
+            device.wait(Until.findObject(By.text("Tomar de la foto")), 10_000)!!.click()
+            device.waitForIdle()
+            device.wait(Until.findObject(By.text("Poner luz a mano")), 10_000)!!.click()
+            assertNotNull(device.wait(Until.findObject(By.textContains("Tocá o arrastrá")), 10_000))
+            val preview = device.wait(Until.findObject(By.desc("Vista previa del fondo")), 10_000)!!.visibleBounds
+            // Tocar y arrastrar el ☀ varias veces, como con el dedo (también hasta los bordes).
+            device.click(preview.centerX(), preview.top + preview.height() / 4)
+            repeat(3) {
+                device.swipe(preview.left + 10, preview.top + 10, preview.right - 10, preview.bottom - 10, 30)
+                device.swipe(preview.centerX(), preview.centerY(), preview.left - 50, preview.top - 50, 20)
+            }
+            device.waitForIdle()
+            Thread.sleep(1500)
+            assertTrue("la app sigue abierta", device.hasObject(By.desc("Vista previa del fondo")))
+            assertTrue(model.current!!.design.lightX >= 0f)
+            device.takeScreenshot(File(out, "studio_luz_a_mano.png"))
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
     fun slidersMoveWithArrowKeysAndDoubleTapResets() = runBlocking {
         val repo = context.aura.studio
         val project = repo.create(syntheticPhoto(), "Barras de ajuste")

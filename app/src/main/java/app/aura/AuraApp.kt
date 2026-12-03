@@ -23,6 +23,7 @@ class AuraApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         container = AppContainer(this)
         container.appScope.launch {
             RefreshScheduler.schedule(this@AuraApp, container.settings.current(), replace = false)
@@ -43,6 +44,36 @@ class AppContainer(context: Context) {
     val location = LocationRepository(context)
     val widgets = WidgetUpdater(context, settings, weather)
     val studio = ProjectRepository(context)
+}
+
+/**
+ * Si la app se cierra sola, guarda el error (solo en el teléfono, no se manda a ningún lado) para poder
+ * verlo y copiarlo desde Ajustes → Acerca de.
+ */
+object CrashLog {
+    private const val FILE = "ultimo_cierre.txt"
+
+    fun install(context: Context) {
+        val app = context.applicationContext
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                val text = buildString {
+                    append("Aura ").append(BuildConfig.VERSION_NAME).append(" · ")
+                    append(java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                    append(" · Android ").append(android.os.Build.VERSION.RELEASE).append(" · ").append(android.os.Build.MODEL)
+                    append(" · hilo ").append(thread.name).append('\n')
+                    append(android.util.Log.getStackTraceString(error))
+                }
+                java.io.File(app.filesDir, FILE).writeText(text.take(60_000))
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun read(context: Context): String? = runCatching { java.io.File(context.filesDir, FILE).takeIf { it.exists() }?.readText() }.getOrNull()
+
+    fun clear(context: Context) { runCatching { java.io.File(context.filesDir, FILE).delete() } }
 }
 
 val Context.aura: AppContainer get() = (applicationContext as AuraApp).container
