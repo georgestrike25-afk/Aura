@@ -170,11 +170,14 @@ jobs:
             adb shell settings put system time_12_24 24
             adb shell settings put global hide_error_dialogs 1
             adb shell settings put secure anr_show_background 0
+            nohup sh -c 'while sleep 3; do echo "$(date +%T) $(ps -eo rss=,comm= | sort -n | tail -2 | tr "\n" " ")"; done > /tmp/aura_mem.txt' > /dev/null 2>&1 &
             nohup sh -c "adb logcat -v time '*:E' lmkd:I lowmemorykiller:I ActivityManager:I > /tmp/aura_logcat.txt 2>&1" > /dev/null 2>&1 &
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || echo "AURA_TESTS_FAILED" > /tmp/aura_failed
             grep -v "chatty\|GoldfishAddressSpace" /tmp/aura_logcat.txt | tail -150 || true
             sudo dmesg | grep -i -E "killed process|out of memory|qemu|segfault" | tail -20 || true
             free -m || true
+            tail -40 /tmp/aura_mem.txt || true
+            ls -la /tmp/android-runner/ 2>/dev/null || true
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
             adb shell settings put system font_scale 1.3
             adb shell wm density 480
@@ -188,7 +191,7 @@ jobs:
             ls -R shots || true
 
       - name: Guardar capturas en docs/capturas
-        if: github.event_name == 'push'
+        if: always() && github.event_name == 'push'
         run: |
           src=shots/files/aura-shots
           [ -d "$src" ] || exit 0
