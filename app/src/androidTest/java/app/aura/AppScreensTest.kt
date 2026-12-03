@@ -224,7 +224,7 @@ class AppScreensTest {
             }
             org.junit.Assert.assertTrue("Quedaron fotos propias", gone)
             // Buscador (al final: el teclado queda abierto): con el nombre de una obra quedan solo las que coinciden.
-            val searched = repo.cached().flatMap { it.items }.firstOrNull()?.work?.title
+            val searched = repo.cached().flatMap { it.items }.firstOrNull { it.work.includePhoto }?.work?.title // la pantalla está en «Solo fondo»
             if (searched != null) {
                 // Después de borrar, la lista puede haber quedado abajo: se vuelve arriba hasta ver el buscador.
                 repeat(40) {

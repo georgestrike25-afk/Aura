@@ -15,7 +15,7 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02",
-          "includePhoto": false,
+          "includePhoto": true,
           "studioDesign": {
             "clock": {
               "showClock": true,
@@ -179,7 +179,7 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-03",
-          "includePhoto": false,
+          "includePhoto": true,
           "studioDesign": {
             "clock": {
               "showClock": true,
