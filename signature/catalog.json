@@ -682,7 +682,282 @@
           "dhash": "0809313020224b3e55636d5b69735d6b755e6b745f6d77616c73697479798185636a6e6e6e6b8a8177a295895e53476355476253455e5044",
           "width": 1440,
           "height": 3120,
-          "added": "2026-11-29"
+          "added": "2026-11-29",
+          "includePhoto": true,
+          "studioDesign": {
+            "clock": {
+              "showClock": true,
+              "font": "THIN",
+              "customFont": "clock_anton",
+              "boldHours": false,
+              "layout": "VERTICAL",
+              "showColon": false,
+              "artistic": {
+                "enabled": true,
+                "digits": {
+                  "HOUR_TENS": {
+                    "offsetX": -0.52446043,
+                    "offsetY": 0.2752482,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 100,
+                    "brightness": 0,
+                    "color": null,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  },
+                  "HOUR_UNITS": {
+                    "offsetX": -0.4931998,
+                    "offsetY": 0.27524805,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 100,
+                    "brightness": 0,
+                    "color": null,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  },
+                  "MINUTE_TENS": {
+                    "offsetX": -0.010631158,
+                    "offsetY": -0.0018945574,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 100,
+                    "brightness": 0,
+                    "color": null,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  },
+                  "MINUTE_UNITS": {
+                    "offsetX": -0.010631158,
+                    "offsetY": -0.0018945574,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 100,
+                    "brightness": 0,
+                    "color": null,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  }
+                },
+                "order": [
+                  "HOUR_TENS",
+                  "HOUR_UNITS",
+                  "MINUTE_TENS",
+                  "MINUTE_UNITS"
+                ]
+              },
+              "elementIntensity": 70,
+              "textureScale": 50,
+              "color": -1844270,
+              "gradientColor": null,
+              "gradientAngle": 90,
+              "minutesColor": null,
+              "accentColor": -3168127,
+              "opacity": 78,
+              "letterSpacing": 0.0,
+              "size": 0.33622238,
+              "centerX": 0.80737597,
+              "centerY": 0.46676618,
+              "stretchX": 1.0,
+              "stretchY": 2.076685,
+              "rotation": 0.0,
+              "spread": 0.0,
+              "warp": [],
+              "material": "MINIMAL",
+              "lightAngle": 83,
+              "lightColor": -7745,
+              "lightX": 0.8446609,
+              "lightY": 0.60351914,
+              "lightGlow": 35,
+              "castShadow": 0,
+              "castLength": 40,
+              "shadow": 17,
+              "depth": 0,
+              "bevel": 25,
+              "reflection": 30,
+              "glow": 0,
+              "chameleon": 59,
+              "chameleonLift": 28,
+              "showDate": false,
+              "dateStyle": "TEXT",
+              "showWeather": false,
+              "informationMode": "FULL",
+              "informationLikeClock": false,
+              "informationStyles": {},
+              "informationArrangement": {
+                "set": "CAPTION",
+                "automatic": false,
+                "styles": {
+                  "ESSENTIAL": {
+                    "DATE": {
+                      "x": 0.075,
+                      "y": 0.88,
+                      "size": 0.044,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.58,
+                      "systemFont": "SERIF"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.93,
+                      "y": 0.88,
+                      "size": 0.058,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.22,
+                      "systemFont": "LIGHT"
+                    }
+                  },
+                  "AMBIENT": {
+                    "TEMPERATURE": {
+                      "x": 0.08,
+                      "y": 0.885,
+                      "size": 0.1,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.35,
+                      "systemFont": "LIGHT"
+                    },
+                    "CONDITION": {
+                      "x": 0.08,
+                      "y": 0.916,
+                      "size": 0.043,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.7,
+                      "systemFont": "REGULAR"
+                    }
+                  },
+                  "FULL": {
+                    "LOCATION": {
+                      "x": 0.118427485,
+                      "y": 0.30114454,
+                      "size": 0.075,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 80,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.51,
+                      "systemFont": "SERIF"
+                    },
+                    "DATE": {
+                      "x": 0.118427485,
+                      "y": 0.32914454,
+                      "size": 0.04,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 80,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.56,
+                      "systemFont": "REGULAR"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.8513756,
+                      "y": 0.3014826,
+                      "size": 0.095,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.25,
+                      "systemFont": "LIGHT"
+                    },
+                    "RANGE": {
+                      "x": 0.8485669,
+                      "y": 0.3293248,
+                      "size": 0.042,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 80,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.28,
+                      "systemFont": "REGULAR"
+                    }
+                  },
+                  "ORIGINAL": {
+                    "CAPTION": {
+                      "x": 0.5,
+                      "y": 0.885,
+                      "size": 0.04,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "CENTER",
+                      "maxWidth": 0.86,
+                      "systemFont": "REGULAR"
+                    }
+                  }
+                }
+              },
+              "hourFormat": "SYSTEM",
+              "behindSubject": true,
+              "paint": []
+            },
+            "frame": {
+              "zoom": 1.0,
+              "offsetX": 0.0,
+              "offsetY": 0.0
+            },
+            "atmosphere": {
+              "effect": "NONE",
+              "intensity": 50,
+              "animate": true,
+              "timeLight": false,
+              "timeLightStrength": 50,
+              "followWeather": false,
+              "enabled": true
+            },
+            "maskSettings": {
+              "inverted": false,
+              "feather": 4,
+              "threshold": 0.5,
+              "grow": 0
+            },
+            "fonts": []
+          },
+          "mask": "masks/bae404e41e12660b26152dde.png"
         },
         {
           "id": "la-hora-que-echo-raices-d20a3aee6f62",
