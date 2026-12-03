@@ -316,6 +316,7 @@ def _round_corners(win: tk.Misc) -> None:
         pass
 THUMB_SIZES = {"Chicas": (108, 156), "Medianas": (156, 224), "Grandes": (216, 300)}
 ALL_WORKS = ":all:"
+DESIGNS_COLLECTION = "Diseños de autor"  # adonde van los diseños del celular con foto nueva
 DESIGNS = ":designs:"  # vista: los diseños con reloj publicados (lo que la app muestra en «Con reloj»)
 
 
@@ -1434,23 +1435,25 @@ class ManagerApp:
         art.image = image
         art.grid(row=0, column=0, rowspan=7, sticky="n")
         title = tk.StringVar(value=design.title)
-        names = [c["title"] for c in self.gallery.catalog.get("collections", [])] if getattr(self.gallery, "catalog", None) else []
-        collection = tk.StringVar(value=names[0] if names else "Diseños de autor")
-        also_photo = tk.BooleanVar(value=False)
+        # La colección se elige sola: si la foto ya estaba publicada, queda donde estaba; si es nueva, va a
+        # «Diseños de autor». Solo se publica en «Con reloj» (la foto sola no se agrega a «Solo fondo»).
+        found = phone_design.existing_work(self.gallery, design)
+        home = next((c["title"] for c in self._collections() if found is not None and any(w["id"] == found["id"] for w in c["items"])), None)
+        col_name = home or DESIGNS_COLLECTION
         ttk.Label(popup, text="Título").grid(row=0, column=1, sticky="sw", padx=12, pady=(12, 2))
         ttk.Entry(popup, textvariable=title, width=34).grid(row=1, column=1, sticky="ew", padx=12)
-        ttk.Label(popup, text="Colección").grid(row=2, column=1, sticky="sw", padx=12, pady=(8, 2))
-        ttk.Combobox(popup, textvariable=collection, values=names, width=32).grid(row=3, column=1, sticky="ew", padx=12)
-        ttk.Checkbutton(popup, text="La foto sola también en «Solo fondo»", variable=also_photo).grid(row=4, column=1, sticky="w", padx=12, pady=8)
+        where = (f"La foto ya estaba publicada en «{home}»: le agrego el reloj ahí." if home
+                 else f"Va a la colección «{col_name}».")
+        ttk.Label(popup, text=where, wraplength=300).grid(row=2, column=1, rowspan=2, sticky="w", padx=12, pady=(10, 4))
         note = "Se publica en «Con reloj» tal como lo armaste en la app."
         if design.dropped_fonts:
             note += " Las fuentes que importaste en el celular no viajan: va la fuente de Aura."
         ttk.Label(popup, text=note, wraplength=300, style="Muted.TLabel").grid(row=5, column=1, sticky="w", padx=12)
         def go():
             # Todo lo de la ventana se lee acá (Tk no se puede tocar desde el hilo que publica).
-            name, col, photo_too = " ".join(title.get().split()), " ".join(collection.get().split()), also_photo.get()
-            if not name or not col:
-                messagebox.showinfo(APP, "Poné un título y una colección.", parent=popup)
+            name, col, photo_too = " ".join(title.get().split()), col_name, False
+            if not name:
+                messagebox.showinfo(APP, "Poné un título.", parent=popup)
                 return
             popup.destroy()
             def done(work):
