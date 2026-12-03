@@ -2219,7 +2219,213 @@
           "dhash": "ffff7f3b70643b3fb59e859d887283715f695a4bbca58cb49d869c87728977647d6855625040533f2d5d4c3c5542314d39283a29192d2117",
           "width": 1440,
           "height": 3120,
-          "added": "2026-11-29"
+          "added": "2026-11-29",
+          "includePhoto": true,
+          "studioDesign": {
+            "clock": {
+              "showClock": true,
+              "font": "THIN",
+              "customFont": "clock_anton",
+              "boldHours": false,
+              "layout": "HORIZONTAL",
+              "showColon": false,
+              "artistic": {
+                "enabled": true,
+                "digits": {},
+                "order": [
+                  "HOUR_TENS",
+                  "HOUR_UNITS",
+                  "MINUTE_TENS",
+                  "MINUTE_UNITS"
+                ]
+              },
+              "elementIntensity": 70,
+              "textureScale": 50,
+              "color": -12767971,
+              "gradientColor": null,
+              "gradientAngle": 90,
+              "minutesColor": null,
+              "accentColor": -8563665,
+              "opacity": 84,
+              "letterSpacing": 0.0,
+              "size": 0.35822403,
+              "centerX": 0.5,
+              "centerY": 0.41269237,
+              "stretchX": 1.0,
+              "stretchY": 1.3962297,
+              "rotation": 0.0,
+              "spread": 0.0,
+              "warp": [],
+              "material": "MINIMAL",
+              "lightAngle": 205,
+              "lightColor": -6713,
+              "lightX": 0.09527122,
+              "lightY": 0.32475755,
+              "lightGlow": 35,
+              "castShadow": 0,
+              "castLength": 40,
+              "shadow": 6,
+              "depth": 0,
+              "bevel": 25,
+              "reflection": 30,
+              "glow": 0,
+              "chameleon": 69,
+              "chameleonLift": -25,
+              "showDate": false,
+              "dateStyle": "TEXT",
+              "showWeather": false,
+              "informationMode": "FULL",
+              "informationLikeClock": false,
+              "informationStyles": {},
+              "informationArrangement": {
+                "set": "DIAGONAL",
+                "automatic": false,
+                "styles": {
+                  "ESSENTIAL": {
+                    "DATE": {
+                      "x": 0.075,
+                      "y": 0.152,
+                      "size": 0.044,
+                      "fontId": null,
+                      "color": -15261657,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.58,
+                      "systemFont": "SERIF"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.93,
+                      "y": 0.73,
+                      "size": 0.095,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.22,
+                      "systemFont": "LIGHT"
+                    }
+                  },
+                  "AMBIENT": {
+                    "CONDITION": {
+                      "x": 0.075,
+                      "y": 0.152,
+                      "size": 0.043,
+                      "fontId": null,
+                      "color": -15261657,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.68,
+                      "systemFont": "SERIF"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.93,
+                      "y": 0.73,
+                      "size": 0.1,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.26,
+                      "systemFont": "LIGHT"
+                    }
+                  },
+                  "FULL": {
+                    "LOCATION": {
+                      "x": 0.075,
+                      "y": 0.152,
+                      "size": 0.075,
+                      "fontId": null,
+                      "color": -9018545,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.51,
+                      "systemFont": "SERIF"
+                    },
+                    "DATE": {
+                      "x": 0.075,
+                      "y": 0.17999999,
+                      "size": 0.04,
+                      "fontId": null,
+                      "color": -9018545,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.56,
+                      "systemFont": "REGULAR"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.2273701,
+                      "y": 0.24171723,
+                      "size": 0.095,
+                      "fontId": null,
+                      "color": -9018545,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.25,
+                      "systemFont": "LIGHT"
+                    },
+                    "RANGE": {
+                      "x": 0.42269272,
+                      "y": 0.22781323,
+                      "size": 0.042,
+                      "fontId": null,
+                      "color": -9018545,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.28,
+                      "systemFont": "REGULAR"
+                    }
+                  },
+                  "ORIGINAL": {
+                    "CAPTION": {
+                      "x": 0.93,
+                      "y": 0.53079635,
+                      "size": 0.038,
+                      "fontId": null,
+                      "color": -15261657,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.64,
+                      "systemFont": "REGULAR"
+                    }
+                  }
+                }
+              },
+              "hourFormat": "SYSTEM",
+              "behindSubject": true,
+              "paint": []
+            },
+            "frame": {
+              "zoom": 1.0,
+              "offsetX": 0.0,
+              "offsetY": 0.0
+            },
+            "atmosphere": {
+              "effect": "NONE",
+              "intensity": 50,
+              "animate": true,
+              "timeLight": true,
+              "timeLightStrength": 50,
+              "followWeather": true,
+              "enabled": false
+            },
+            "maskSettings": {
+              "inverted": false,
+              "feather": 4,
+              "threshold": 0.5,
+              "grow": 0
+            },
+            "fonts": []
+          },
+          "mask": "masks/59c2b67edb94456e19b55abe.png"
         }
       ]
     },
