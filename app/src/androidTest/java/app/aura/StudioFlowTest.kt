@@ -737,6 +737,7 @@ class StudioFlowTest {
                     setContent { AuraTheme { StudioEditorScreen(model, project.id, false, {}, {}) } }
                 })
             }
+            android.util.Log.w("AuraTest", "pincel 0: device.wait(Until.findObject(By.text(Re")
             device.wait(Until.findObject(By.text("Reloj")), 15_000)!!.click()
             device.wait(Until.findObject(By.text("🖌 Pincel")), 10_000)!!.click()
             assertNotNull(device.wait(Until.findObject(By.text("☀ Luz")), 10_000))
@@ -751,35 +752,45 @@ class StudioFlowTest {
             val (ax, ay) = screenOf(q[0], midY - (q[5] - q[1]) * 0.2f)
             val (bx, by) = screenOf(q[2], midY - (q[5] - q[1]) * 0.2f)
             // Luz arriba de los números.
+            android.util.Log.w("AuraTest", "pincel 1: device.swipe(ax")
             device.swipe(ax, ay, bx, by, 40)
             withTimeout(10_000) { while (model.current!!.design.paint.isEmpty()) delay(25) }
             // Sombra abajo.
+            android.util.Log.w("AuraTest", "pincel 2: device.findObject(By.text(🌑 Sombra))")
             device.findObject(By.text("🌑 Sombra")).click()
             val (cx, cy) = screenOf(q[0], midY + (q[5] - q[1]) * 0.25f)
             val (dx, dy) = screenOf(q[2], midY + (q[5] - q[1]) * 0.25f)
+            android.util.Log.w("AuraTest", "pincel 3: device.swipe(cx")
             device.swipe(cx, cy, dx, dy, 40)
             withTimeout(10_000) { while (model.current!!.design.paint.size < 2) delay(25) }
             // Color con el cuentagotas: toma un color de la foto (arriba de todo).
+            android.util.Log.w("AuraTest", "pincel 4: device.findObject(By.text(🎨 Color))")
             device.findObject(By.text("🎨 Color")).click()
             device.wait(Until.findObject(By.text("💧 Cuentagotas")), 5_000)!!.click()
             val before = model.brush.value.color
+            android.util.Log.w("AuraTest", "pincel 5: device.click(preview.centerX()")
             device.click(preview.centerX(), preview.top + 12)
             withTimeout(10_000) { while (model.picking.value) delay(25) }
             assertTrue("el cuentagotas cambió el color", model.brush.value.color != before)
             val (ex, ey) = screenOf((q[0] + q[2]) / 2f, midY)
+            android.util.Log.w("AuraTest", "pincel 6: device.swipe(ex")
             device.swipe(ex, ey - 30, ex, ey + 30, 20)
             withTimeout(10_000) { while (model.current!!.design.paint.size < 3) delay(25) }
             val tools = model.current!!.design.paint.map { it.tool }
             assertEquals(listOf(app.aura.core.studio.PaintTool.LIGHT, app.aura.core.studio.PaintTool.SHADOW, app.aura.core.studio.PaintTool.COLOR), tools)
             device.waitForIdle()
             Thread.sleep(800)
+            android.util.Log.w("AuraTest", "pincel 7: device.takeScreenshot(File(out, studio_")
             device.takeScreenshot(File(out, "studio_pincel.png"))
             // Paleta completa de colores.
+            android.util.Log.w("AuraTest", "pincel 8: device.findObject(By.desc(Paleta de col")
             device.findObject(By.desc("Paleta de colores")).click()
             assertNotNull(device.wait(Until.findObject(By.text("Paleta de colores")), 5_000))
             device.takeScreenshot(File(out, "studio_paleta.png"))
+            android.util.Log.w("AuraTest", "pincel 9: device.findObject(By.text(Elegir))")
             device.findObject(By.text("Elegir")).click()
             // Deshacer trazo.
+            android.util.Log.w("AuraTest", "pincel 10: // El botón está al final")
             // El botón está al final del panel: se desliza el panel hasta verlo.
             repeat(8) {
                 if (device.findObject(By.text("Deshacer trazo")) != null) return@repeat
