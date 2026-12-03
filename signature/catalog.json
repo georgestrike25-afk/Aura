@@ -3,6 +3,141 @@
   "license": "",
   "collections": [
     {
+      "id": "disenos-de-autor",
+      "title": "Diseños de autor",
+      "items": [
+        {
+          "id": "los-auriculares-del-salar-1ef785043f06",
+          "title": "Los auriculares del salar",
+          "image": "photos/2112298c5055b6a7550c883e.webp",
+          "thumb": "photos/2112298c5055b6a7550c883e-thumb.webp",
+          "dhash": "210c1004083c3117919c85959f8996a08999a1899aa28aa5aa93aaaa91b5af969e9c84a89d858f7b63a484698b8069937e679472599f755a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02",
+          "includePhoto": false,
+          "studioDesign": {
+            "clock": {
+              "showClock": true,
+              "font": "THIN",
+              "customFont": "clock_yesevaone",
+              "boldHours": false,
+              "layout": "VERTICAL",
+              "showColon": false,
+              "artistic": {
+                "enabled": true,
+                "digits": {
+                  "MINUTE_TENS": {
+                    "offsetX": 0.0,
+                    "offsetY": 0.0,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 100,
+                    "brightness": 0,
+                    "color": null,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  },
+                  "MINUTE_UNITS": {
+                    "offsetX": 0.0,
+                    "offsetY": 0.0,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "rotation": 0.0,
+                    "skewX": 0.0,
+                    "opacity": 100,
+                    "brightness": 0,
+                    "color": null,
+                    "fontId": null,
+                    "material": null,
+                    "depth": "INHERIT",
+                    "intensity": 70,
+                    "locked": false,
+                    "hidden": false
+                  }
+                },
+                "order": [
+                  "HOUR_TENS",
+                  "HOUR_UNITS",
+                  "MINUTE_TENS",
+                  "MINUTE_UNITS"
+                ]
+              },
+              "elementIntensity": 70,
+              "textureScale": 50,
+              "color": -2511508,
+              "gradientColor": null,
+              "gradientAngle": 90,
+              "minutesColor": -6986425,
+              "accentColor": -2511508,
+              "opacity": 81,
+              "letterSpacing": 0.0,
+              "size": 0.41016302,
+              "centerX": 0.35447073,
+              "centerY": 0.54142576,
+              "stretchX": 1.0,
+              "stretchY": 1.0,
+              "rotation": 0.0,
+              "spread": 0.0,
+              "warp": [],
+              "material": "MINIMAL",
+              "lightAngle": 22,
+              "lightColor": -6715,
+              "lightX": 0.8800026,
+              "lightY": 0.65838313,
+              "lightGlow": 37,
+              "castShadow": 0,
+              "castLength": 40,
+              "shadow": 7,
+              "depth": 0,
+              "bevel": 22,
+              "reflection": 30,
+              "glow": 0,
+              "chameleon": 0,
+              "chameleonLift": -40,
+              "showDate": false,
+              "dateStyle": "TEXT",
+              "showWeather": false,
+              "informationMode": "PURE",
+              "informationLikeClock": false,
+              "informationStyles": {},
+              "informationArrangement": null,
+              "hourFormat": "SYSTEM",
+              "behindSubject": true
+            },
+            "frame": {
+              "zoom": 1.0,
+              "offsetX": 0.0,
+              "offsetY": 0.0
+            },
+            "atmosphere": {
+              "effect": "NONE",
+              "intensity": 50,
+              "animate": true,
+              "timeLight": false,
+              "timeLightStrength": 50,
+              "followWeather": false,
+              "enabled": true
+            },
+            "maskSettings": {
+              "inverted": false,
+              "feather": 4,
+              "threshold": 0.5,
+              "grow": 0
+            },
+            "fonts": []
+          },
+          "mask": "masks/df1ccaffacc3862d01aa7b93.png"
+        }
+      ]
+    },
+    {
       "id": "donde-el-sonido-llega",
       "title": "Donde el sonido llega",
       "items": [
