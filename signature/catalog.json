@@ -4055,6 +4055,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-30"
+        },
+        {
+          "id": "el-pajaro-del-trueno-leja-80d9106c7baa",
+          "title": "El pájaro del trueno lejano",
+          "image": "photos/a5264da7123a5f4d31450f46.webp",
+          "thumb": "photos/a5264da7123a5f4d31450f46-thumb.webp",
+          "dhash": "0101070719c3c3389d7a9e9f7ca1a17ea3a37ea3ae87aab38cafb58db0b38bad9978949f7c96ae87a3ad87a35e48545f49537257637c5e6d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-toloache-del-ahuizotl-3416e609a855",
+          "title": "El toloache del ahuízotl",
+          "image": "photos/8b8a32cd6b8b4fe3930ea793.webp",
+          "thumb": "photos/8b8a32cd6b8b4fe3930ea793-thumb.webp",
+          "dhash": "fffffd33f1f8793b4b687e36546a2c4a612340565571864661743e55663a576d4d64743648542f424f405b6d4f67773e525f293e4c2f4757",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-rana-de-la-luna-oculta-d998c0660bb4",
+          "title": "La rana de la luna oculta",
+          "image": "photos/8c22b4bd750b792bb2f9325a.webp",
+          "thumb": "photos/8c22b4bd750b792bb2f9325a-thumb.webp",
+          "dhash": "0307051ee3e4ece8ebdfd2ece1d4ece1d4e9ded1e7dbcde7dccee5dacce2d6c8b1a891948e779b9683a7a08d7a735b59553c4f4e3654513b",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-selkie-de-la-rompiente-3da8b27ffb96",
+          "title": "La selkie de la rompiente",
+          "image": "photos/18ab15bab6d102224986c012.webp",
+          "thumb": "photos/18ab15bab6d102224986c012-thumb.webp",
+          "dhash": "00015a3676761c048980779a928cab9f96b7a79b8b837a8a847e827b7370665b7f766d6a645d5b524751483c5d5344676158696056696055",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
