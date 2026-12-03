@@ -423,6 +423,11 @@ class ManagerApp:
         self.root.configure(bg=PALETTE["bg"])
         style = ttk.Style()
         style.theme_use("clam")
+        # Ventanas secundarias y listas desplegables también oscuras (si no, Windows las pinta blancas).
+        self.root.option_add("*Toplevel.background", PALETTE["bg"])
+        self.root.option_add("*TCombobox*Listbox.background", PALETTE["field"])
+        self.root.option_add("*TCombobox*Listbox.foreground", PALETTE["text"])
+        self.root.option_add("*TCombobox*Listbox.selectBackground", PALETTE["sel"])
         style.configure(".", font=(UI_FONT, 10), background=PALETTE["bg"], foreground=PALETTE["text"],
                         bordercolor="#323940", lightcolor="#323940", darkcolor="#323940",
                         troughcolor=PALETTE["panel"], arrowcolor=PALETTE["text"])
@@ -1421,7 +1426,8 @@ class ManagerApp:
         popup.transient(self.root)
         popup.grab_set()
         popup.columnconfigure(1, weight=1)
-        preview = design.photo.copy()
+        popup.configure(bg=PALETTE["bg"])
+        preview = (design.preview or design.photo).copy()  # la miniatura de la app ya trae el reloj
         preview.thumbnail((180, 390))
         image = ImageTk.PhotoImage(preview)
         art = ttk.Label(popup, image=image, padding=12)
@@ -1448,7 +1454,10 @@ class ManagerApp:
                 return
             popup.destroy()
             def done(work):
-                self.log(f"Publicado en Signature: «{work['title']}» (Con reloj).")
+                if work.get("updatedExisting"):
+                    self.log(f"La foto ya estaba publicada: le agregué el reloj a «{work['title']}» (Con reloj).")
+                else:
+                    self.log(f"Publicado en Signature: «{work['title']}» (Con reloj).")
                 self.refresh_catalog()
             self.background_job("Publicando el diseño…", lambda: phone_design.publish(self.gallery, design, name, col, photo_too), done)
         buttons = ttk.Frame(popup, padding=12)

@@ -52,6 +52,36 @@ class PhoneDesignTest(unittest.TestCase):
             self.assertEqual((1440, 3120), mask.size)
             self.assertGreater(mask.getchannel("A").getpixel((720, 2000)), 200)
 
+    def test_photo_already_published_gets_the_clock_instead_of_failing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = aura_file(folder)
+            design = phone.read(path)
+            repo = FakeRepo()
+            gallery = sync.Gallery(repo)
+            # La misma foto subida antes como fondo solo («Agregar fotos»).
+            photo = Path(folder) / "Los auriculares.png"
+            design.photo.save(photo)
+            gallery.publish([(photo, "Música")])
+            gallery.refresh()
+            before = [w for c in gallery.collections() for w in c["items"]]
+            self.assertEqual(1, len(before))
+            self.assertNotIn("studioDesign", before[0])
+            work = phone.publish(gallery, design, "Los auriculares", "Otra", also_photo=False)
+            self.assertTrue(work["updatedExisting"])
+            gallery.refresh()
+            after = [w for c in gallery.collections() for w in c["items"]]
+            self.assertEqual(1, len(after))
+            self.assertEqual(design.design, after[0]["studioDesign"])
+            self.assertTrue(after[0]["includePhoto"])  # seguía en «Solo fondo»: no se saca
+
+    def test_preview_uses_the_app_thumbnail_with_the_clock(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = aura_file(folder)
+            with zipfile.ZipFile(path, "a") as z:
+                buf = io.BytesIO(); Image.new("RGB", (300, 650), "red").save(buf, "JPEG"); z.writestr("thumb.jpg", buf.getvalue())
+            design = phone.read(path)
+            self.assertEqual((300, 650), design.preview.size)
+
     def test_phone_only_fonts_are_not_published(self):
         with tempfile.TemporaryDirectory() as folder:
             design = phone.read(aura_file(folder, user_font=True, mask=False))

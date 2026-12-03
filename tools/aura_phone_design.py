@@ -16,7 +16,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from aura_signature_publish import SIZE
+from aura_signature_publish import SIZE, dhash, same
 
 MAX_ENTRY = 60 * 1024 * 1024
 
@@ -28,6 +28,8 @@ class PhoneDesign:
     mask: Image.Image | None
     design: dict
     dropped_fonts: list[str]
+    # La miniatura que guarda la app, ya con el reloj dibujado (para la vista previa en la PC).
+    preview: Image.Image | None = None
 
 
 def read(path: Path) -> PhoneDesign:
@@ -45,6 +47,12 @@ def read(path: Path) -> PhoneDesign:
             if name in names and z.getinfo(name).file_size > MAX_ENTRY:
                 raise ValueError("El archivo es demasiado grande.")
         project = json.loads(z.read("project.json"))
+        preview = None
+        if "thumb.jpg" in names and z.getinfo("thumb.jpg").file_size <= MAX_ENTRY:
+            try:
+                preview = Image.open(io.BytesIO(z.read("thumb.jpg"))).convert("RGB")
+            except OSError:
+                preview = None
         photo = Image.open(io.BytesIO(z.read("photo.jpg")))
         photo = ImageOps.exif_transpose(photo).convert("RGB")
         mask = None
@@ -74,7 +82,7 @@ def read(path: Path) -> PhoneDesign:
         "fonts": [],
     }
     title = " ".join(str(project.get("name") or Path(path).stem).split()) or "Diseño"
-    return PhoneDesign(title, photo, mask, design, sorted(set(dropped)))
+    return PhoneDesign(title, photo, mask, design, sorted(set(dropped)), preview)
 
 
 def _mask_png(mask: Image.Image) -> bytes:
@@ -86,8 +94,29 @@ def _mask_png(mask: Image.Image) -> bytes:
     return out.getvalue()
 
 
+def existing_work(gallery, design: PhoneDesign) -> dict | None:
+    """La obra ya publicada con la misma foto (por ejemplo, subida antes con «Agregar fotos»)."""
+    mark = dhash(ImageOps.fit(design.photo, SIZE, Image.Resampling.LANCZOS))
+    for col in gallery.collections():
+        for item in col["items"]:
+            if item.get("dhash") and same(mark, item["dhash"]):
+                return item
+    return None
+
+
 def publish(gallery, design: PhoneDesign, title: str, collection: str, also_photo: bool = True) -> dict:
-    """Publica el diseño en Signature («Con reloj»; con [also_photo], la foto también en «Solo fondo»)."""
+    """Publica el diseño en Signature («Con reloj»; con [also_photo], la foto también en «Solo fondo»).
+
+    Si la foto ya estaba publicada, no se repite: se le agrega el reloj a esa obra (queda en su colección y,
+    si ya se veía en «Solo fondo», se sigue viendo)."""
+    found = existing_work(gallery, design)
+    if found is not None:
+        work = gallery.publish_design(
+            title, collection, work_id=found["id"], design=design.design,
+            include_photo=bool(found.get("includePhoto", True)) or also_photo,
+            mask_png=_mask_png(design.mask) if design.mask is not None else None,
+        )
+        return dict(work, updatedExisting=True)
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / (title.replace("/", "-").replace("\\", "-") + ".png")
         # La foto se recorta igual que al publicar (proporción de la pantalla) y la máscara igual.
