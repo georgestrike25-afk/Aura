@@ -47,36 +47,6 @@
           "added": "2026-12-02"
         },
         {
-          "id": "el-arpa-del-hayedo-a1526aa8955a",
-          "title": "El arpa del hayedo",
-          "image": "photos/9ff4c50837f1bb01f8b6e70a.webp",
-          "thumb": "photos/9ff4c50837f1bb01f8b6e70a-thumb.webp",
-          "dhash": "3b7f3e272f2b3337677d806d8b8e5a7e884f7788708b94748d996585944d7588516b75647077646e7348657343413e4d463f4846423b403e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-metronomo-de-la-estepa-cc8a759d77cf",
-          "title": "El metrónomo de la estepa",
-          "image": "photos/32c1e0e080a06a5b290d463b.webp",
-          "thumb": "photos/32c1e0e080a06a5b290d463b-thumb.webp",
-          "dhash": "8da50311a466c37087589a86579a855699845598996baa9a6baa9c6dac9c6dad7c59746e4d657f5b757e5b75533b494d3640563f455b4345",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-organo-del-canon-5deb83bf01c0",
-          "title": "El órgano del cañón",
-          "image": "photos/75dddf77fc5346038c3a52ae.webp",
-          "thumb": "photos/75dddf77fc5346038c3a52ae-thumb.webp",
-          "dhash": "61dffce88eb87b07a46f4c925c3c8956377b4d319c6d4e84573a724a306a442c805d45825e4575543d6e4e3b97755ea0795f9e775e8f6c57",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
           "id": "el-microfono-del-geiser-cd9de7febe27",
           "title": "El micrófono del géiser",
           "image": "photos/00eb190c32185510b04df3b3.webp",
@@ -97,31 +67,11 @@
           "added": "2026-12-02"
         },
         {
-          "id": "la-partitura-del-pedregal-05d7b19fc5b5",
-          "title": "La partitura del pedregal",
-          "image": "photos/d7f6e9c892e932294be710fd.webp",
-          "thumb": "photos/d7f6e9c892e932294be710fd-thumb.webp",
-          "dhash": "102718f8430bc8d3ede0d3eee0d3e9dbcdeee0d2d2c8bec6baada79989cabba98a8175988b7c9d8e7b96856e625643685b4a71624d74644e",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
           "id": "la-pua-de-la-quebrada-sec-13eb7d0b5f36",
           "title": "La púa de la quebrada seca",
           "image": "photos/632dd75177483add8c02d14f.webp",
           "thumb": "photos/632dd75177483add8c02d14f-thumb.webp",
           "dhash": "fffff5e51898c4c5b37d8ba974849d6b7c926579a0737c9a6f7b9369778f66738666678b696f855665956e74654d516c5156825f658a696c",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-afinador-de-la-duna-462269f2d4d0",
-          "title": "El afinador de la duna",
-          "image": "photos/5da84a878e3a5cb66d8ff167.webp",
-          "thumb": "photos/5da84a878e3a5cb66d8ff167-thumb.webp",
-          "dhash": "010000100c12b3f8bca6c6bca6c6bda6c7bda6c7ccb0c9cdb0c8cdafc8cdafc8cdadbccba9b8caa9b8d0adbeac8f899e7f79997a77ad8d8c",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
