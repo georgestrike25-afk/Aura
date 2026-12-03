@@ -3436,7 +3436,213 @@
           "dhash": "ffffff3f1f13106d61869d4565792f4b5d223f50597d934f6e8335536526445738586b425866384f5e2d4c5f2843522d424e273c48243f4f",
           "width": 1440,
           "height": 3120,
-          "added": "2026-11-30"
+          "added": "2026-11-30",
+          "includePhoto": true,
+          "studioDesign": {
+            "clock": {
+              "showClock": true,
+              "font": "THIN",
+              "customFont": "clock_bebas",
+              "boldHours": false,
+              "layout": "HORIZONTAL",
+              "showColon": false,
+              "artistic": {
+                "enabled": true,
+                "digits": {},
+                "order": [
+                  "HOUR_TENS",
+                  "HOUR_UNITS",
+                  "MINUTE_TENS",
+                  "MINUTE_UNITS"
+                ]
+              },
+              "elementIntensity": 100,
+              "textureScale": 100,
+              "color": -15657960,
+              "gradientColor": null,
+              "gradientAngle": 90,
+              "minutesColor": null,
+              "accentColor": -14269613,
+              "opacity": 100,
+              "letterSpacing": 0.0,
+              "size": 0.37672937,
+              "centerX": 0.5,
+              "centerY": 0.5,
+              "stretchX": 1.0,
+              "stretchY": 1.6100888,
+              "rotation": 0.0,
+              "spread": 0.0,
+              "warp": [],
+              "material": "MINIMAL",
+              "lightAngle": 240,
+              "lightColor": -1,
+              "lightX": 0.242453,
+              "lightY": 0.2961449,
+              "lightGlow": 61,
+              "castShadow": 0,
+              "castLength": 40,
+              "shadow": 30,
+              "depth": 0,
+              "bevel": 25,
+              "reflection": 30,
+              "glow": 0,
+              "chameleon": 85,
+              "chameleonLift": 2,
+              "showDate": false,
+              "dateStyle": "TEXT",
+              "showWeather": false,
+              "informationMode": "ESSENTIAL",
+              "informationLikeClock": false,
+              "informationStyles": {},
+              "informationArrangement": {
+                "set": "CAPTION",
+                "automatic": false,
+                "styles": {
+                  "ESSENTIAL": {
+                    "DATE": {
+                      "x": 0.09377438,
+                      "y": 0.34359765,
+                      "size": 0.03276082,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.58,
+                      "systemFont": "SERIF"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.65530545,
+                      "y": 0.3459743,
+                      "size": 0.058,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.22,
+                      "systemFont": "LIGHT"
+                    }
+                  },
+                  "AMBIENT": {
+                    "TEMPERATURE": {
+                      "x": 0.08,
+                      "y": 0.885,
+                      "size": 0.1,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.35,
+                      "systemFont": "LIGHT"
+                    },
+                    "CONDITION": {
+                      "x": 0.08,
+                      "y": 0.916,
+                      "size": 0.043,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.7,
+                      "systemFont": "REGULAR"
+                    }
+                  },
+                  "FULL": {
+                    "LOCATION": {
+                      "x": 0.075,
+                      "y": 0.88,
+                      "size": 0.075,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.51,
+                      "systemFont": "SERIF"
+                    },
+                    "DATE": {
+                      "x": 0.075,
+                      "y": 0.908,
+                      "size": 0.04,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "START",
+                      "maxWidth": 0.56,
+                      "systemFont": "REGULAR"
+                    },
+                    "TEMPERATURE": {
+                      "x": 0.93,
+                      "y": 0.88,
+                      "size": 0.095,
+                      "fontId": null,
+                      "color": -929630,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.25,
+                      "systemFont": "LIGHT"
+                    },
+                    "RANGE": {
+                      "x": 0.93,
+                      "y": 0.908,
+                      "size": 0.042,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "END",
+                      "maxWidth": 0.28,
+                      "systemFont": "REGULAR"
+                    }
+                  },
+                  "ORIGINAL": {
+                    "CAPTION": {
+                      "x": 0.5,
+                      "y": 0.92,
+                      "size": 0.04,
+                      "fontId": null,
+                      "color": -593954,
+                      "opacity": 98,
+                      "visible": true,
+                      "alignment": "CENTER",
+                      "maxWidth": 0.86,
+                      "systemFont": "REGULAR"
+                    }
+                  }
+                }
+              },
+              "hourFormat": "SYSTEM",
+              "behindSubject": true,
+              "paint": []
+            },
+            "frame": {
+              "zoom": 1.0,
+              "offsetX": 0.0,
+              "offsetY": 0.0
+            },
+            "atmosphere": {
+              "effect": "NONE",
+              "intensity": 50,
+              "animate": true,
+              "timeLight": false,
+              "timeLightStrength": 50,
+              "followWeather": false,
+              "enabled": true
+            },
+            "maskSettings": {
+              "inverted": false,
+              "feather": 4,
+              "threshold": 0.5,
+              "grow": 0
+            },
+            "fonts": []
+          },
+          "mask": "masks/c356f90c58cad79d27e19998.png"
         },
         {
           "id": "la-lengua-de-la-arcilla-ebb2e5acf417",
