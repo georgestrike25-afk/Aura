@@ -271,6 +271,36 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-buho-de-la-medianoche-e6ffdd08b07c",
+          "title": "El búho de la medianoche",
+          "image": "photos/da0ede9b715cc6215d8b3648.webp",
+          "thumb": "photos/da0ede9b715cc6215d8b3648-thumb.webp",
+          "dhash": "04132707272707020000000101010b0f120b0e110000000305071f2a33171d2100000004050717202810151a000000020303090e13070a0d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-brasa-en-el-campo-negr-f358efb94ef4",
+          "title": "La brasa en el campo negro",
+          "image": "photos/32135089858b169a54ad3368.webp",
+          "thumb": "photos/32135089858b169a54ad3368-thumb.webp",
+          "dhash": "00000000002167c70000000000000000000000000000000000000000000000000602010402010502020502020a05030a05031006040a0503",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-pianista-entre-sombras-3ae99c142596",
+          "title": "La pianista entre sombras",
+          "image": "photos/8a98d608e455f723ca548ef3.webp",
+          "thumb": "photos/8a98d608e455f723ca548ef3-thumb.webp",
+          "dhash": "10001838e6d8f4e20000000000000000000000000e08031911090302010000000f08010906020202010201000c0601030201020201050301",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
