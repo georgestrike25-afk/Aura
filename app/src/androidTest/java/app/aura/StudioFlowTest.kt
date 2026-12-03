@@ -780,7 +780,13 @@ class StudioFlowTest {
             device.takeScreenshot(File(out, "studio_paleta.png"))
             device.findObject(By.text("Elegir")).click()
             // Deshacer trazo.
-            device.findObject(By.text("Deshacer trazo")).click()
+            // El botón está al final del panel: se desliza el panel hasta verlo.
+            repeat(8) {
+                if (device.findObject(By.text("Deshacer trazo")) != null) return@repeat
+                device.swipe(device.displayWidth / 2, device.displayHeight * 9 / 10, device.displayWidth / 2, device.displayHeight * 7 / 10, 15)
+                device.waitForIdle()
+            }
+            device.wait(Until.findObject(By.text("Deshacer trazo")), 5_000)!!.click()
             withTimeout(10_000) { while (model.current!!.design.paint.size != 2) delay(25) }
         } finally {
             scenario.close()

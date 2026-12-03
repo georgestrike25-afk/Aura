@@ -67,7 +67,7 @@ class AppScreensTest {
 
     /** Baja por la pantalla hasta ver la obra (la fila «Nuevas» de arriba puede empujarla hacia abajo). */
     private fun findDesc(desc: String): androidx.test.uiautomator.UiObject2? {
-        repeat(40) {
+        repeat(70) {
             // Por la imagen o por el título de abajo (la imagen puede no haber cargado todavía).
             (device.findObject(By.desc(desc)) ?: device.findObject(By.text(desc)))?.let { return it }
             device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 3, 25)
@@ -226,12 +226,19 @@ class AppScreensTest {
             // Buscador (al final: el teclado queda abierto): con el nombre de una obra quedan solo las que coinciden.
             val searched = repo.cached().flatMap { it.items }.firstOrNull()?.work?.title
             if (searched != null) {
-                device.findObject(By.text("Buscar por nombre"))?.click()
-                device.findObject(By.clazz("android.widget.EditText"))?.text = searched
-                // La miniatura es alta: con el teclado abierto el nombre puede quedar tapado. Se cierra el teclado.
-                device.wait(Until.findObject(By.text(searched)), 3_000)
-                if (device.findObject(By.text(searched)) == null) { device.pressBack(); device.waitForIdle() }
-                val found = device.wait(Until.findObject(By.text(searched)), 10_000) ?: device.findObject(By.desc(searched))
+                // Después de borrar, la lista puede haber quedado abajo: se vuelve arriba hasta ver el buscador.
+                repeat(40) {
+                    if (device.findObject(By.clazz("android.widget.EditText")) != null) return@repeat
+                    device.swipe(device.displayWidth / 2, device.displayHeight / 3, device.displayWidth / 2, device.displayHeight * 3 / 4, 15)
+                    device.waitForIdle()
+                }
+                val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 5_000)
+                assertNotNull("No aparece el buscador", field)
+                field.click()
+                field.text = searched
+                // Vale el título o la imagen (con el teclado abierto el título puede quedar tapado).
+                val found = device.wait(Until.findObject(By.desc(searched)), 10_000)
+                    ?: device.findObjects(By.text(searched)).firstOrNull { it.className != "android.widget.EditText" }
                 if (found == null) shot("signature_search_fallo")
                 assertNotNull("El buscador no encontró «$searched»", found)
                 shot("signature_search")
