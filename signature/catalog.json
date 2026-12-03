@@ -7,31 +7,11 @@
       "title": "Donde el sonido llega",
       "items": [
         {
-          "id": "el-piano-sobre-la-nube-0064011ad5b1",
-          "title": "El piano sobre la nube",
-          "image": "photos/3ec340482fcd3b605e5ad243.webp",
-          "thumb": "photos/3ec340482fcd3b605e5ad243-thumb.webp",
-          "dhash": "fcfffdfff978fe0d9771988b68907f5f867b5d84b185a5a0799d906d918d698fcb93a1a777887c576a916a89a87686a070858d647f876280",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
           "id": "el-surco-de-la-bajamar-4f1eba6f3ef0",
           "title": "El surco de la bajamar",
           "image": "photos/628f848f9f8066aa037136a9.webp",
           "thumb": "photos/628f848f9f8066aa037136a9-thumb.webp",
           "dhash": "ffff7f3fbf3f37397f9fa2668d96527a86446b775078814c7580426b783a626f3a555938565c2f4f5827464f31352f32383327312e1f2d2c",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-violonchelo-de-la-cant-4b65088aaa48",
-          "title": "El violonchelo de la cantera invertida",
-          "image": "photos/4b2060ed5d260ba25179b635.webp",
-          "thumb": "photos/4b2060ed5d260ba25179b635-thumb.webp",
-          "dhash": "ffff7f1f1b3b7b3f775d4545382c2d251e1e1a1556483a564536362d24231f1b463c326145314131232e2922463b304c3d2e3e3328332c23",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
@@ -62,16 +42,6 @@
           "image": "photos/e42c32eecaac3b3611131577.webp",
           "thumb": "photos/e42c32eecaac3b3611131577-thumb.webp",
           "dhash": "18fcbeb6780a1c78363e24323a212c301b3e3923394127373e2430351f413d273a4026494830453c29493e2b4d422f5f503b4d412f4d4230",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "el-tambor-de-la-planicie--d2d87a392427",
-          "title": "El tambor de la planicie helada",
-          "image": "photos/7b684d656c5b372f25df9984.webp",
-          "thumb": "photos/7b684d656c5b372f25df9984-thumb.webp",
-          "dhash": "fffff30f1be6ce4bc09bcebc98cdb996ccb693cabd9cb7c3a2c0bc9ab9b18fac62555b675b64705c5f5e50554f3e3a4b3f41524241473d40",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
@@ -187,16 +157,6 @@
           "added": "2026-12-02"
         },
         {
-          "id": "la-batuta-del-ventisquero-a542a1736d6e",
-          "title": "La batuta del ventisquero",
-          "image": "photos/5f57b7512ed478f337342648.webp",
-          "thumb": "photos/5f57b7512ed478f337342648-thumb.webp",
-          "dhash": "003430070f0fb2326e7f937281937887987b8c9e7385978493a38d9bab8393a44d596362707b6878854d5d6b414c56424a514c525954595d",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
           "id": "la-caja-musical-de-la-gru-dd6fcab538ff",
           "title": "La caja musical de la gruta de lava",
           "image": "photos/b0e5f8f24cc50fbb1d649516.webp",
@@ -215,6 +175,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-arco-de-la-lengua-de-h-11be9078ae3b",
+          "title": "El arco de la lengua de hielo",
+          "image": "photos/81f8513fc29dfd5c96671285.webp",
+          "thumb": "photos/81f8513fc29dfd5c96671285-thumb.webp",
+          "dhash": "12132721247713925f788c647c90657d91637d92667f936a81946d85996d869b607b91607b8f648196638298384c5a435968465f6f425f72",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-disco-de-la-laguna-sec-b7b40a066c69",
+          "title": "El disco de la laguna seca",
+          "image": "photos/cb39cbb6eef7f502009a0e26.webp",
+          "thumb": "photos/cb39cbb6eef7f502009a0e26-thumb.webp",
+          "dhash": "0e272c0738ecc721af89adaf89adae88acad87abaf89aab08aacaf89abae88aa916a8086637776576a7a596c7551617b5767886271865f70",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-parlante-de-la-isla-de-19f3951873d2",
+          "title": "El parlante de la isla de mareas",
+          "image": "photos/996034a3f7671ca4ff151e93.webp",
+          "thumb": "photos/996034a3f7671ca4ff151e93-thumb.webp",
+          "dhash": "01010028f0f0c949d0c8c2d2cac4d5cdc6d5cdc7cbc3bdc7bdb5c8bfb6d1c9c1b5a99e806f5b806f5bbbb0a37365545d4b34614f39817361",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-armonica-del-bosque-de-0ad470e6231c",
+          "title": "La armónica del bosque de niebla",
+          "image": "photos/52e492fce58a023bea5c94d6.webp",
+          "thumb": "photos/52e492fce58a023bea5c94d6-thumb.webp",
+          "dhash": "f3e767f3efecfaf8797f5d6566457b7d616c6f4a7b815f686a4667684555532d74795658512d5247245343287479574c432a332c133f3914",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
@@ -228,16 +228,6 @@
           "image": "photos/0b93e5b173e3bd2d0c4dfe2e.webp",
           "thumb": "photos/0b93e5b173e3bd2d0c4dfe2e-thumb.webp",
           "dhash": "0008000c1e1e3d370000000000000000000000000101010807070403040000000a08082a2122100e0e010101241c1d292122110f0f0b0a0a",
-          "width": 1440,
-          "height": 3120,
-          "added": "2026-12-02"
-        },
-        {
-          "id": "la-bailarina-de-la-ultima-a9fa1efb26cf",
-          "title": "La bailarina de la última luz",
-          "image": "photos/ea64ddc98c27f2324f7483d0.webp",
-          "thumb": "photos/ea64ddc98c27f2324f7483d0-thumb.webp",
-          "dhash": "08100c0616062d0f0101010201010201010101010201010905030b06040201010202010805030a0603020201030201050302060402030201",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
@@ -278,6 +268,36 @@
           "image": "photos/ee7bf6bf1fb031922455a905.webp",
           "thumb": "photos/ee7bf6bf1fb031922455a905-thumb.webp",
           "dhash": "0019150000000000010101040202010101010100020101040203010101010100000000000000000000000000000000000000000000000000",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-buho-de-la-medianoche-e6ffdd08b07c",
+          "title": "El búho de la medianoche",
+          "image": "photos/da0ede9b715cc6215d8b3648.webp",
+          "thumb": "photos/da0ede9b715cc6215d8b3648-thumb.webp",
+          "dhash": "04132707272707020000000101010b0f120b0e110000000305071f2a33171d2100000004050717202810151a000000020303090e13070a0d",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-brasa-en-el-campo-negr-f358efb94ef4",
+          "title": "La brasa en el campo negro",
+          "image": "photos/32135089858b169a54ad3368.webp",
+          "thumb": "photos/32135089858b169a54ad3368-thumb.webp",
+          "dhash": "00000000002167c70000000000000000000000000000000000000000000000000602010402010502020502020a05030a05031006040a0503",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-pianista-entre-sombras-3ae99c142596",
+          "title": "La pianista entre sombras",
+          "image": "photos/8a98d608e455f723ca548ef3.webp",
+          "thumb": "photos/8a98d608e455f723ca548ef3-thumb.webp",
+          "dhash": "10001838e6d8f4e20000000000000000000000000e08031911090302010000000f08010906020202010201000c0601030201020201050301",
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
