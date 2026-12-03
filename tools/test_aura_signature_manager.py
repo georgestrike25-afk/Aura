@@ -289,3 +289,22 @@ class RealThumbnailsTest(unittest.TestCase):
             for wid in ("a", "b"):
                 self.assertTrue(app.cards[wid].find_withtag("thumb"))
                 self.assertEqual("image", app.cards[wid].type(app.cards[wid].find_withtag("thumb")[0]))
+
+    def test_designs_published_from_this_pc_show_the_clock_preview(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = tk.Tk()
+            self.addCleanup(root.destroy)
+            with (
+                patch.object(manager, "data_dir", return_value=Path(folder)),
+                patch.object(manager.ManagerApp, "_connect"),
+                patch.object(manager, "pystray", None),
+            ):
+                app = manager.ManagerApp(root)
+            app.cache.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (1080, 2340), "#000000").save(app.cache / "a.jpg")
+            item = {"id": "a", "title": "Con reloj", "thumb": "a.jpg", "studioDesign": {"clock": {}}}
+            app._save_design_preview("a", Image.new("RGB", (360, 780), "#ff0000"))
+            image = app._thumb_image(item)
+            self.assertIsNotNone(image)
+            r, g, b = (int(v) for v in root.tk.call(str(image), "get", 50, 50))
+            self.assertGreater(r, 200)  # la miniatura de la app (roja), no la foto sola (negra)

@@ -1113,12 +1113,30 @@ class ManagerApp:
                 if (query in group["title"].casefold() or query in item["title"].casefold())
                 and (not designs_only or item.get("studioDesign") or item.get("recommendedDesign"))]
 
+    def _design_preview_path(self, work_id: str) -> Path:
+        return self.cache / "con-reloj" / f"{work_id}.jpg"
+
+    def _save_design_preview(self, work_id: str, preview) -> None:
+        """Guarda la miniatura con el reloj que trae el .aura (la PC no dibuja relojes: se ve la de la app)."""
+        if preview is None:
+            return
+        try:
+            path = self._design_preview_path(work_id)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            preview.convert("RGB").save(path, "JPEG", quality=88)
+            # Que se vuelva a armar la miniatura de esa obra con el reloj.
+            self.images = {k: v for k, v in self.images.items() if k[0] != str(path)}
+        except OSError:
+            pass
+
     def _thumb_image(self, item: dict, size=None) -> ImageTk.PhotoImage | None:
         size = size or self.thumb_size
-        key = (item["thumb"], size)
+        path = self.cache / item["thumb"]
+        if item.get("studioDesign") and self._design_preview_path(item["id"]).exists():
+            path = self._design_preview_path(item["id"])  # con el reloj, tal como se ve en el celular
+        key = (str(path), size)
         if key in self.images:
             return self.images[key]
-        path = self.cache / item["thumb"]
         try:
             with Image.open(path) as source:
                 source.draft("RGB", (size[0] * 2, size[1] * 2))  # JPEG: decodifica ya achicada (mucho más rápido)
@@ -1462,7 +1480,11 @@ class ManagerApp:
                 else:
                     self.log(f"Publicado en Signature: «{work['title']}» (Con reloj).")
                 self.refresh_catalog()
-            self.background_job("Publicando el diseño…", lambda: phone_design.publish(self.gallery, design, name, col, photo_too), done)
+            def execute():
+                work = phone_design.publish(self.gallery, design, name, col, photo_too)
+                self._save_design_preview(work["id"], design.preview)
+                return work
+            self.background_job("Publicando el diseño…", execute, done)
         buttons = ttk.Frame(popup, padding=12)
         buttons.grid(row=6, column=1, sticky="e")
         ttk.Button(buttons, text="Cancelar", command=popup.destroy).pack(side="right")
