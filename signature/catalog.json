@@ -301,6 +301,16 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-12-02"
+        },
+        {
+          "id": "el-cuenco-de-la-ultima-go-6eb29593a392",
+          "title": "El cuenco de la última gota",
+          "image": "photos/16e3cdc988b6c003a7b53961.webp",
+          "thumb": "photos/16e3cdc988b6c003a7b53961-thumb.webp",
+          "dhash": "0000000000414cf1000000000000000000000000000000000000000000000000050605030403030504040504131a15090c09080c09101712",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
