@@ -744,6 +744,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-26"
+        },
+        {
+          "id": "el-baobab-de-la-primera-l-02efc64f9b31",
+          "title": "El baobab de la primera lluvia",
+          "image": "photos/29e0dc5314aa44c82c55c9ee.webp",
+          "thumb": "photos/29e0dc5314aa44c82c55c9ee-thumb.webp",
+          "dhash": "f63904d0e0616397777e8670777e696f766c727a686e70696b666c6f67767b7c60635b584d3c695a487272675c4a2d5e4628684d345d4a2e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-cipres-de-los-anos-sec-d1df7260fa4b",
+          "title": "El ciprés de los años secos",
+          "image": "photos/6caa4afb4b6429e9d77cabc5.webp",
+          "thumb": "photos/6caa4afb4b6429e9d77cabc5-thumb.webp",
+          "dhash": "10333333323210327891aa768fa37f96aa90a7c0627e93546d7c627a88819bb4506a7b3f56614d636f708ba24e5c5e4b5a5c4e5e63556973",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-manglar-de-las-raices--29a9d93dcc48",
+          "title": "El manglar de las raíces vivas",
+          "image": "photos/e02a6dd0b457dd77d4416421.webp",
+          "thumb": "photos/e02a6dd0b457dd77d4416421-thumb.webp",
+          "dhash": "fcfcfb7d7e3ffa7a95a3896f7b4e4f552644491e97a58e798660545b2f46432592a08b87947b6d7055554831828d776f715852482e463822",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-lenga-de-la-linea-de-n-a5c54bba9c35",
+          "title": "La lenga de la línea de nieve",
+          "image": "photos/8583cdf139fbd4dc8c39cb1d.webp",
+          "thumb": "photos/8583cdf139fbd4dc8c39cb1d-thumb.webp",
+          "dhash": "04011eece0669599b199c3b39ac3b49bc4b49bc4cca4c0c49ab2b88da0c396aab2868f9c7478a5818bb5909f6c4d436c50496d55576c585e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
