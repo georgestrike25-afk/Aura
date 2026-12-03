@@ -56,4 +56,6 @@ El SMN no sirve: el servicio público da 503 y el nuevo exige clave (probado 15/
 ## Pendiente / conocido
 - Confirmar en un S24+ real la sincronización del fondo animado y que no haya parpadeo negro.
 - La segmentación automática de ML Kit no está disponible en el emulador (se usa el modo manual).
+- El emulador de la CI (swiftshader) a veces se cuelga y se cierra al abrir el cuadro «Paleta de colores»; la prueba del pincel no lo abre.
+- Cambios en `tools/` (gestor de PC) NO llevan `[skip ci]`: si no, no se compila el .exe (pasó el 03/12/2026).
 - Docs detallados en `docs/` (DISENO, WIDGETS, STUDIO, COMPILACION, PRUEBAS, PERMISOS_Y_LICENCIAS).
