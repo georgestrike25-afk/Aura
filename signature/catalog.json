@@ -4517,6 +4517,46 @@
           "width": 1440,
           "height": 3120,
           "added": "2026-11-30"
+        },
+        {
+          "id": "el-baston-de-las-idas-04b66bbb3003",
+          "title": "El bastón de las idas",
+          "image": "photos/250a0b150344ae874e0c6c07.webp",
+          "thumb": "photos/250a0b150344ae874e0c6c07-thumb.webp",
+          "dhash": "fff1f37b7b391d1d57697446535b343f46313f485769734b585f38464e37475141515b45525a39474f374650495054565a5c474d513f484e",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-carrete-de-la-ultima-f-96e99792beef",
+          "title": "El carrete de la última función",
+          "image": "photos/e0cc741858a04711edc3124c.webp",
+          "thumb": "photos/e0cc741858a04711edc3124c-thumb.webp",
+          "dhash": "fff0ccf4dcd4785bd0bea7b3a18ba2937ea0907cb7a58d8b7b667a6d5b887a6692826d5e5242453e325f55469786738576636d6050726555",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "el-dedal-de-los-remiendos-1b35c60b61da",
+          "title": "El dedal de los remiendos",
+          "image": "photos/04abd647a4941ddcca40e3b4.webp",
+          "thumb": "photos/04abd647a4941ddcca40e3b4-thumb.webp",
+          "dhash": "ffffffffffededff98656c895760744650643944a36f759461697d4d56683d47956567895b5d73494c6039407b554a734e435e3f344b2f2a",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
+        },
+        {
+          "id": "la-tetera-de-las-visitas-6edf4a08e8b2",
+          "title": "La tetera de las visitas",
+          "image": "photos/da9ab41e02b3b4b15da6b9ea.webp",
+          "thumb": "photos/da9ab41e02b3b4b15da6b9ea-thumb.webp",
+          "dhash": "ffffffebe370795c7a7c576265435454334543247e805a696a476b6543575030717250645e3e7a68477e6a4853553854492d3d331d5f5035",
+          "width": 1440,
+          "height": 3120,
+          "added": "2026-12-02"
         }
       ]
     },
