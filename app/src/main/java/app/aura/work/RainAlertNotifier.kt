@@ -83,6 +83,9 @@ object RainAlertNotifier {
     fun notify(context: Context, window: RainWindow, place: String, zone: ZoneId, is24: Boolean): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return false
         if (Build.VERSION.SDK_INT >= 26) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, "Aviso de lluvia", NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -107,7 +110,12 @@ object RainAlertNotifier {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setTimeoutAfter(TimeUnit.HOURS.toMillis(3))
             .build()
-        return runCatching { manager.notify(NOTIFICATION_ID, notification); true }.getOrDefault(false)
+        return try {
+            manager.notify(NOTIFICATION_ID, notification)
+            true
+        } catch (e: SecurityException) {
+            false
+        }
     }
 }
 
