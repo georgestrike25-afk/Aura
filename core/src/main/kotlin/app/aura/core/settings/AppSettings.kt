@@ -28,6 +28,8 @@ data class AppSettings(
     val providerId: String = "met-norway",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val onboardingDone: Boolean = false,
+    /** Notificación unas 2 h antes de que empiece a llover (≥ 50 %). */
+    val rainAlert: Boolean = false,
 ) {
     val activePlace: Place?
         get() = when (locationMode) {

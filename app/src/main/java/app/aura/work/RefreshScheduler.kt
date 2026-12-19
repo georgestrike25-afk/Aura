@@ -64,6 +64,8 @@ class WeatherRefreshWorker(context: Context, params: WorkerParameters) : Corouti
         val result = app.weather.refresh(manual = inputData.getBoolean(KEY_MANUAL, false))
         // Siempre se re-renderiza: aunque no haya datos nuevos, la antigüedad mostrada cambia.
         app.widgets.updateAll()
+        // Aviso de lluvia (si está activado): con el pronóstico nuevo decide si avisa o cuándo volver a mirar.
+        runCatching { RainAlertNotifier.check(applicationContext) }
         return when (result) {
             is RefreshResult.Failed -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
             else -> Result.success()

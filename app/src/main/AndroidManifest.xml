@@ -3,6 +3,8 @@
 
     <!-- Descarga de datos meteorológicos y búsqueda de ciudades. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Aviso de lluvia (solo si se activa en Ajustes). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- WorkManager espera a tener red antes de actualizar. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Opcional: solo si el usuario elige "Ubicación del dispositivo". Precisión aproximada; nunca en segundo plano. -->

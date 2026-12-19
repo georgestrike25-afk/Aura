@@ -47,6 +47,30 @@ import app.aura.ui.theme.Aura
 fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack: (() -> Unit)? = null) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // Aviso de lluvia: en Android 13+ hace falta el permiso de notificaciones.
+    var rainAlertMessage by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    fun enableRainAlert() {
+        rainAlertMessage = null
+        viewModel.updateSettings { it.copy(rainAlert = true) }
+        app.aura.work.RainAlertNotifier.checkSoon(context)
+    }
+    val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) enableRainAlert()
+        else rainAlertMessage = "Sin permiso de notificaciones Aura no puede avisarte. Activalo en Ajustes del teléfono → Apps → Aura → Notificaciones."
+    }
+    fun rainAlertOn() {
+        val needs = android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needs) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS) else enableRainAlert()
+    }
+    fun rainAlertOff() {
+        rainAlertMessage = null
+        viewModel.updateSettings { it.copy(rainAlert = false) }
+        app.aura.work.RainAlertNotifier.cancel(context)
+    }
     var confirmClear by remember { mutableStateOf(false) }
     val provider = MetNorwayWeatherProvider.INFO
 
@@ -82,6 +106,19 @@ fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack:
         )
         LabeledRow("Solo con Wi-Fi", supporting = "Evita usar datos móviles en segundo plano") {
             Switch(settings.wifiOnly, { v -> viewModel.updateSettings { it.copy(wifiOnly = v) } })
+        }
+
+        SectionTitle("Avisos")
+        AuraCard(padding = 16) {
+            LabeledRow("Aviso de lluvia", supporting = "Te avisa unas 2 h antes de que empiece a llover") {
+                Switch(settings.rainAlert, { v -> if (v) rainAlertOn() else rainAlertOff() })
+            }
+            Text(
+                "Una notificación por tanda de lluvia, cuando la probabilidad es del 50 % o más. Usa el pronóstico " +
+                    "de la ciudad elegida; Android puede demorarla unos minutos para cuidar la batería.",
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
+            )
+            rainAlertMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp)) }
         }
 
         SectionTitle("Ubicación")
