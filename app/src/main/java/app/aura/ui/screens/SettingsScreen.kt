@@ -114,8 +114,8 @@ fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack:
                 Switch(settings.rainAlert, { v -> if (v) rainAlertOn() else rainAlertOff() })
             }
             Text(
-                "Una notificación por tanda de lluvia, cuando la probabilidad es del 50 % o más. Donde el pronóstico no da " +
-                    "probabilidad (Argentina, por ejemplo), avisa si se esperan al menos 0,5 mm. Usa la ciudad elegida; " +
+                "Una notificación por tanda de lluvia, cuando la probabilidad es del 50 % o más (si no se pudo obtener la " +
+                    "probabilidad, cuando se esperan al menos 0,5 mm). Usa la ciudad elegida; " +
                     "Android puede demorarla unos minutos para cuidar la batería.",
                 style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
             )
@@ -143,6 +143,14 @@ fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack:
             TextButton(onClick = {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(provider.attributionUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }) { Text("api.met.no") }
+            val chance = app.aura.core.openmeteo.OpenMeteoWeatherProvider.INFO
+            Text(
+                "Probabilidad de lluvia: ${chance.attribution}, donde MET Norway no la da (fuera del norte de Europa).",
+                style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
+            )
+            TextButton(onClick = {
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(chance.attributionUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }) { Text("open-meteo.com") }
         }
         Spacer(Modifier.height(10.dp))
         AuraCard(padding = 16) {

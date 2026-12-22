@@ -333,7 +333,7 @@ private fun HourlyStrip(snap: WeatherSnapshot, nowSec: Long, unit: app.aura.core
                         if (s.sunEvent != null) {
                             Text(if (s.sunEvent) "Amanecer" else "Atardecer", color = Color(0xFFFFC857), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         } else {
-                            RainChip(s.pop, s.mm)
+                            RainChip(s.pop, s.mm, mmBelow = true)
                         }
                     }
                 }
@@ -370,19 +370,27 @@ private fun HourlyStrip(snap: WeatherSnapshot, nowSec: Long, unit: app.aura.core
     }
 }
 
-/** Probabilidad de lluvia; si el pronóstico no la trae (MET Norway fuera de Escandinavia), los milímetros. */
+/**
+ * Probabilidad de lluvia; si el pronóstico no la trae, los milímetros. Con [mmBelow] (franja por hora) y lluvia
+ * prevista, los mm van debajo del %.
+ */
 @Composable
-private fun RainChip(pop: Int?, mm: Double? = null) {
+private fun RainChip(pop: Int?, mm: Double? = null, mmBelow: Boolean = false) {
     val wet = (pop ?: 0) >= WeatherInsights.RAIN_THRESHOLD || (pop == null && (mm ?: 0.0) >= 0.2)
     val text = when {
         pop != null -> "$pop %"
         mm != null -> if (mm >= 0.1) "%.1f mm".format(mm) else "0 mm"
         else -> "–"
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Drop(10.dp, if (wet) RainBlue else Soft)
-        Spacer(Modifier.width(3.dp))
-        Text(text, color = if (wet) RainBlue else Soft, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Drop(10.dp, if (wet) RainBlue else Soft)
+            Spacer(Modifier.width(3.dp))
+            Text(text, color = if (wet) RainBlue else Soft, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        }
+        if (mmBelow && pop != null && mm != null && mm >= 0.1) {
+            Text("%.1f mm".format(mm), color = RainBlue, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        }
     }
 }
 

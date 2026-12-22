@@ -37,7 +37,8 @@ class AppContainer(context: Context) {
     private val http = UrlConnectionHttpClient(userAgent = "Aura/${BuildConfig.VERSION_NAME} (Android; github.com/georgestrike25-afk/Aura)")
 
     // MET Norway pide identificar la app en el User-Agent (nombre y una dirección de contacto).
-    val weatherProvider = MetNorwayWeatherProvider(http)
+    // La probabilidad de lluvia la suma Open-Meteo donde MET Norway no la da (fuera del norte de Europa).
+    val weatherProvider = app.aura.core.weather.WithRainChance(MetNorwayWeatherProvider(http), app.aura.core.openmeteo.OpenMeteoWeatherProvider(http))
     val placeSearch = AndroidPlaceSearch(context)
     val settings = SettingsRepository(context)
     val weather = WeatherRepository(context, weatherProvider, settings, MetarClient(http))

@@ -52,6 +52,7 @@ Icono animado del widget: ProgressBar + AnimatedVectorDrawable (`tools/aura_anim
 (NOAA, gratis, sin clave) en `core/observation/Metar.kt`; manda sobre el modelo en `WeatherInsights.reconciled`.
 Pincel del reloj (Reloj → «🖌 Pincel»): `ClockDesign.paint` (`PaintStroke` en el espacio del reloj: relativo al centro de la caja, en tamaños de letra; acompaña al reloj), luz/sombra/color/borrar; `ClockPainter.drawPaint` lo apoya con SRC_ATOP (solo sobre los números). Cuentagotas (color de la vista previa) y paleta completa (`ColorPickerDialog`; `PaletteSwatches` = colores rápidos + «+»).
 Aviso de lluvia (Ajustes → «Avisos», `AppSettings.rainAlert`, apagado por defecto; pide POST_NOTIFICATIONS): `core/weather/RainAlert` decide (tanda con ≥ 50 %, o ≥ 0,5 mm si no hay probabilidad —MET Norway solo la da en el norte de Europa, no en Argentina—; unas 2 h antes, una vez por tanda); `work/RainAlertNotifier` lo corre después de cada actualización y programa `RainAlertWorker` 2 h antes de la lluvia (vuelve a pedir el pronóstico). Toque → pantalla Clima.
+Probabilidad de lluvia: MET Norway solo la da en el norte de Europa; `core/weather/RainChance` (`WithRainChance`, en `AppContainer`) la completa con Open-Meteo (CC BY 4.0, gratis, no comercial; el usuario la usa solo para él) por hora y por día, sin tocar los mm. La franja por hora muestra % y, si llueve, los mm debajo (`RainChip mmBelow`). Si Open-Meteo falla, queda sin %.
 El SMN no sirve: el servicio público da 503 y el nuevo exige clave (probado 15/11/2026).
 
 ## Pendiente / conocido
