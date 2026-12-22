@@ -114,8 +114,9 @@ fun SettingsScreen(viewModel: AuraViewModel, onOpenLocation: () -> Unit, onBack:
                 Switch(settings.rainAlert, { v -> if (v) rainAlertOn() else rainAlertOff() })
             }
             Text(
-                "Una notificación por tanda de lluvia, cuando la probabilidad es del 50 % o más. Usa el pronóstico " +
-                    "de la ciudad elegida; Android puede demorarla unos minutos para cuidar la batería.",
+                "Una notificación por tanda de lluvia, cuando la probabilidad es del 50 % o más. Donde el pronóstico no da " +
+                    "probabilidad (Argentina, por ejemplo), avisa si se esperan al menos 0,5 mm. Usa la ciudad elegida; " +
+                    "Android puede demorarla unos minutos para cuidar la batería.",
                 style = MaterialTheme.typography.bodySmall, color = Aura.tokens.mutedText,
             )
             rainAlertMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp)) }

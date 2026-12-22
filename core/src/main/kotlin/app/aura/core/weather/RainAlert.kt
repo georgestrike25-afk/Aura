@@ -1,12 +1,15 @@
 package app.aura.core.weather
 
 /**
- * Aviso de lluvia: unas 2 horas antes de que empiece una tanda de lluvia probable (≥ 50 %), una sola vez
+ * Aviso de lluvia: unas 2 horas antes de que empiece una tanda de lluvia probable (≥ 50 %, o ≥ 0,5 mm donde el pronóstico no da probabilidad), una sola vez
  * por tanda. Lógica pura: la app decide con esto si avisa ya o cuándo volver a mirar.
  */
 object RainAlert {
     const val LEAD_SEC = 2 * 3600L
     const val MIN_PROBABILITY = 50
+
+    /** Sin probabilidad en el pronóstico: lluvia total prevista en la tanda para avisar. */
+    const val MIN_MM = 0.5
 
     /** Margen: si falta un poco más de 2 h al revisar, igual se avisa (WorkManager no es exacto). */
     private const val EARLY_SLACK_SEC = 15 * 60L
@@ -24,9 +27,13 @@ object RainAlert {
     }
 
     fun decide(hourly: List<HourlyPoint>, nowSec: Long, lastNotifiedStart: Long?): Decision {
-        val window = WeatherInsights.nextRain(hourly, nowSec, horizonHours = 24, threshold = MIN_PROBABILITY)
-            ?.takeIf { it.peakProbability >= MIN_PROBABILITY }
-            ?: return Decision.Nothing
+        // MET Norway da la probabilidad solo en el norte de Europa: en el resto (Argentina) se avisa por los mm previstos.
+        val byMm = hourly.none { it.precipitationProbability != null }
+        val window = if (byMm) {
+            WeatherInsights.nextRain(hourly, nowSec, horizonHours = 24, threshold = 101)?.takeIf { it.totalMm >= MIN_MM }
+        } else {
+            WeatherInsights.nextRain(hourly, nowSec, horizonHours = 24, threshold = MIN_PROBABILITY)?.takeIf { it.peakProbability >= MIN_PROBABILITY }
+        } ?: return Decision.Nothing
         // Ya está lloviendo (o empieza en esta misma hora): avisar ahora no sirve de nada.
         if (window.start <= nowSec) return Decision.Nothing
         if (lastNotifiedStart != null && kotlin.math.abs(window.start - lastNotifiedStart) < SAME_WINDOW_SEC) return Decision.Nothing

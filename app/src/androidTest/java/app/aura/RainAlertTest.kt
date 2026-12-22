@@ -32,6 +32,8 @@ class RainAlertTest {
         assertEquals("80 % · unos 3 mm, hasta las 19:00", text)
         val (_, light) = RainAlertNotifier.texts(window.copy(totalMm = 0.3), "Madrid", ZoneId.of("Europe/Madrid"), is24 = true)
         assertEquals("80 % · poca lluvia, hasta las 19:00", light)
+        val (_, noChance) = RainAlertNotifier.texts(window.copy(peakProbability = 0, totalMm = 1.0), "Córdoba", ZoneId.of("Europe/Madrid"), is24 = true)
+        assertEquals("unos 1 mm, hasta las 19:00", noChance)
     }
 
     @Test

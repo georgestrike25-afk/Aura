@@ -49,4 +49,16 @@ class RainAlertTest {
         assertEquals(RainAlert.Decision.Nothing, RainAlert.decide(day(0 to 90, 1 to 90), base + 600, null))
         assertEquals(RainAlert.Decision.Nothing, RainAlert.decide(day(), base, null))
     }
+
+    @Test
+    fun `without probabilities it goes by the millimetres`() {
+        fun mmDay(vararg wet: Pair<Int, Double>) = (0 until 30).map { i ->
+            HourlyPoint(base + i * 3600L, 20.0, 61, true, null, WeatherCondition.RAIN, precipitationMm = wet.firstOrNull { it.first == i }?.second ?: 0.0)
+        }
+        val d = RainAlert.decide(mmDay(10 to 0.6, 11 to 0.4), base + 8 * 3600, null)
+        assertTrue(d is RainAlert.Decision.Notify)
+        assertEquals(base + 12 * 3600, (d as RainAlert.Decision.Notify).window.end)
+        // Una llovizna de 0,3 mm no avisa.
+        assertEquals(RainAlert.Decision.Nothing, RainAlert.decide(mmDay(10 to 0.3), base + 8 * 3600, null))
+    }
 }

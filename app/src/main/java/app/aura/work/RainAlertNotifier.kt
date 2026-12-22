@@ -76,7 +76,9 @@ object RainAlertNotifier {
         val fmt = DateTimeFormatter.ofPattern(if (is24) ClockPatterns.TIME_24 else "h:mm a", Locale.forLanguageTag("es"))
         fun at(sec: Long) = fmt.format(Instant.ofEpochSecond(sec).atZone(zone))
         val amount = if (window.totalMm >= 0.95) "unos ${window.totalMm.roundToInt()} mm" else "poca lluvia"
-        return "Lluvia a las ${at(window.start)} en $place" to "${window.peakProbability} % · $amount, hasta las ${at(window.end)}"
+        // Sin probabilidad (pronóstico fuera del norte de Europa) solo se dicen los mm.
+        val chance = if (window.peakProbability > 0) "${window.peakProbability} % · " else ""
+        return "Lluvia a las ${at(window.start)} en $place" to "$chance$amount, hasta las ${at(window.end)}"
     }
 
     /** Muestra el aviso (lo usa [check]; público para la prueba del emulador). */
